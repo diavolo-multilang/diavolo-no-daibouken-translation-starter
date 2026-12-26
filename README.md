@@ -56,7 +56,7 @@
 <details>
 <summary><b>今後の計画</b></summary>
 
-1. **開発中**：The Run に「スティール・ボール・ラン」拡張（全 50 階のレース）を加えた **0.17**。制作者の方から許可をいただいています。いただいたご意見による翻訳の修正も並行して行います。
+1. **開発中**：The Run に「スティール・ボール・ラン」拡張（全 50 階のレース）を加えた **0.17**。いただいたご意見による翻訳の修正も並行して行います。
 2. **次の版での整理**：F9 の言語画面をなくします。言語はタイトルメニューとゲーム中の設定で変えられます。
 3. **さらに先**：0.17 以降の新しいコンテンツ。多くの方に遊んでいただけるようになれば、繁体字中国語、簡体字中国語、スペイン語、ロシア語も追加します。
 
@@ -84,7 +84,7 @@
 - **通信：** 1 日 1 回、このリポジトリの配布ページを確認します。個人情報は送りません。初回起動時の言語の画面で止められます。あとから止めるには、`diavo_lang\settings.ini` の `[update]` に `check=off` と書きます。署名を確認できたファイルだけを入れます。
 - **セーブ：** 0.16-03 と 0.16-10 のセーブは、もう一方に入れると起動時に変換します。元のファイルは `diavo_lang\saves` に残します。The Run のセーブは形が違うため変換しません。The Run と 0.16-03・0.16-10 のセーブを入れ違えると、起動時に版の合わないセーブを `diavo_lang\saves` に移して知らせます。
 - **ほかの版：** ゲームのフォルダーに `versions` フォルダーを作り、お持ちの版をフォルダーごと入れると、起動時に選べます。翻訳されるのは 0.16-03、0.16-10、0.16-12「The Run」で、ほかの版は日本語のまま起動します。0.15 以前は確認していません。
-- **ゲーム本体は、どの版もここでは配布しません。** 制作者が再配布を許可していないためです。これまでの版は[一覧表](docs/versions.tsv)にまとめました。
+- **ゲーム本体は、どの版もここでは配布しません。** これまでの版は[一覧表](docs/versions.tsv)にまとめました。
 
 </details>
 
@@ -186,7 +186,7 @@
 <details>
 <summary><b>앞으로의 계획</b></summary>
 
-1. **개발 중:** 더 런에 「스틸 볼 런」 확장(전 50층 레이스)을 더한 **0.17**. 만든 분의 허락을 받았습니다. 보내 주신 의견으로 번역을 고치는 일도 함께 합니다.
+1. **개발 중:** 더 런에 「스틸 볼 런」 확장(전 50층 레이스)을 더한 **0.17**. 보내 주신 의견으로 번역을 고치는 일도 함께 합니다.
 2. **다음 버전에서 정리:** F9 언어 창을 없앱니다. 언어는 타이틀 메뉴와 게임 중 설정에서 바꿀 수 있습니다.
 3. **더 나중:** 0.17 이후의 새로운 콘텐츠. 프로젝트가 인기를 얻으면 중국어 번체, 중국어 간체, 스페인어, 러시아어도 더합니다.
 
@@ -214,7 +214,7 @@
 - **통신:** 하루에 한 번 이 저장소의 배포 페이지를 확인합니다. 개인 정보는 보내지 않고, 처음 켤 때 뜨는 언어 창에서 끌 수 있습니다. 나중에 끄려면 `diavo_lang\settings.ini`의 `[update]`에 `check=off`라고 적습니다. 서명을 확인한 파일만 설치합니다.
 - **세이브:** 0.16-03과 0.16-10의 세이브는 서로 넣으면 켤 때 맞게 바꿉니다. 원래 파일은 `diavo_lang\saves`에 남깁니다. 더 런의 세이브는 모양이 달라 바꾸지 못합니다. 더 런과 0.16-03·0.16-10의 세이브를 서로 넣으면, 켤 때 버전이 다른 세이브를 `diavo_lang\saves`로 옮기고 창으로 알립니다.
 - **다른 버전:** 게임 폴더에 `versions` 폴더를 만들고 가지고 있는 버전을 폴더째 넣으면 켤 때 고를 수 있습니다. 번역되는 것은 0.16-03, 0.16-10, 0.16-12 「더 런」이고, 다른 버전은 일본어 그대로 켜집니다. 0.15 이하는 시험하지 못했습니다.
-- **어떤 버전의 게임 본체도 여기서 나눠 주지 않습니다.** 제작진이 다시 나눠 주는 것을 허락하지 않았기 때문입니다. 지금까지 나온 버전은 [버전 표](docs/versions.tsv)에 있습니다.
+- **어떤 버전의 게임 본체도 여기서 나눠 주지 않습니다.** 지금까지 나온 버전은 [버전 표](docs/versions.tsv)에 있습니다.
 - 기존 한글판의 `diavo.exe`에는 쓸 수 없습니다. 세이브 옮기기와 이름 짓기는 [설명서](docs/README-player.txt)에 있습니다.
 
 </details>
@@ -319,7 +319,7 @@ This is an unofficial fan project that lets you play the free game "Diavolo no D
 <details>
 <summary><b>What comes next</b></summary>
 
-1. **In development:** **0.17**, adding the "Steel Ball Run" expansion (a race of 50 floors) to The Run. Its author has given permission. Lines you report are fixed alongside.
+1. **In development:** **0.17**, adding the "Steel Ball Run" expansion (a race of 50 floors) to The Run. Lines you report are fixed alongside.
 2. **Tidied up in the next version:** the F9 language window goes away. The language is changed on the title menu and in the in-game settings.
 3. **Later:** new content building on 0.17. If the project becomes popular, we also plan to add Traditional Chinese, Simplified Chinese, Spanish and Russian.
 
@@ -347,7 +347,7 @@ There are no fixed dates, and the order may change.
 - **Connection:** the game checks the release page of this repository once a day. It sends no personal information, and you can turn it off in the language window at the first start. To turn it off later, write `check=off` under `[update]` in `diavo_lang\settings.ini`. Only files with our signature are installed.
 - **Saves:** saves of 0.16-03 and 0.16-10 are converted when you put them into the other version and start the game. The original files are kept in `diavo_lang\saves`. Saves of The Run have a different layout and cannot be converted. If saves of The Run and of 0.16-03 or 0.16-10 end up in each other's game, the ones from the other version are moved to `diavo_lang\saves` at start, and a window tells you.
 - **Other versions:** make a folder named `versions` in the game folder and put other versions you have into it, each in its own folder. You can then choose one when the game starts. 0.16-03, 0.16-10 and 0.16-12 "The Run" are translated; other versions start in Japanese. 0.15 and older are not tested.
-- **We do not distribute the game itself, in any version**, because its makers do not allow others to do so. All known versions are listed in [this table](docs/versions.tsv).
+- **The game itself, in any version, is not distributed here.** All known versions are listed in [this table](docs/versions.tsv).
 - It does not work with a `diavo.exe` that was already patched. Moving saves and naming items are explained in the [player guide](docs/README-player-en.txt).
 
 </details>
@@ -412,7 +412,7 @@ Malware sometimes also places a DLL with a Windows name next to a program, so an
 - 書体（`assets/`）：Noto Sans CJK KR の一部である `hangul.otf`、NanumSquare Bold、Gmarket Sans Medium。いずれも SIL Open Font License 1.1（`assets/OFL.txt`）です。
 - 画像の中の文字（`translations/pictures/`）は Gmarket Sans、NanumSquare、Bebas Neue で描きました。いずれも SIL Open Font License 1.1 です。韓国語の効果音は、書体を使わずプログラムで描きました。
 - `loader/third_party/minhook`：MinHook、BSD 2-Clause License
-- ゲームと日本語の原文の権利は、原作者に帰属します。
+- 『ジョジョの奇妙な冒険』の権利は、原作者の荒木飛呂彦先生と集英社に帰属します。本プロジェクトは非公式・非営利のファン活動であり、原作者および集英社とは関係ありません。
 
 </details>
 
@@ -424,7 +424,7 @@ Malware sometimes also places a DLL with a Windows name next to a program, so an
 - 글꼴(`assets/`): 본고딕(Noto Sans CJK KR)의 일부인 `hangul.otf`, 나눔스퀘어 Bold, G마켓 산스 Medium. 모두 SIL Open Font License 1.1 (`assets/OFL.txt`)
 - 그림 속의 글자(`translations/pictures/`)는 G마켓 산스, 나눔스퀘어, Bebas Neue로 그렸습니다. 모두 SIL Open Font License 1.1입니다. 효과음은 글꼴을 쓰지 않고 프로그램으로 그렸습니다.
 - `loader/third_party/minhook`: MinHook, BSD 2-Clause License
-- 게임과 일본어 원문의 권리는 원작자에게 있습니다.
+- 『죠죠의 기묘한 모험』의 권리는 원작자 아라키 히로히코 선생님과 슈에이샤에 있습니다. 이 프로젝트는 비공식·비영리 팬 활동이며, 원작자나 슈에이샤와 관계가 없습니다.
 
 </details>
 
@@ -436,6 +436,6 @@ Malware sometimes also places a DLL with a Windows name next to a program, so an
 - The fonts in `assets/`: `hangul.otf` (part of Noto Sans CJK KR), NanumSquare Bold and Gmarket Sans Medium, all under the SIL Open Font License 1.1 (`assets/OFL.txt`)
 - The words drawn into the pictures (`translations/pictures/`) use Gmarket Sans, NanumSquare and Bebas Neue, all under the SIL Open Font License 1.1. The Korean sound effects are drawn by a program without a font.
 - `loader/third_party/minhook`: MinHook, BSD 2-Clause License
-- The game and its Japanese text belong to their authors.
+- *JoJo's Bizarre Adventure* belongs to its author, Hirohiko Araki, and Shueisha. This is an unofficial, non-profit fan project and is not affiliated with them.
 
 </details>

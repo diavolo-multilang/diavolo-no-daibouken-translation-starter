@@ -1,10 +1,10 @@
 # ゲームの入手先 · 게임 받는 곳 · Where to get the game
 
-**日本語** — ゲーム本体は、このリポジトリにも配布ファイルにも入っていません。制作者が再配布を許可していないためです。もともと公開されていた場所から入手してください。**下のアップローダー（getuploader.com）は 2027 年 1 月 20 日に終了します。** その前にダウンロードしておいてください。新しい入手先が確認できたら、このページを更新します。ご存じの場所があれば [Issues](../../../issues/new/choose) でお知らせください。
+**日本語** — ゲーム本体は、このリポジトリにも配布ファイルにも入っていません。もともと公開されていた場所から入手してください。**下のアップローダー（getuploader.com）は 2027 年 1 月 20 日に終了します。** その前にダウンロードしておいてください。新しい入手先が確認できたら、このページを更新します。ご存じの場所があれば [Issues](../../../issues/new/choose) でお知らせください。
 
-**한국어** — 이 저장소와 배포 파일에는 게임 본체가 없습니다. 제작진이 다시 나눠 주는 것을 허락하지 않았기 때문입니다. 원래 올라온 곳에서 받아 주세요. **아래의 업로더(getuploader.com)는 2027년 1월 20일에 문을 닫습니다.** 그 전에 받아 두세요. 새로 받을 수 있는 곳이 확인되면 이 쪽을 고치겠습니다. 알고 있는 곳이 있으면 [Issues](../../../issues/new/choose)에 알려 주세요.
+**한국어** — 이 저장소와 배포 파일에는 게임 본체가 없습니다. 원래 올라온 곳에서 받아 주세요. **아래의 업로더(getuploader.com)는 2027년 1월 20일에 문을 닫습니다.** 그 전에 받아 두세요. 새로 받을 수 있는 곳이 확인되면 이 쪽을 고치겠습니다. 알고 있는 곳이 있으면 [Issues](../../../issues/new/choose)에 알려 주세요.
 
-**English** — The game itself is not in this repository or in the download, because its makers did not allow others to redistribute it. Please get it from where it was originally uploaded. **The upload site below (getuploader.com) closes on 20 January 2027**, so download it before then. This page will be updated when another place is confirmed. If you know one, please tell us in [Issues](../../../issues/new/choose).
+**English** — The game itself is not in this repository or in the download. Please get it from where it was originally uploaded. **The upload site below (getuploader.com) closes on 20 January 2027**, so download it before then. This page will be updated when another place is confirmed. If you know one, please tell us in [Issues](../../../issues/new/choose).
 
 | 版 · 버전 · Version | ダウンロード · 받는 곳 · Download | `diavo.exe` MD5 |
 |---|---|---|
