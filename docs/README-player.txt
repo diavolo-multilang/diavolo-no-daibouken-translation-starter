@@ -7,7 +7,7 @@ Windows 10에서 시험했습니다. 그보다 오래된 Windows에서는 켜지
 
 ■ 설치
 게임 본체는 들어 있지 않습니다. 없다면 여기에서 받는 곳을 확인하세요.
-  https://github.com/diavolo-multilang/diavolo-no-daibouken-multilang/blob/master/docs/get-the-game.md
+  https://github.com/diavolo-multilang/diavolo-no-daibouken-translation-starter/blob/master/docs/get-the-game.md
 
 1. 원본(일본어) 게임 폴더를 엽니다. diavo.exe가 있는 곳입니다.
 2. 압축 파일에 든 winmm.dll과 diavo_lang 폴더를 diavo.exe 옆에 넣습니다.
@@ -94,7 +94,7 @@ diavo_lang 폴더의 ko.txt를 메모장으로 고치고 게임을 다시 켜면
 
 ■ 의견 보내기
 어색한 번역이나 오류는 아래 주소에 남겨 주세요. 화면 그림과 diavo_lang 폴더의 log.txt가 있으면 찾기 쉽습니다.
-https://github.com/diavolo-multilang/diavolo-no-daibouken-multilang/issues
+https://github.com/diavolo-multilang/diavolo-no-daibouken-translation-starter/issues
 log.txt에는 폴더 경로나 사용자 이름이 들어 있지 않습니다.
 
 

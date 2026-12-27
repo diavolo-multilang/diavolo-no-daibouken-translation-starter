@@ -1,6 +1,6 @@
 # ディアボロの大冒険 · 디아볼로의 대모험 · Diavolo no Daibouken
 
-**多言語化プロジェクト · 다국어 번역 · Multi-language translation**
+**翻訳＆スターター · 번역 & 스타터 · Translation & Starter**
 
 [日本語](#日本語) · [한국어](#한국어) · [English](#english) · [Releases](../../releases)
 
@@ -58,7 +58,8 @@
 
 1. **開発中**：The Run に「スティール・ボール・ラン」拡張（全 50 階のレース）を加えた **0.17**。いただいたご意見による翻訳の修正も並行して行います。
 2. **次の版での整理**：F9 の言語画面をなくします。言語はタイトルメニューとゲーム中の設定で変えられます。
-3. **さらに先**：0.17 以降の新しいコンテンツ。多くの方に遊んでいただけるようになれば、繁体字中国語、簡体字中国語、スペイン語、ロシア語も追加します。
+3. **0.17 の公開後**：更新を重ねて「スティール・ボール・ラン」の内容を増やします。完成したら、その次のバージョンで第 8 部「ジョジョリオン」を追加する予定です。
+4. **さらに先**：ほかのダンジョンやコンテンツ。多くの方に遊んでいただけるようになれば、繁体字中国語、簡体字中国語、スペイン語、ロシア語も追加します。
 
 日程は決まっていません。順番は変わることがあります。
 
@@ -188,7 +189,8 @@
 
 1. **개발 중:** 더 런에 「스틸 볼 런」 확장(전 50층 레이스)을 더한 **0.17**. 보내 주신 의견으로 번역을 고치는 일도 함께 합니다.
 2. **다음 버전에서 정리:** F9 언어 창을 없앱니다. 언어는 타이틀 메뉴와 게임 중 설정에서 바꿀 수 있습니다.
-3. **더 나중:** 0.17 이후의 새로운 콘텐츠. 프로젝트가 인기를 얻으면 중국어 번체, 중국어 간체, 스페인어, 러시아어도 더합니다.
+3. **0.17을 낸 뒤:** 업데이트로 「스틸 볼 런」의 내용을 채워 나갑니다. 다 채우면 그다음 버전에서 8부 「죠죠리온」을 더할 예정입니다.
+4. **더 나중:** 다른 던전이나 콘텐츠. 프로젝트가 인기를 얻으면 중국어 번체, 중국어 간체, 스페인어, 러시아어도 더합니다.
 
 날짜는 정하지 않았고, 순서는 바뀔 수 있습니다.
 
@@ -321,7 +323,8 @@ This is an unofficial fan project that lets you play the free game "Diavolo no D
 
 1. **In development:** **0.17**, adding the "Steel Ball Run" expansion (a race of 50 floors) to The Run. Lines you report are fixed alongside.
 2. **Tidied up in the next version:** the F9 language window goes away. The language is changed on the title menu and in the in-game settings.
-3. **Later:** new content building on 0.17. If the project becomes popular, we also plan to add Traditional Chinese, Simplified Chinese, Spanish and Russian.
+3. **After 0.17 is out:** updates that fill out "Steel Ball Run". Once it is complete, we plan to add Part 8, "JoJolion", in the version after that.
+4. **Later:** other dungeons and content. If the project becomes popular, we also plan to add Traditional Chinese, Simplified Chinese, Spanish and Russian.
 
 There are no fixed dates, and the order may change.
 
