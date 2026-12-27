@@ -1017,9 +1017,9 @@ static void long_unicode_folder_cancel_and_rollback(void) {
     wchar_t dir[STARTER_PATH_MAX], deep[STARTER_PATH_MAX], dst[STARTER_PATH_MAX], p[STARTER_PATH_MAX];
     next_dir(dir);
 
-    /* 260자를 넘는 한글+일본어 입력 폴더 */
+    /* 260자를 넘는 한글+일본어 입력 폴더. 시험 폴더가 길어도 도우미의 한계(340자)는 넘지 않게 한다 */
     wcscpy(deep, dir);
-    for (int i = 0; i < 7; i++) {
+    while (wcslen(deep) <= 270) {
         wcscat(deep, L"\\긴한글폴더_日本語フォルダ_0123456789_abcdef");
         wchar_t lp[STARTER_PATH_MAX]; CHECK(starter_long_path(deep, lp));
         CHECK(CreateDirectoryW(lp, NULL) || GetLastError() == ERROR_ALREADY_EXISTS);
