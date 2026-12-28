@@ -23,5 +23,5 @@ body:
     id: version
     attributes:
       label: Translation version
-      description: Press F9 in the game. It is next to "English".
+      description: The first line of diavo_lang\version.txt in the game folder has the version.
       placeholder: "Example: 2026.12.4"

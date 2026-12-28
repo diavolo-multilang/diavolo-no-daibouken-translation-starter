@@ -134,13 +134,14 @@ def every_region(build):
                     wrong.append((r.id, n))
             check(not wrong and touched == changed, f'-{build} {label}: 원본과 다른 네모 {touched}곳, 계산한 그림과 어긋난 곳 {wrong[:6]}')
 
+        g.begin()       # 효과음 글자 줄은 게임 메뉴의 설정에 있다. 타이틀 메뉴에서 열면 키가 타이틀의 줄을 고른다 (끝내기 줄이면 게임이 꺼진다)
         for lang in pictures.tsv.LANGS:
-            g.speak(lang); g.window_size(); same(lang, f'{lang}, 작은 창'); g.window_size(); same(lang, f'{lang}, 큰 창'); same(lang, f'{lang}, 두 배로 늘려 그릴 때', zoom=2)
+            g.set_language(lang); g.window_size(); same(lang, f'{lang}, 작은 창'); g.window_size(); same(lang, f'{lang}, 큰 창'); same(lang, f'{lang}, 두 배로 늘려 그릴 때', zoom=2)
             if lang in optional:
                 g.toggle_effects(); same(lang, f'{lang}, 효과음은 일본어', effects=False); g.toggle_effects(); same(lang, f'{lang}, 효과음도 다시 {lang}')
-        g.speak('ko'); n = p.graphs[-1]; p.free(n); p.graphs[-1] = again = p.enemy(ENEMIES[-1]); tiles, japanese = zip(*[((r, at, again if m == n else m), im) for (r, at, m), im in zip(tiles, japanese)])
+        g.set_language('ko'); n = p.graphs[-1]; p.free(n); p.graphs[-1] = again = p.enemy(ENEMIES[-1]); tiles, japanese = zip(*[((r, at, again if m == n else m), im) for (r, at, m), im in zip(tiles, japanese)])
         same('ko', '적의 그림을 지웠다가 다시 읽은 뒤')
-        g.speak('ja'); same('ja', '다시 일본어')
+        g.set_language('ja'); same('ja', '다시 일본어')
         check(g.quit() == 0, f'-{build} 정상으로 끝난다')
 
 

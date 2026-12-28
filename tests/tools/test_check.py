@@ -139,10 +139,10 @@ class Check(unittest.TestCase):
 
 
 class Main(unittest.TestCase):
-    """명령으로 부를 때. 표에는 한 줄만 있다"""
+    """명령으로 부를 때. strings.tsv에는 한 줄만 있고 sbr.tsv는 비어 있다"""
     def main(self, **modules):
         out = io.StringIO()
-        with mock.patch.object(tsv, 'load', lambda *_: [row('あ', '가')]), mock.patch.dict(sys.modules, modules), contextlib.redirect_stdout(out):
+        with mock.patch.object(tsv, 'load', lambda path=tsv.STRINGS: [row('あ', '가')] if path == tsv.STRINGS else []), mock.patch.dict(sys.modules, modules), contextlib.redirect_stdout(out):
             return check.main(), out.getvalue()
 
     def test_texts_in_pictures_are_checked_too(self):

@@ -17,6 +17,8 @@
 #include "pictures.h"
 #include "relaunch.h"
 #include "saves.h"
+#include "sbr_load.h"
+#include "sbr_saves.h"
 #include "settings.h"
 #include "shelf.h"
 #include "start.h"
@@ -39,7 +41,14 @@ __attribute__((naked)) static void entry_stub(void) {
 /* 바꿀 수 있는지 먼저 모두 확인한다. LOADER_OK가 아니면 아직 아무것도 바꾸지 않은 상태다 */
 static LoaderStatus check(const Image *game) {
     ScanStats st;
-    if (lang_load_all(folder_lang(L"")) < 2) return LOADER_NO_TRANSLATION;
+    /* 번역이 없을 때: 이 판의 모듈이 게임 폴더에 있으면, 실행 파일이 표의 것 그대로(MD5)일 때만 일본어 그대로 모듈을 올린다(0.17).
+       고쳐졌거나 모르는 실행 파일은 모듈도 올리지 않고 안내한다. 모듈이 없으면 예전처럼 번역이 없다고 안내한다 */
+    if (lang_load_all(folder_lang(L"")) < 2) {
+        if (!sbr_wanted(game->built)) return LOADER_NO_TRANSLATION;
+        wchar_t exe[1024]; DWORD n = GetModuleFileNameW(NULL, exe, 1024);
+        if (!n || n >= 1024) return LOADER_UNKNOWN_EXE;
+        return shelf_recognise(exe) ? LOADER_JAPANESE_ONLY : LOADER_UNKNOWN_EXE;
+    }
     int known = patcher_scan(game, &st);
     log_line("strings: %d of %d found, %d references, %d name slots", st.keys_found, st.keys_total, st.refs, st.slots);
     if (!st.keys_total) return LOADER_NO_TRANSLATION;
@@ -73,13 +82,41 @@ static void settle_saves(const Image *game, int lang) {
     if (done.moved > 0) tell_saves(lang, LABEL_SAVES_ASIDE, LABEL_SAVES_KEPT);
     if (done.stuck > 0) tell_saves(lang, LABEL_SAVES_STUCK, LABEL_SAVES_RISK);
 }
+/* 스틸 볼 런 모듈의 창 하나. 본문 아래에 한 줄을 더할 수 있다(foot이 -1이면 없다) */
+static void tell_module(int lang, int body, int foot) {
+    DialogRow ok = {lang_label(lang, LABEL_OK), NULL};
+    Dialog d = {lang_label(lang, LABEL_SBR_TITLE), NULL, lang_label(lang, body), foot < 0 ? NULL : lang_label(lang, foot), &ok, 1, 0, NULL};
+    dialog_run(NULL, &d);
+}
+/* 모듈이 올라오면 세이브를 모듈 폴더로 돌린다(처음 한 번 복사). 루트의 세이브는 읽기만 한다. 못 올라오면 원래 세이브를 그대로 쓰고,
+   모양이 다르면 게임이 이미 손댔을 수 있으니 세이브를 열기 전에 끝낸다. 모듈이 없으면 settle_saves를 이미 불렀다 */
+static void module_saves(const Image *game, LANGID windows) {
+    int lang = lang_first(windows);
+    wchar_t root[MAX_PATH], dir[MAX_PATH];
+    switch (sbr_load(game->built)) {
+    case SBR_NOT_WANTED: return;
+    case SBR_INSTALLED:
+        lstrcpynW(root, folder_here(L""), MAX_PATH);
+        lstrcpynW(dir, folder_here(L"diavo_lang\\sbr\\saves\\"), MAX_PATH);
+        if (!sbr_saves_copy(root, dir, game->built, &sbr_real_copy_io)) tell_module(lang, LABEL_SBR_COPY, LABEL_SBR_COPY_NEXT);
+        return;
+    case SBR_NOT_INSTALLED:
+        tell_module(lang, LABEL_SBR_NOT_INSTALLED, LABEL_SBR_TRY_NEW);
+        settle_saves(game, lang);
+        return;
+    case SBR_UNKNOWN_SHAPE:
+        tell_module(lang, LABEL_SBR_BROKEN, LABEL_SBR_TRY_NEW);
+        start_release();
+        ExitProcess(0);
+    }
+}
 /* 게임을 시작하기 전의 일. 창이 뜨는 동안 한 번 더 켜면 안 되므로 loader_init이 start_hold와 start_release 사이에서 부른다 */
 static void before_game(Image *game, LoaderStatus status, LANGID windows) {
     if (status == LOADER_OK && !lang_is_chosen()) ui_first();     /* 게임이 시작되기 전이라 첫 화면부터 고른 언어다 */
     /* 여기까지 오는 것은 알아본 게임이나 diavo*뿐이다. 안내창보다 앞이어야 번역하지 않는 버전에서도 다른 버전을 고를 수 있다 */
     if (status != LOADER_NO_TRANSLATION && shelf_run()) { start_release(); ExitProcess(0); }
-    if (status == LOADER_OK) settle_saves(game, lang_first(windows));      /* 이 버전으로 하기로 정한 뒤, 게임이 세이브를 읽기 전 */
-    if (status != LOADER_OK) {
+    if (status == LOADER_OK && !sbr_wanted(game->built)) settle_saves(game, lang_first(windows));    /* 이 버전으로 하기로 정한 뒤, 게임이 세이브를 읽기 전. 모듈이 있으면 module_saves가 한다 */
+    if (status != LOADER_OK && status != LOADER_JAPANESE_ONLY) {     /* 일본어만 있는 0.17은 안내 없이 모듈만 올린다 */
         start_release();            /* 안내창이 떠 있는 동안 하나 더 켠 것이 10초를 기다리지 않게 */
         if (status != LOADER_UNKNOWN_EXE || !folder_shelved())    /* versions의 다른 버전은 버전 창에 이미 日本語라고 나와 있다 */
             MessageBoxW(NULL, notice_text(status, windows), notice_title(windows), MB_ICONINFORMATION | MB_SETFOREGROUND);
@@ -87,16 +124,23 @@ static void before_game(Image *game, LoaderStatus status, LANGID windows) {
     }
     hooks_start();
     winapi_install(game);
-    if (!naming_install(game)) log_line("naming screen not found: names can only be chosen from the letter grid");
-    if (!menu_install(game)) log_line("language rows not found: use F9");
-    if (!glyph_install(game)) log_line("kept letters not found: letters already drawn keep their font until the game is started again");
-    if (!pictures_install(game)) log_line("drawing functions not found: texts in pictures stay Japanese");
+    if (status == LOADER_JAPANESE_ONLY) {    /* 번역 없는 0.17: 모듈이 빌려 쓰는 그리기·글꼴·그림 함수만 건다. guard_install이 MinHook을 여므로 pictures_install보다 먼저 */
+        if (!guard_install(game)) log_line("drawing functions not found: the module's texts cannot be drawn");
+        if (!pictures_install(game)) log_line("picture functions not found: the module's pictures are missing");
+    }
+    if (status == LOADER_OK) {       /* 번역이 있을 때만. 일본어만 있으면 언어 줄, 이름 고르기, 글꼴, 번역 그림, 번역 업데이트를 하지 않는다 */
+        if (!naming_install(game)) log_line("naming screen not found: names can only be chosen from the letter grid");
+        if (!menu_install(game)) log_line("language rows not found");
+        if (!glyph_install(game)) log_line("kept letters not found: letters already drawn keep their font until the game is started again");
+        if (!pictures_install(game)) log_line("drawing functions not found: texts in pictures stay Japanese");
+    }
     lang_use(lang_first(windows));
-    ui_start();
-    update_start();
+    if (status == LOADER_OK) ui_start();
+    module_saves(game, windows);            /* 우리 손질이 끝난 뒤에. 모듈이 없으면 아무 일도 없다. 모듈이 판을 끝내면(ExitProcess) 여기서 끝난다 */
+    if (status == LOADER_OK) update_start();    /* 모듈 확인 뒤에 시작한다. 곧 끝날 판에서는 작업 스레드를 띄우지 않는다 */
 }
 static void loader_init(void) {
-    static const char *const RESULT[] = {"ready", "this diavo.exe is already translated: nothing changed", "this diavo.exe is not supported: nothing changed", "no translation files: nothing changed"};
+    static const char *const RESULT[] = {"ready", "this diavo.exe is already translated: nothing changed", "this diavo.exe is not supported: nothing changed", "no translation files: nothing changed", "no translation files: Japanese only, with its own steel ball run module"};
     Image game; LANGID windows = GetUserDefaultUILanguage();
     relaunch_wait();                  /* 게임은 한 화면에 하나만 뜬다. 다시 켜졌으면 앞의 것이 끝나야 한다. 기록 파일도 그때 열린다 */
     folder_find(self);
@@ -107,6 +151,8 @@ static void loader_init(void) {
     if (GetModuleHandleW(L"diavo_locale.dll")) { log_line("another translation (diavo_locale.dll) is in use: nothing changed"); return; }
     settings_open(folder_lang(L"settings.ini"));
     if (!install_clean(folder_home(L""))) log_line("update: an unfinished update could not be undone yet");     /* 번역을 읽기 전에 끊긴 업데이트를 되돌린다 */
+    if (!install_clean_module(folder_home(L""))) log_line("update: an unfinished module update could not be undone yet");     /* 스틸 볼 런 모듈(diavo_lang\sbr)도 같은 방식으로 */
+    if (folder_shelved() && !install_clean_module(folder_here(L""))) log_line("update: an unfinished module update in this version could not be undone yet");     /* versions 안에서 켜졌으면 그 폴더의 모듈도 */
     if (folder_shelved()) install_forget_old(folder_here(L""));     /* 그 버전에서 업데이트하고 남은 옛 로더 */
     if (!image_open(&game, GetModuleHandleW(NULL))) { log_line("not the game: nothing changed"); return; }
     log_line("game: built %08x, code %u bytes; windows: language %04x, code page %u", game.built, game.text_size, windows, GetACP());

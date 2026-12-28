@@ -5,5 +5,6 @@
 
 extern DWORD relaunch_limit;           /* 기다리는 한도(ms). 30초. 시험에서만 줄인다 */
 int  relaunch(const wchar_t *exe);     /* exe를 그 폴더에서 켜고 우리를 기다리게 한다. 못 켜면 0. 이 프로세스는 부른 쪽이 끝낸다 */
+int  relaunched_by_copy(void);         /* relaunch_wait가 DIAVO_AFTER를 보았으면 1. 업데이트 뒤의 다시 켜기는 창 없이 저장된 선택을 쓴다 */
 void relaunch_wait(void);              /* 새 프로세스가 맨 먼저. DIAVO_AFTER의 프로세스가 끝나기를 기다리고 그 변수를 지운다 */
 #endif

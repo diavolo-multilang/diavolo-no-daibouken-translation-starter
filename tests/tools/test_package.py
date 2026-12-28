@@ -19,10 +19,10 @@ from devenv import BUILD, ROOT
 FILES = {'winmm.dll', 'diavo_lang/ko.txt', 'diavo_lang/en.txt', 'diavo_lang/ko.pic', 'diavo_lang/en.pic',
          'diavo_lang/hangul.otf', 'diavo_lang/NanumSquareB.ttf', 'diavo_lang/GmarketSansTTFMedium.ttf',
          'diavo_lang/README.txt', 'diavo_lang/README-en.txt', 'diavo_lang/LICENSE-font.txt', 'diavo_lang/LICENSE-MinHook.txt',
-         'diavo_lang/version.txt'}
+         'diavo_lang/sbr/ko.txt', 'diavo_lang/sbr/en.txt', 'diavo_lang/version.txt'}
 NEWS = 'version: {}\nko: 소식\nen: news\nja: お知らせ\n'
-READMES = {'README.txt': ('F9', '원본', '01.dat', 'winmm.dll', 'ko.txt', 'log.txt', '問題', '통신'),
-           'README-en.txt': ('F9', 'original', '01.dat', 'winmm.dll', 'en.txt', 'log.txt', '問題', 'Network')}
+READMES = {'README.txt': ('타이틀 메뉴', '원본', '01.dat', 'winmm.dll', 'ko.txt', 'log.txt', '問題', '통신'),
+           'README-en.txt': ('title menu', 'original', '01.dat', 'winmm.dll', 'en.txt', 'log.txt', '問題', 'Network')}
 
 
 class Package(unittest.TestCase):
@@ -50,7 +50,7 @@ class Package(unittest.TestCase):
                 self.assertEqual([w for w in words if w not in text], [])
 
     def test_every_language_has_the_same_version_and_labels(self):
-        """F9 창과 안내문에 버전이 하나로 나온다. 빠진 문구는 로더가 영어로 채우므로, 한국어 파일에서 빠지면 영어가 섞인다"""
+        """언어 창과 안내문에 버전이 하나로 나온다. 빠진 문구는 로더가 영어로 채우므로, 한국어 파일에서 빠지면 영어가 섞인다"""
         labels = {}
         for lang in ('ko', 'en'):
             with zipfile.ZipFile(self.zip) as z:
@@ -101,7 +101,7 @@ class Package(unittest.TestCase):
             self.assertEqual(left, z.read('diavo_lang/version.txt'))      # 줄의 순서까지 같다
         version, sums = self.listed(left)
         self.assertEqual(version, self.version())
-        self.assertEqual(sums, {name: hashlib.sha256((build.DIST / name).read_bytes()).hexdigest() for name in FILES - {'diavo_lang/version.txt'}})
+        self.assertEqual(sums, {name: hashlib.sha256(package.source_of(name).read_bytes()).hexdigest() for name in FILES - {'diavo_lang/version.txt'}})
 
     def test_the_loader_can_install_it(self):
         """만든 묶음을 게임 안에서 설치하는 코드로 빈 폴더에 깔아 본다. 만든 winmm.dll을 우리 것으로 알아보는지도 본다"""

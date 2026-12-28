@@ -16,7 +16,15 @@ from devenv import BUILD, ROOT
 
 FILES = ('winmm.dll', 'diavo_lang/ko.txt', 'diavo_lang/en.txt', 'diavo_lang/ko.pic', 'diavo_lang/en.pic',
          'diavo_lang/hangul.otf', 'diavo_lang/NanumSquareB.ttf', 'diavo_lang/GmarketSansTTFMedium.ttf',
-         'diavo_lang/README.txt', 'diavo_lang/README-en.txt', 'diavo_lang/LICENSE-font.txt', 'diavo_lang/LICENSE-MinHook.txt')
+         'diavo_lang/README.txt', 'diavo_lang/README-en.txt', 'diavo_lang/LICENSE-font.txt', 'diavo_lang/LICENSE-MinHook.txt',
+         'diavo_lang/sbr/ko.txt', 'diavo_lang/sbr/en.txt')
+# 스틸 볼 런 모듈의 문장만 번역 묶음에 든다(build.SBR_TEXTS). 모듈 DLL·그림·곡은 0.17 묶음에서 온다. 빌드는 build/sbr 밑에 놓는다
+SBR_TEXTS = build.SBR_TEXTS
+
+
+def source_of(name):
+    """묶을 파일이 있는 곳: 번역 본은 build/dist, 모듈 문장은 build/sbr"""
+    return BUILD / 'sbr' / name if name in SBR_TEXTS else build.DIST / name
 NEWS = ROOT / 'docs' / 'news.txt'
 LANGUAGES = ('ko', 'en', 'ja')
 
@@ -59,7 +67,7 @@ def make(rows=None, scan=True, folder=BUILD, notes=NEWS):
     news(version, notes)
     year, month, _ = map(int, version.split('.'))
     out = folder / f'diavolo-multilang-{version}.zip'
-    files = {name: (build.DIST / name).read_bytes() for name in FILES}
+    files = {name: source_of(name).read_bytes() for name in FILES}
     files['diavo_lang/version.txt'] = build.version_txt(version, files)     # 묶는 바로 그 내용으로 만들어 어긋날 수 없게
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for name, data in files.items():                                       # 날짜를 고정해, 같은 소스에서 언제나 같은 파일이 나오게 한다

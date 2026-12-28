@@ -29,4 +29,10 @@ int saves_fix_with(const wchar_t *folder, const wchar_t *kept, int record, const
    converted는 saves_fix의 값, moved는 옮긴 칸 수(차례가 오지 않으면 -1), stuck은 다른 버전인데 바꾸지도 옮기지도 못한 칸 수. 그 칸은 통째로 남는다 */
 typedef struct { int converted, moved, stuck; } SavesDone;
 SavesDone saves_settle(const wchar_t *folder, const wchar_t *kept, unsigned built, const SavesIo *io);
+
+/* 이 게임의 세이브인가. 칸 크기가 -10과 같고 첫 조각이 이 게임 것이면 1(The Run은 SAVE_RUN, -10은 SAVE_OLD). 다른 것은 0 */
+int saves_ours(const unsigned char *data, size_t n, unsigned built);
+/* 세이브 뮤텍스를 잡는다. wait_ms까지 기다리고 못 잡으면 NULL. 놓을 때는 saves_drop. sbr_saves의 복사가 쓴다 */
+void *saves_hold(unsigned wait_ms);
+void saves_drop(void *lock);
 #endif

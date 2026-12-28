@@ -8,6 +8,7 @@
 #include "lang.h"
 #include "log.h"
 #include "relaunch.h"
+#include "sbr_load.h"
 #include "settings.h"
 #include <shlwapi.h>
 #include <stdlib.h>
@@ -16,12 +17,36 @@
 #include "builds.inc"
 
 enum { SHELF_MAX = 256 };       /* 한 번에 모으는 실행 파일 수. 버전 폴더가 이보다 많은 일은 없다 */
+#define RUN_VERSION "0.16-12 The Run"   /* 표에 있는 The Run의 이름. 표에 없으면 빌드 시각으로 본다 */
 
 const Build *build_known(const unsigned char md5[16]) {
     for (int i = 0; i < BUILD_COUNT; i++) if (!memcmp(BUILDS[i].md5, md5, 16)) return &BUILDS[i];
     return NULL;
 }
 
+/* 실행 파일의 PE 빌드 시각(IMAGE_FILE_HEADER.TimeDateStamp). 읽지 못하면 0. 게임은 이 값으로 판을 가린다(sbr_load.h) */
+static unsigned built_of(const wchar_t *exe) {
+    unsigned char head[1024]; DWORD got = 0; unsigned built = 0; DWORD pe;
+    HANDLE f = CreateFileW(exe, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL);
+    if (f == INVALID_HANDLE_VALUE) return 0;
+    if (ReadFile(f, head, sizeof head, &got, NULL) && got >= 64 && head[0] == 'M' && head[1] == 'Z') {
+        memcpy(&pe, head + 0x3c, sizeof pe);                                    /* e_lfanew */
+        if (pe < got && got - pe >= 12 && head[pe] == 'P' && head[pe + 1] == 'E' && head[pe + 2] == 0 && head[pe + 3] == 0) memcpy(&built, head + pe + 8, sizeof built);
+    }
+    CloseHandle(f);
+    return built;
+}
+/* 0.17: The Run의 실행 파일이고 자기 폴더에 diavo_lang\sbr\sbr.dll이 있는 것. The Run은 MD5가 표에 있는 것으로만 알아본다(빌드 시각은 보지 않는다) */
+int shelf_is_0_17(const Build *b, unsigned built, int own_module) {
+    (void)built;
+    return own_module && b && !strcmp(b->version, RUN_VERSION);
+}
+/* dir의 앞 n글자(끝의 \ 앞까지) 안에 diavo_lang\sbr\sbr.dll이 있으면 1 */
+static int has_own_sbr(const wchar_t *dir, size_t n) {
+    wchar_t dll[MAX_PATH];
+    if (!(swprintf(dll, MAX_PATH, L"%.*ls\\diavo_lang\\sbr\\sbr.dll", (int)n, dir) > 0)) return 0;
+    return GetFileAttributesW(dll) != INVALID_FILE_ATTRIBUTES;
+}
 static int fits(int written) { return written > 0 && written < MAX_PATH; }     /* swprintf가 잘렸는지 알려 준다 */
 static int is_shelf_exe(const wchar_t *name) {                                   /* diavo*.exe. 대소문자는 가리지 않는다 */
     size_t n = wcslen(name);
@@ -106,6 +131,8 @@ static const Build *recognise(const wchar_t *ini, const wchar_t *section, const 
     }
     return build_known(md5);
 }
+/* 실행 파일이 표에 있는 판 그대로면 그 항목(MD5로만 본다). 고쳐졌거나 모르는 것은 NULL */
+const Build *shelf_recognise(const wchar_t *exe) { return recognise(NULL, NULL, exe); }
 
 /* versions\폴더\diavo*.exe를 all[n]부터 모은다. 모은 뒤의 수를 돌려준다. 폴더 안만 본다.
    섹션 이름은 v\를 앞에 붙여 앞 공백이 지워지지 않게 한다 */
@@ -121,6 +148,7 @@ static int add_exes(const wchar_t *versions, const wchar_t *folder, const wchar_
         if (!fits(swprintf(section, MAX_PATH, L"v\\%ls\\%ls", folder, d.cFileName))) continue;
         wcsncpy(e->name, folder, 63); e->name[63] = 0;
         e->build = recognise(ini, section, e->path);
+        e->built = built_of(e->path);
         n++;
     } while (FindNextFileW(h, &d));
     FindClose(h);
@@ -203,7 +231,7 @@ static const wchar_t *relative_path(const wchar_t *home, const wchar_t *path) {
     return slash ? slash + 1 : path;
 }
 /* 주 폴더의 실행 파일도 같은 versions.ini로 알아본다. 알려진 버전이면 그 번호, 모르면 실행 파일 이름 */
-static const Build *main_info(const wchar_t *home, wchar_t name[64]) {
+static const Build *main_info(const wchar_t *home, wchar_t name[64], unsigned *built) {
     wchar_t exe[1024], ini[MAX_PATH], section[MAX_PATH];
     DWORD len = GetModuleFileNameW(NULL, exe, 1024);
     const wchar_t *base = L"diavo.exe", *slash;
@@ -211,6 +239,7 @@ static const Build *main_info(const wchar_t *home, wchar_t name[64]) {
     const wchar_t *cache = fits(swprintf(ini, MAX_PATH, L"%lsdiavo_lang\\versions.ini", home))
         && fits(swprintf(section, MAX_PATH, L"m\\%ls", base)) ? ini : NULL;
     const Build *b = len && len < 1024 ? recognise(cache, section, exe) : NULL;
+    *built = len && len < 1024 ? built_of(exe) : 0;
     if (b) swprintf(name, 64, L"%hs", b->version);
     else { wcsncpy(name, base, 63); name[63] = 0; }
     return b;
@@ -227,8 +256,53 @@ static int start_entry(const wchar_t *home, const ShelfEntry *e) {
     return 1;
 }
 
+/* 0.17 줄의 판: dir의 앞 n글자 폴더의 diavo_lang\sbr\version.txt 첫 줄 "version: X"의 X. 숫자와 점만 받는다 */
+int shelf_module_version(const wchar_t *dir, size_t n, wchar_t out[24]) {
+    out[0] = 0;
+    wchar_t path[MAX_PATH];
+    if (!fits(swprintf(path, MAX_PATH, L"%.*ls\\diavo_lang\\sbr\\version.txt", (int)n, dir))) return 0;
+    size_t size = 0; char *text = file_read(path, &size);
+    int ok = 0;
+    if (text && size > 9 && !memcmp(text, "version: ", 9)) {
+        size_t i = 9, k = 0;
+        while (i < size && k < 23 && ((text[i] >= '0' && text[i] <= '9') || text[i] == '.')) out[k++] = (wchar_t)text[i++];
+        ok = k > 0 && (i == size || text[i] == '\r' || text[i] == '\n');
+        if (ok) out[k] = 0;
+    }
+    free(text);
+    if (!ok) out[0] = 0;
+    return ok;
+}
+/* 줄 이름은 여기서만 만든다. 0.17 줄은 판(없으면 "0.17") + " " + 제목, 같은 0.17이 여럿이면 folder를 괄호로 붙인다. 일반 줄은 base 그대로 */
+void shelf_row_name(wchar_t out[64], const wchar_t *base, int is_0_17, const wchar_t *version, const wchar_t *title, const wchar_t *folder) {
+    if (!is_0_17) { wcsncpy(out, base, 63); out[63] = 0; return; }
+    const wchar_t *label = version && *version ? version : L"0.17";
+    if (!folder) { _snwprintf(out, 63, L"%ls %ls", label, title); out[63] = 0; return; }
+    size_t fixed = wcslen(label) + 1 + wcslen(title) + 3, room = fixed < 63 ? 63 - fixed : 0;   /* 1 = 판과 제목 사이 빈칸, 3 = " (" 과 ")"; 제목은 그대로 두고 폴더 이름을 줄인다 */
+    size_t n = wcslen(folder) < room ? wcslen(folder) : room;
+    _snwprintf(out, 63, L"%ls %ls (%.*ls)", label, title, (int)n, folder);
+    out[63] = 0;
+}
+/* dir의 앞 n글자(끝의 \ 앞까지)의 마지막 폴더 이름 */
+static void folder_name(const wchar_t *dir, size_t n, wchar_t out[64]) {
+    size_t s = n;
+    while (s && dir[s - 1] != L'\\') s--;
+    size_t k = n - s < 63 ? n - s : 63;
+    wmemcpy(out, dir + s, k); out[k] = 0;
+}
+
+void shelf_0_17_tags(int n, const int *is17, wchar_t (*folders)[64], wchar_t (*exes)[64], wchar_t (*tags)[64]) {
+    for (int i = 0; i < n; i++) {
+        wcscpy(tags[i], folders[i]);
+        if (!is17[i] || !exes[i][0]) continue;
+        for (int j = 0; j < n; j++)
+            if (j != i && is17[j] && !wcscmp(folders[i], folders[j])) { swprintf(tags[i], 64, L"%ls %ls", folders[i], exes[i]); break; }
+    }
+}
+
 int shelf_run(void) {
-    if (folder_shelved() || lang_count() < 2) return 0;
+    /* 업데이트로 다시 켜진 것은 창 없이 간다. 주 폴더의 게임이 그대로 켜진다 */
+    if (folder_shelved() || lang_count() < 2 || relaunched_by_copy()) return 0;
     wchar_t home[1024]; wcsncpy(home, folder_home(L""), 1023); home[1023] = 0;
     ShelfEntry *list = calloc(SHELF_MAX, sizeof *list);
     if (!list) return 0;
@@ -237,19 +311,42 @@ int shelf_run(void) {
 
     DialogRow *rows = calloc((size_t)n + 1, sizeof *rows);
     wchar_t (*sides)[64] = calloc((size_t)n + 1, sizeof *sides);
-    if (!rows || !sides) { free(sides); free(rows); free(list); return 0; }
+    wchar_t (*names)[64] = calloc((size_t)n + 1, sizeof *names);
+    int *is17 = calloc((size_t)n + 1, sizeof *is17);
+    wchar_t (*folders)[64] = calloc((size_t)n + 1, sizeof *folders), (*exes)[64] = calloc((size_t)n + 1, sizeof *exes), (*tags)[64] = calloc((size_t)n + 1, sizeof *tags);
+    if (!rows || !sides || !names || !is17 || !folders || !exes || !tags) { free(tags); free(exes); free(folders); free(is17); free(names); free(sides); free(rows); free(list); return 0; }
 
-    int tongue = lang_first(GetUserDefaultUILanguage()), selected = 0;
+    int tongue = lang_first(GetUserDefaultUILanguage()), selected = 0, count17 = 0;
+    const wchar_t *title = lang_label(tongue, LABEL_SBR_TITLE);
     wchar_t main_name[64], last[64];
-    const Build *main_build = main_info(home, main_name);
-    format_side(sides[0], main_build, tongue);
-    rows[0] = (DialogRow){main_name, sides[0]};
-    settings_read(L"versions", L"last", last);
-    for (int i = 0; i < n; i++) {
-        format_side(sides[i + 1], list[i].build, tongue);
-        rows[i + 1] = (DialogRow){list[i].name, sides[i + 1]};
-        if (last[0] && !_wcsnicmp(relative_path(home, list[i].path), last, 63)) selected = i + 1;      /* last에는 63자까지만 들어온다 */
+    unsigned main_built = 0;
+    const Build *main_build = main_info(home, main_name, &main_built);
+    is17[0] = shelf_is_0_17(main_build, main_built, has_own_sbr(home, wcslen(home) - 1));
+    for (int i = 0; i < n; i++) is17[i + 1] = shelf_is_0_17(list[i].build, list[i].built, has_own_sbr(list[i].path, dir_len(&list[i])));
+    for (int i = 0; i <= n; i++) count17 += is17[i];
+    for (int i = 0; i <= n; i++) {                                              /* 괄호 이름의 재료: 줄마다 폴더 이름과(목록 줄은) 실행 파일 이름 */
+        const wchar_t *dir_path = i == 0 ? home : list[i - 1].path;
+        size_t dir_n = i == 0 ? wcslen(home) - 1 : dir_len(&list[i - 1]);
+        folder_name(dir_path, dir_n, folders[i]);
+        if (i > 0) {
+            const wchar_t *leaf = wcsrchr(list[i - 1].path, L'\\');
+            wcsncpy(exes[i], leaf ? leaf + 1 : L"", 63); exes[i][63] = 0;
+            size_t e = wcslen(exes[i]); if (e >= 4) exes[i][e - 4] = 0;                /* .exe는 is_shelf_exe가 확인했다 */
+        }
     }
+    shelf_0_17_tags(n + 1, is17, folders, exes, tags);
+    for (int i = 0; i <= n; i++) {
+        wchar_t ver[24] = L"";
+        const wchar_t *dir_path = i == 0 ? home : list[i - 1].path;
+        size_t dir_n = i == 0 ? wcslen(home) - 1 : dir_len(&list[i - 1]);
+        if (is17[i]) shelf_module_version(dir_path, dir_n, ver);                 /* 0.17 줄의 판은 그 폴더 모듈의 version.txt에서 온다 */
+        const wchar_t *tag = is17[i] && count17 > 1 ? tags[i] : NULL;           /* 같은 0.17이 여럿이면 괄호로 구별한다(같은 폴더면 실행 파일 이름도) */
+        shelf_row_name(names[i], i == 0 ? main_name : list[i - 1].name, is17[i], ver, title, tag);
+        format_side(sides[i], i == 0 ? main_build : list[i - 1].build, tongue);
+        rows[i] = (DialogRow){names[i], sides[i]};
+    }
+    settings_read(L"versions", L"last", last);
+    for (int i = 0; i < n; i++) if (last[0] && !_wcsnicmp(relative_path(home, list[i].path), last, 63)) selected = i + 1;   /* last에는 63자까지만 들어온다 */
 
     Dialog d = {.title = lang_label(tongue, LABEL_SHELF_TITLE), .foot = lang_label(tongue, LABEL_SHELF_NOTE), .rows = rows, .count = n + 1, .selected = selected};
     int leave = 1;
@@ -260,6 +357,6 @@ int shelf_run(void) {
         if (start_entry(home, &list[picked - 1])) break;
         d.selected = picked;
     }
-    free(sides); free(rows); free(list);
+    free(tags); free(exes); free(folders); free(is17); free(names); free(sides); free(rows); free(list);
     return leave;
 }

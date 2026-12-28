@@ -121,6 +121,20 @@ static int restart(void) {
     Sleep(700); return 0;
 }
 
+/* 다시 켜진 것(업데이트 뒤의 다시 켜기 등)은 기억한다. 맡은 프로세스가 이미 끝났어도 그렇다. 번호가 아니면 기억하지 않는다 */
+static void remembers_a_copy_that_started_us(void) {
+    relaunch_wait();
+    CHECK(!relaunched_by_copy());
+    SetEnvironmentVariableW(L"DIAVO_AFTER", L"x12");
+    relaunch_wait();
+    CHECK(!relaunched_by_copy());
+    SetEnvironmentVariableW(L"DIAVO_AFTER", L"0");                                              /* 0번 프로세스는 열리지 않는다: 기다리지 않고 기억만 한다 */
+    relaunch_wait();
+    CHECK(relaunched_by_copy()); CHECK(!has(L"DIAVO_AFTER"));
+    relaunch_wait();
+    CHECK(!relaunched_by_copy());
+}
+
 int main(void) {
     setvbuf(stdout, NULL, _IONBF, 0);
     GetModuleFileNameW(NULL, self, 1024);
@@ -133,5 +147,6 @@ int main(void) {
     GetTempPathW(MAX_PATH, result); wcscat(result, L"diavo-relaunch-result.txt");
     RUN(waits_for_the_process_named_in_the_environment) RUN(gives_up_after_the_limit) RUN(does_nothing_with_what_is_not_a_process_id) RUN(does_not_wait_for_what_has_ended)
     RUN(does_not_start_what_is_not_there) RUN(puts_its_own_environment_back) RUN(puts_back_a_value_of_any_length) RUN(starts_the_program_to_wait_for_us)
+    RUN(remembers_a_copy_that_started_us)
     printf("%d checks, %d failures\n", test_checks, test_failures); return test_failures != 0;
 }

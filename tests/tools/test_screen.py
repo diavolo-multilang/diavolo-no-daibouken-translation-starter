@@ -13,7 +13,7 @@ class Screen(unittest.TestCase):
         self.assertEqual((screen.width(4, 'Wi가'), screen.width(6, 'Wi가')), (screen.width(3, 'Wi가'), screen.width(5, 'Wi가')))     # 테두리만 다른 글꼴
 
     def test_every_place_belongs_to_a_row(self):
-        rows = {r.id: r for r in tsv.load(STRINGS) if r.kind != 'never'}
+        rows = {r.id: r for r in tsv.load(STRINGS) + tsv.load(tsv.SBR) if r.kind != 'never'}
         places = screen.places()
         self.assertEqual(set(places) - set(rows), set())
         self.assertGreater(sum(p.name == '능력 줄' for v in places.values() for p in v), 100)

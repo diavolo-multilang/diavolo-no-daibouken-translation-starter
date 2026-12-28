@@ -6,6 +6,7 @@
 #include "textfile.h"
 
 int  lang_load_all(const wchar_t *folder);         /* folder의 *.txt 중 번역 파일을 모두 읽는다. 일본어를 포함한 언어 수. settings_open을 먼저 부른다 */
+void lang_extend(const wchar_t *folder);           /* 언어마다 folder의 <코드>.txt가 있으면 모듈의 문장으로 더한다. folder는 \로 끝난다 */
 int  lang_first(unsigned short windows_language);  /* 처음 쓸 언어: 정해 둔 것이나 settings.ini에 적힌 것, 없으면 Windows 언어에 맞는 것 */
 int  lang_is_chosen(void);                         /* 정해 두었거나 settings.ini가 읽어 들인 언어를 가리키면 1 */
 void lang_decide(int i);                           /* 바꾸지는 않고 적어 둔다. 적지 못해도 이번에는 이것이다 */

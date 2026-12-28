@@ -2,7 +2,7 @@
     python tests/ingame/soak.py 1 2 3      번호마다 버전 하나에 게임 2개씩을 1분 안쪽으로 돌린다. 여섯 번이면 합계 20분이 넘는다
     python tests/ingame/soak.py run 1 2    적은 버전(10, 03, run)만 돌린다
 
-'new'는 새 게임의 대사, 집, 첫 던전에서, 'dungeon'은 저장해 둔 던전에서 전환한다. F9 창과 게임 안의 「언어」 줄을 모두 쓴다. 끝나면 창을 닫아 저장하고 저장 파일도 본다.
+'new'는 새 게임의 대사, 집, 첫 던전에서, 'dungeon'은 저장해 둔 던전에서 전환한다. 타이틀 메뉴와 설정의 「언어」 줄로 언어를 바꾼다. 끝나면 창을 닫아 저장하고 저장 파일도 본다.
 음악은 넷 중 하나만, 번호마다 돌아가며 켠다. 여럿이면 원본도 서로 음악 장치를 기다리느라 멈춘다.
 """
 import random
@@ -10,7 +10,7 @@ import shutil
 import sys
 import time
 
-from harness import BOX, Check, Game, available, parallel, u32
+from harness import BOX, LANGS, Check, Game, available, parallel, u32
 import devenv
 import savefile
 
@@ -29,37 +29,29 @@ class Player:
             self.keys.append(n); self.g.tap(n, hold=0.03, gap=0.03, sure=False)
 
     def switch(self, place):
-        """F9로 다음 언어를 고른다. 한국어일 때는 글꼴과 효과음 글자도 바꾸고, 가끔은 그대로 한국어로 둔다"""
-        self.keys.append('F9')
+        """타이틀 메뉴나 설정의 「언어」 줄로 언어를 무작위로 고른다. 언어 창은 열지 않는다"""
         for h, cls, _ in self.g.windows():
             if cls in (BOX, 'WHOLE'):          # 게임이 띄운 접속 창 같은 것은 닫는다
                 u32.PostMessageW(h, 0x10, 0, 0); time.sleep(0.3)
-        if not self.g.open_window():
-            raise AssertionError('F9를 눌러도 언어 창이 뜨지 않는다')
-        stay = self.random.random() < 0.3
-        self.g.press(*(['DOWN', 'DOWN', 'RIGHT', 'DOWN', 'Z'] + (['ESC'] if stay else ['UP', 'UP', 'ENTER']) if self.g.row() == self.g.row('ko') else ['DOWN'] * (3 if self.g.row() == self.g.row('ja') else 1) + ['ENTER']))           # 일본어 아래에는 업데이트 확인과 지금 확인 줄이 있다
-        if not self.g.closed(10):              # 원본도 도입부의 어떤 장면에서는 4초쯤 키를 읽지 않는다
+        code = self.random.choice(LANGS)
+        self.keys.append('언어:' + code)
+        self.g.set_language(code)
+        n = self.g.frames()
+        if not self.g.wait(lambda: self.g.frames() > n + 2, 10, 0.02):      # 원본도 도입부의 어떤 장면에서는 4초쯤 키를 읽지 않는다
             raise AssertionError('언어를 고른 뒤 게임이 다시 움직이지 않는다')
         self.places.append(place)
 
     def reach(self):
-        """타이틀에서 조작할 수 있는 곳까지. 대사 중에도 바꾼다"""
-        self.g.start().wait_menu(); self.g.offline(); self.switch('타이틀'); self.g.choose(3); self.switch_by_row('타이틀 메뉴', 3)
+        """타이틀에서 조작할 수 있는 곳까지. 대사 중에도, 집에서도, 설정에서도 언어를 바꾼다"""
+        self.g.start().wait_menu(); self.g.offline(); self.switch('타이틀')
         self.g.choose(0); time.sleep(0.5)
         while not self.g.playing():
             self.tap(*['Z'] * 8)
             if len(self.keys) > 12 and not self.g.playing():
                 self.switch('대사')
         self.switch('집이나 던전')
-        self.tap('A'); time.sleep(0.2); self.switch('메뉴를 연 상태'); self.tap('Z'); time.sleep(0.2); self.switch('메뉴를 연 상태'); self.tap('X', 'X', 'X')
-        time.sleep(0.3); self.g.open_settings(7); self.switch_by_row('설정 화면', 3); self.tap('X', 'X', 'X')
-
-    def switch_by_row(self, place, times):
-        """커서가 「언어」 줄에 있을 때 결정을 눌러 바꾼다"""
-        before = self.g.log().count('language: '); self.g.tap(*['Z'] * times, gap=0.15); self.keys += ['Z'] * times
-        if self.g.log().count('language: ') != before + times:
-            raise AssertionError(f'{place}의 「언어」 줄로 바뀌지 않는다')
-        self.places.append(place)
+        self.tap('A'); time.sleep(0.2); self.tap('Z'); time.sleep(0.2); self.tap('X', 'X', 'X')
+        time.sleep(0.3); self.switch('설정')
 
     def wander(self, end):
         while time.time() < end:

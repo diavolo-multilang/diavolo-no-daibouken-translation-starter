@@ -106,7 +106,7 @@ class Server:
         import package
         import sign
         self.secret = sign.new(); self.key = sign.public(self.secret)        # 시험에서만 쓰는 열쇠. 저장하지 않는다
-        files = {n: (build.DIST / n).read_bytes() for n in package.FILES}
+        files = {n: package.source_of(n).read_bytes() for n in package.FILES}
         self.installed = old = build.version(files['diavo_lang/ko.txt'].decode('utf-8-sig'))
         y, m, d = map(int, old.split('.')); self.version = f'{y}.{m}.{d + 1}'
         for n in ('diavo_lang/ko.txt', 'diavo_lang/en.txt'):

@@ -35,6 +35,8 @@ static Sound sound_of(const char *text, size_t length) {
     if (!n) return UNKNOWN;
     wchar_t ch = plain(w[n - 1]);
     if (ch >= 0xAC00 && ch <= 0xD7A3) return (ch - 0xAC00) % 28 == 8 ? RIEUL : (ch - 0xAC00) % 28 ? CLOSED : OPEN;
+    if (ch >= 0x3131 && ch <= 0x314E) return ch == 0x3139 ? RIEUL : CLOSED;          /* 낱자음: 그 이름이 받침으로 끝난다(ㄹ은 ㄹ 받침) */
+    if (ch >= 0x314F && ch <= 0x3163) return OPEN;                                    /* 낱모음: 그 이름이 모음으로 끝난다 */
     if (ch >= '0' && ch <= '9') return DIGIT[ch - '0'];
     if ((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z')) {
         if (ch == 'G' && n >= 3 && plain(w[n - 2]) == 'I' && plain(w[n - 3]) == 'B') return CLOSED;       /* 빅 */
@@ -86,14 +88,64 @@ static const char *put_value(Line *l, const char *p, va_list *args, ShownFn show
     return p;
 }
 
-/* 칸을 넘으면 가장 긴 이름을 줄인다. 문장의 끝이 잘리면 무슨 일이 일어났는지 알 수 없다 */
-static void shorten_name(Line *l, size_t room) {
-    size_t drop = l->used - room + 2, keep; char *name = l->text + l->name, *rest = name + l->length;      /* 2: 줄임표 */
-    if (l->length < drop + 2) return;
+/* 우리 글자표의 두 바이트 글자(한글 음절과 낱자모)가 하나라도 있으면 한글이다 */
+static int has_hangul(const char *s, size_t n) {
+    for (size_t i = 0; i < n;) {
+        if (codes_fit(s + i, 1)) { i++; continue; }
+        if (i + 1 >= n) break;
+        if (codes_decode_pair((unsigned char)s[i], (unsigned char)s[i + 1])) return 1;
+        i += 2;
+    }
+    return 0;
+}
+
+static size_t count_spaces(const char *s, size_t n) {
+    size_t c = 0;
+    for (size_t i = 0; i < n; i++) c += s[i] == ' ';
+    return c;
+}
+
+/* 이름 안의 빈칸을 왼쪽부터 n개 지운다. 줄과 이름의 길이를 그만큼 줄인다. 빈칸은 한 바이트라 글자를 쪼개지 않는다 */
+static void drop_name_spaces(Line *l, size_t n) {
+    char *name = l->text + l->name, *rest = name + l->length; size_t w = 0;
+    for (size_t r = 0; r < l->length; r++) {
+        if (n && name[r] == ' ') { n--; continue; }
+        name[w++] = name[r];
+    }
+    memmove(name + w, rest, l->text + l->used + 1 - rest);
+    l->used -= l->length - w; l->length = w;
+}
+
+/* 이름을 줄임표로 자른다. 남긴 글자 수(빈칸 제외)를 돌려준다. 자를 수 없으면 -1 */
+static int cut_name(Line *l, size_t room) {
+    size_t drop = l->used - room + 2, keep; char *name = l->text + l->name, *rest = name + l->length, letters = 0;      /* 2: 줄임표 */
+    if (l->length < drop + 2) return -1;
     keep = codes_fit(name, l->length - drop);
     while (keep && name[keep - 1] == ' ') keep--;
+    for (size_t i = 0; i < keep; i += codes_fit(name + i, 1) ? 1 : 2) letters += name[i] != ' ';
     memcpy(name + keep, "\x81\x63", 2); memmove(name + keep + 2, rest, l->text + l->used + 1 - rest);
-    l->used -= l->length - keep - 2;
+    l->used -= l->length - keep - 2; l->length = keep + 2;
+    return (int)letters;
+}
+
+/* 칸을 넘으면 가장 긴 이름을 줄인다. 한글 이름은 빈칸을 왼쪽부터 필요한 만큼만 지우고, 그래도 안 들면 줄임표로 자른다.
+   빈칸을 지운 것은 글자가 빠진 것이 아니므로 0, 줄임표로 잘랐으면 1을 돌려준다 */
+static int shorten_name(Line *l, size_t room) {
+    char *name = l->text + l->name;
+    size_t excess = l->used - room, spaces = count_spaces(name, l->length);
+    if (!has_hangul(name, l->length)) return cut_name(l, room) >= 0;          /* 영문 이름은 예전과 같다 */
+    if (excess <= spaces) { drop_name_spaces(l, excess); return 0; }
+    /* 빈칸을 다 지워도 안 들면, 빈칸이 있는 이름과 지운 이름을 각각 자른다. 남긴 글자가 많은 쪽을 쓰고, 같으면 빈칸이 있는 쪽 */
+    Line with = *l, without = *l;
+    with.text = malloc(l->size); without.text = malloc(l->size);
+    if (!with.text || !without.text) { free(with.text); free(without.text); return cut_name(l, room) >= 0; }
+    memcpy(with.text, l->text, l->used + 1); memcpy(without.text, l->text, l->used + 1);
+    drop_name_spaces(&without, spaces);
+    int a = cut_name(&with, room), b = cut_name(&without, room);
+    Line *pick = a >= 0 && (b < 0 || a >= b) ? &with : b >= 0 ? &without : NULL;
+    if (pick) { memcpy(l->text, pick->text, pick->used + 1); l->used = pick->used; l->length = pick->length; }
+    free(with.text); free(without.text);
+    return pick != NULL;
 }
 
 int compose_format(char *dst, size_t size, const char *format, va_list args, ShownFn shown, int *cut) {
@@ -116,8 +168,8 @@ int compose_format(char *dst, size_t size, const char *format, va_list args, Sho
         put(&l, p, one); p += one;
     }
     va_end(rest);
-    *cut = l.cut || l.used >= size;
-    if (l.used >= size) shorten_name(&l, size - 1);
+    int shortened = l.used >= size && shorten_name(&l, size - 1);
+    *cut = l.cut || shortened || l.used >= size;                          /* 빈칸만 지운 것은 글이 빠진 것이 아니다 */
     if (l.used >= size) l.used = codes_fit(room, size - 1);
     memcpy(dst, room, l.used); dst[l.used] = 0;
     if (room != local) free(room);

@@ -170,9 +170,9 @@ static void refuses_a_broken_version_file(void) {
         "version: 1\n" A64 "  winmm.dll", "version: 1\n" A64 "  winmm.dll\r\n", "version: 1\nzz  winmm.dll\n",
         "version: 1\n" A64 "  winmm.dll\n" A64 "  123456789012345678901234567890123456789012345678901234567890123456789012345678901\n"};
     for (int i = 0; i < 13; i++) { memset(&in, 0x55, sizeof in); CHECK_INT(installed(bad[i], &in), 0); CHECK_INT(in.count, 0); CHECK(!in.version[0]); }
-    static char many[8192]; int n = sprintf(many, "version: 1\n");
-    for (int i = 0; i < 64; i++) n += sprintf(many + n, A64 "  f%d\n", i);
-    CHECK(installed(many, &in)); CHECK_INT(in.count, 64);
+    static char many[32768]; int n = sprintf(many, "version: 1\n");                  /* 모듈 하나의 한도까지 읽는다 */
+    for (int i = 0; i < MODULE_FILES; i++) n += sprintf(many + n, A64 "  f%d\n", i);
+    CHECK(installed(many, &in)); CHECK_INT(in.count, MODULE_FILES);
     sprintf(many + n, A64 "  one-too-many\n");
     CHECK_INT(installed(many, &in), 0);
 }

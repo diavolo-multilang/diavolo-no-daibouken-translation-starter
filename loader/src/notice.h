@@ -2,7 +2,8 @@
 #ifndef NOTICE_H
 #define NOTICE_H
 #include <wchar.h>
-typedef enum { LOADER_OK, LOADER_OLD_KOREAN_PATCH, LOADER_UNKNOWN_EXE, LOADER_NO_TRANSLATION } LoaderStatus;
-const wchar_t *notice_text(LoaderStatus status, unsigned short windows_language);      /* LOADER_OK면 NULL */
+/* LOADER_JAPANESE_ONLY는 번역 없이 일본어로 올라가는 0.17이다. 안내창이 없다 */
+typedef enum { LOADER_OK, LOADER_OLD_KOREAN_PATCH, LOADER_UNKNOWN_EXE, LOADER_NO_TRANSLATION, LOADER_JAPANESE_ONLY } LoaderStatus;
+const wchar_t *notice_text(LoaderStatus status, unsigned short windows_language);      /* LOADER_OK와 LOADER_JAPANESE_ONLY면 NULL */
 const wchar_t *notice_title(unsigned short windows_language);
 #endif

@@ -6,6 +6,7 @@ from typing import NamedTuple
 from devenv import ROOT
 
 STRINGS = ROOT / 'translations' / 'strings.tsv'
+SBR = ROOT / 'translations' / 'sbr.tsv'          # 스틸 볼 런 모듈의 문장. strings.tsv에 있는 문장은 거기에만 둔다
 GLOSSARY = ROOT / 'translations' / 'glossary.tsv'
 LANGS = ('ko', 'en')
 

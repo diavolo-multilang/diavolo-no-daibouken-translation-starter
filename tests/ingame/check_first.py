@@ -35,12 +35,6 @@ def height(rows, below):
     return 44 + 28 * rows + 13 + 28 * below + 42
 
 
-def value_of_last_row(g, rows):
-    """언어 창 rows번째 줄인 업데이트 확인의 값(◀ 켬 ▶)이 있는 오른쪽 끝"""
-    im = g.shot(cls=LANG_WINDOW); top = 44 + 28 * (rows - 1) + 13
-    return im.crop((im.width - 100, top, im.width - 6, top + 28)).tobytes()
-
-
 def title_rows(g):
     """타이틀 메뉴의 첫 줄과 넷째 줄"""
     t = {(x, y): text for x, y, _, _, text in g.texts(0.3)}
@@ -113,12 +107,6 @@ def first_start(build):
         say(title_rows(g) == ('冒険に出る', '言語: 日本語') and g.log().count('language: ') == 1 and 'language: ja' in g.log(), f'처음 화면부터 고른 언어다 {title_rows(g)}')
         g.shot(f'first-{build}-title-ja')
         after_window = measures(g)
-        g.open_window()
-        say(size(g, LANG_WINDOW)[1] == height(3, 2), '일본어의 F9 창에는 업데이트 확인과 지금 확인이 있다')
-        g.shot(f'first-{build}-f9-ja', LANG_WINDOW)
-        g.press('DOWN', 'ENTER'); on = told(g, 'update', 'check', 'on'); g.press('ENTER')
-        say(on and told(g, 'update', 'check', 'off'), 'F9 창의 업데이트 확인은 첫 창에서 끈 값이다')
-        g.press('ESC'); g.closed()
         g.begin(); say(g.quit() == 0 and list(g.dir.glob('0*.dat')), '모험을 시작하고 정상으로 끝난다. 저장 파일이 남았다')
 
         not_again(g, say)
@@ -131,7 +119,7 @@ def first_start(build):
         g.start()
         say(appears(g), '저장 파일이 있어도 설정이 없으면 뜬다')
         g.press(*['DOWN'] * (2 if KOREAN_UI else 3), 'ENTER'); told(g, 'update', 'check', 'off'); time.sleep(0.3)
-        off = value_of_last_row(g, 4); g.press('ENTER'); told(g, 'update', 'check', 'on'); time.sleep(0.3); on = value_of_last_row(g, 4)
+        g.press('ENTER'); told(g, 'update', 'check', 'on'); time.sleep(0.3)
         g.press('ENTER'); told(g, 'update', 'check', 'off')
         g.press('ESC')
         start = 'ko' if KOREAN_UI else 'en'
@@ -139,10 +127,6 @@ def first_start(build):
         g.wait_menu()
         if KOREAN_UI:
             say(title_rows(g)[1] == '언어: 한국어', f'처음 화면부터 한국어다 {title_rows(g)}')
-            g.open_window(); g.press(*['DOWN'] * 4); time.sleep(0.3)       # English, 한국어, 日本語, 글꼴, 효과음 글자, 업데이트 확인. 그 아래는 지금 확인
-            now = value_of_last_row(g, 6); g.shot(f'first-{build}-f9-ko', LANG_WINDOW)
-            say(now == off != on, 'F9 창의 업데이트 확인은 첫 창과 같은 값을 같은 모양으로 보여 준다')
-            g.press('ESC'); g.closed()
         g.quit()
         not_again(g, say)
         say(g.untouched(), '원본 파일이 그대로다')

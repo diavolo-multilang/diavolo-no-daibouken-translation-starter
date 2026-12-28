@@ -21,5 +21,5 @@ def write(how):
 original, japanese, korean = parallel(write, ['none', 'ja', 'ko'])
 check(japanese == original and '攻撃'.encode('cp932') in original, f'일본어일 때는 원본과 같은 파일이다 ({len(original)}바이트)')
 text = korean.decode('utf-8-sig', 'replace')
-check(korean.startswith(b'\xef\xbb\xbf') and '데스 서틴' in text and '\ufffd' not in text and '?' not in text, '한국어일 때는 메모장에서 읽을 수 있다: ' + ' / '.join(text.split()))
+check(korean.startswith(b'\xef\xbb\xbf') and '데스 13' in text and '\ufffd' not in text and '?' not in text, '한국어일 때는 메모장에서 읽을 수 있다: ' + ' / '.join(text.split()))
 check.done()

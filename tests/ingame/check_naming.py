@@ -83,15 +83,17 @@ def window(build):
         g.tap('DOWN', 'Z'); g.point(4); g.tap('Z'); g.wait(lambda: g.name(103)[1], 2)
         check(g.name(103)[1] == 1 and len(g.name(103)[0]) == 1, f'-{build} 글자판으로도 지을 수 있다: {g.name(103)}')
 
-        g.ask(104); g.opened(); g.key(ESC); g.shut(); g.speak('ja'); drawn = {t[4] for t in g.texts(0.3)}
-        check(ORIGINAL_GRID in drawn and not g.window(NAME_WINDOW), f'-{build} 글자판에서 일본어로 바꾸면 원래 글자판이다')
+        # 입력창을 닫아도 글자판이 남는다. 글자판이 떠 있으면 키가 글자판으로 가서 설정을 열 수 없으니, 글자판을 닫고 언어를 바꾼 뒤 다시 연다
+        g.ask(104); g.opened(); g.key(ESC); g.shut(); g.tap('X', 'X', 'X', gap=0.4)
+        g.set_language('ja'); g.ask(104); g.opened(); g.key(ESC); g.shut(); drawn = {t[4] for t in g.texts(0.3)}
+        check(ORIGINAL_GRID in drawn and not g.window(NAME_WINDOW), f'-{build} 일본어로 바꾼 뒤 글자판이 원래 글자판이다')
         g.point(0); g.tap('Z'); check(not g.window(NAME_WINDOW) and g.read(at['charset'], 1) == b'\1', f'-{build} 일본어일 때 첫 칸은 원래대로 글자판을 바꾼다')
         g.tap('X'); g.ask(105); check(not g.opened(1.0), f'-{build} 일본어일 때는 입력창이 뜨지 않는다'); g.tap('X')
-        g.speak('en'); g.ask(107); opened, title = g.opened(), g.title(NAME_WINDOW); g.shot(f'naming-{build}-en', NAME_WINDOW); g.type('Healing A1 (3 left)!'); g.key(ENTER)
+        g.set_language('en'); g.ask(107); opened, title = g.opened(), g.title(NAME_WINDOW); g.shot(f'naming-{build}-en', NAME_WINDOW); g.type('Healing A1 (3 left)!'); g.key(ENTER)
         check(opened and title == 'Name' and g.shut() and g.name(107) == ('Healing A1 (3 left)!', 1), f'-{build} 영어일 때도 입력창에서 스무 자까지 지을 수 있다: {g.name(107)}')
         g.ask(108); g.opened(); g.key(ESC); g.shut(); drawn = {t[4] for t in g.texts(0.3)}; g.shot(f'naming-{build}-en-grid'); g.tap('X')
         check('Type it   Del   Quit    Log   OK' in drawn, f'-{build} 영어일 때의 글자판')
-        g.speak('ko'); g.ask(106); g.opened(); g.type('끄기')
+        g.set_language('ko'); g.ask(106); g.opened(); g.type('끄기')
         check(g.quit() == 0, f'-{build} 입력창이 떠 있을 때 게임을 끝내도 멈추지 않는다')
 
 
@@ -110,7 +112,7 @@ def saved(_):
         same = items.count(items[row]); now = bag(g); check(now.count(name) == same, f'같은 종류의 물건 {same}개가 모두 그 이름으로 보인다: {now}'); g.tap('X', 'X')
         check(g.quit() == 0, '저장하고 끝냈다')
         g.start().wait_menu().begin(); time.sleep(1); now = bag(g); check(now.count(name) == same, f'다시 켜도 이름이 남아 있다: {now}'); g.tap('X', 'X')
-        g.speak('ja'); now = bag(g); g.shot('naming-japanese'); g.tap('X', 'X')
+        g.set_language('ja'); now = bag(g); g.shot('naming-japanese'); g.tap('X', 'X')
         check(now.count(name) == same and 'ﾊｰﾐｯﾄﾊﾟｰﾌﾟﾙのDISC' in now, f'일본어로 바꿔도 지은 이름은 한글로 보인다: {now}')
         check(g.quit() == 0, '일본어로 저장하고 정상으로 끝난다')
 

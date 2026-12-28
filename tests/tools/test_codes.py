@@ -15,7 +15,18 @@ class Codes(unittest.TestCase):
     def test_table_covers_ks_x_1001(self):
         wanted = {bytes([a, b]).decode('euc-kr') for a in range(0xb0, 0xc9) for b in range(0xa1, 0xff)}
         self.assertEqual(len(wanted), 2350)
-        self.assertEqual(set(codes.TABLE), wanted)
+        letters = {chr(c) for c in range(0x3131, 0x3164)}                  # 자음·모음 글자 51개(뒤에 붙인 것)
+        self.assertEqual(len(letters), 51)
+        self.assertEqual(set(codes.TABLE), wanted | letters)
+
+    def test_the_letters_are_borrowed_kanji_too(self):
+        """ㅋㅋ, ㅠ처럼 낱글자만 있는 이름도 쓸 수 있게 빌려 쓴 한자 코드를 받는다. 번역 표에서 빌린 한자와 같은 규칙이다"""
+        for c in range(0x3131, 0x3164):
+            code = codes.TABLE[chr(c)]
+            self.assertTrue(0xe0 <= code[0] <= 0xea, chr(c))
+            self.assertTrue(0x4e00 <= ord(code.decode('cp932')) <= 0x9fff, chr(c))
+        text = 'ㅋㅋㅠ ㅇㅋ템 ㄹ로'
+        self.assertEqual(codes.decode(codes.encode(text)), text)
 
     def test_codes_are_unique_two_byte_characters(self):
         self.assertEqual(len(set(codes.TABLE.values())), len(codes.TABLE))

@@ -3,7 +3,7 @@
 
 enum { KO, JA, EN };
 static const wchar_t *const TITLE[] = {L"디아볼로의 대모험", L"ディアボロの大冒険", L"Diavolo no Daibouken"};
-static const wchar_t *const TEXT[][3] = {
+static const wchar_t *const TEXT[LOADER_JAPANESE_ONLY + 1][3] = {
     [LOADER_OLD_KOREAN_PATCH] = {
         L"이 diavo.exe는 이미 한글 패치가 된 파일이라 언어를 바꿀 수 없습니다.\n\n"
         L"언어를 바꾸려면 원본(일본어) diavo.exe를 이 폴더에 넣어 주세요.\n저장 파일은 버전이 같을 때만 이어집니다. 타이틀 화면 오른쪽 아래의 번호(version 0.16 -10 등)를 확인해 주세요.\n\n지금은 이 파일 그대로 실행합니다.",

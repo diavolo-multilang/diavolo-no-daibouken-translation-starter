@@ -5,6 +5,7 @@
 #include "folder.h"
 #include "lang.h"
 #include "log.h"
+#include "sbr_load.h"
 #include "settings.h"
 #include "shelf.h"
 #include <stdlib.h>
@@ -407,13 +408,21 @@ static void seed_cache(const wchar_t *section, const wchar_t *exe, const wchar_t
     WritePrivateProfileStringW(section, L"md5", md5, ini);
 }
 static void setup_home(const wchar_t *lang) {
-    wchar_t dll[MAX_PATH];
+    wchar_t dll[MAX_PATH], lang_dir[MAX_PATH];
     reset();
+    swprintf(lang_dir, MAX_PATH, L"%lsdiavo_lang\\", home);
+    put(lang_dir, L"ko.txt", "# language: ko\n# version: 2026.12.1\nあ\t나\n");              /* 번역 파일이 있어야 이 폴더가 집이다(folder.c) */
     swprintf(dll, MAX_PATH, L"%lswinmm.dll", home); make_our_dll(dll, "main");
     swprintf(settings_path, MAX_PATH, L"%lsdiavo_lang\\settings.ini", home);
     swprintf(log_path, MAX_PATH, L"%lsdiavo_lang\\log.txt", home);
     folder_at(dll); settings_open(settings_path); log_open(log_path);
     if (lang) settings_write(L"loader", L"language", lang);
+}
+/* 게임 자기 폴더(여기서는 home)에 모듈 파일을 둔다 */
+static void module_file_here(const wchar_t *name) {
+    wchar_t dir[MAX_PATH], p[MAX_PATH];
+    swprintf(dir, MAX_PATH, L"%lsdiavo_lang\\sbr", home); CreateDirectoryW(dir, NULL);
+    swprintf(p, MAX_PATH, L"%ls\\%ls", dir, name); write_raw(p, "MZ", 2);
 }
 static char *read_log(void) {
     static char buf[8192]; FILE *f = _wfopen(log_path, L"rb");
@@ -478,6 +487,135 @@ static void skips_when_shelved_or_nothing_to_choose(void) {
     swprintf(sub_dll, MAX_PATH, L"%ls0.16-03\\winmm.dll", vers); make_our_dll(sub_dll, "sub");
     folder_at(sub_dll); CHECK(folder_shelved());                                                /* versions 안에서 켜진 경우 */
     CHECK_INT(run_shelf(act_esc, NULL, &dr), 0); CHECK(!dr.seen);
+}
+
+/* 0.17 = The Run의 실행 파일과 자기 폴더의 diavo_lang\sbr\sbr.dll. 줄 이름은 한 함수가 만든다 */
+static void row_name_comes_from_one_function(void) {
+    wchar_t name[64], long_folder[80]; const wchar_t *title = L"스틸 볼 런";
+    shelf_row_name(name, L"0.16-12 The Run", 0, NULL, title, NULL); CHECK(!wcscmp(name, L"0.16-12 The Run"));
+    shelf_row_name(name, L"0.16-12 The Run", 1, NULL, title, NULL); CHECK(!wcscmp(name, L"0.17 스틸 볼 런"));
+    shelf_row_name(name, L"0.16-12 The Run", 1, L"0.17.10", title, NULL); CHECK(!wcscmp(name, L"0.17.10 스틸 볼 런"));
+    shelf_row_name(name, L"0.16-12 The Run", 1, NULL, title, L"my folder"); CHECK(!wcscmp(name, L"0.17 스틸 볼 런 (my folder)"));
+    for (int i = 0; i < 70; i++) long_folder[i] = L'a';
+    long_folder[70] = 0;
+    shelf_row_name(name, L"0.16-12 The Run", 1, NULL, title, long_folder);                       /* 폴더 이름만 줄어든다 */
+    CHECK_INT((long long)wcslen(name), 63);
+    CHECK(name[62] == L')');
+    CHECK(!wcsncmp(name, L"0.17 스틸 볼 런 (aaa", 16));
+}
+/* 0.17 줄의 판은 그 폴더 diavo_lang\sbr\version.txt의 version 한 줄이다. 없거나 이상하면 빈 판(줄에는 0.17로 나온다) */
+static void row_version_comes_from_the_module_list(void) {
+    reset();
+    wchar_t d[MAX_PATH], dl[MAX_PATH], sb[MAX_PATH], ver[24], name[64];
+    mkdir_in(base, L"ver"); swprintf(d, MAX_PATH, L"%lsver\\", base);
+    mkdir_in(d, L"diavo_lang"); swprintf(dl, MAX_PATH, L"%lsdiavo_lang\\", d);
+    mkdir_in(dl, L"sbr"); swprintf(sb, MAX_PATH, L"%lssbr\\", dl);
+    size_t n = wcslen(d) - 1;                                                                   /* 끝의 \ 앞까지 */
+    CHECK_INT(shelf_module_version(d, n, ver), 0); CHECK(ver[0] == 0);                          /* version.txt가 없다 */
+    put(sb, L"version.txt", "version: 0.17.10\nefe26dc065d4fa7ffe3edbc2142fecb7  diavo_lang/sbr/sbr.dll\n");
+    CHECK_INT(shelf_module_version(d, n, ver), 1); CHECK(!wcscmp(ver, L"0.17.10"));
+    shelf_row_name(name, L"0.16-12 The Run", 1, ver, L"스틸 볼 런", NULL); CHECK(!wcscmp(name, L"0.17.10 스틸 볼 런"));
+    put(sb, L"version.txt", "version: 0.17.2");                                                 /* 줄바꿈 없이 끝나도 된다 */
+    CHECK_INT(shelf_module_version(d, n, ver), 1); CHECK(!wcscmp(ver, L"0.17.2"));
+    put(sb, L"version.txt", "version: 0.17.2x\n");                                              /* 숫자와 점 밖의 글자: 이상하다 */
+    CHECK_INT(shelf_module_version(d, n, ver), 0); CHECK(ver[0] == 0);
+    put(sb, L"version.txt", "version: \n");
+    CHECK_INT(shelf_module_version(d, n, ver), 0); CHECK(ver[0] == 0);
+    put(sb, L"version.txt", "versio: 0.17.2\n");
+    CHECK_INT(shelf_module_version(d, n, ver), 0); CHECK(ver[0] == 0);
+    shelf_row_name(name, L"0.16-12 The Run", 1, ver, L"스틸 볼 런", NULL); CHECK(!wcscmp(name, L"0.17 스틸 볼 런"));
+}
+/* 같은 0.17 폴더에 실행 파일이 둘이면 줄 이름도 둘이어야 한다. 폴더 이름만 붙이면 같은 이름이 두 줄 나온다 */
+static void two_exes_in_one_0_17_folder_get_two_rows(void) {
+    const int is17[4] = {1, 1, 1, 1};
+    wchar_t folders[4][64] = {L"home", L"0.17", L"0.17", L"other"}, exes[4][64] = {L"", L"diavo", L"diavoH", L"diavo"};
+    wchar_t tags[4][64], names[4][64];
+    shelf_0_17_tags(4, is17, folders, exes, tags);
+    CHECK(!wcscmp(tags[0], L"home")); CHECK(!wcscmp(tags[1], L"0.17 diavo")); CHECK(!wcscmp(tags[2], L"0.17 diavoH"));
+    CHECK(!wcscmp(tags[3], L"other"));                                                          /* 폴더가 다르면 폴더 이름 그대로 */
+    for (int i = 0; i < 4; i++) shelf_row_name(names[i], L"x", 1, L"0.17", L"스틸 볼 런", tags[i]);
+    CHECK(!wcscmp(names[1], L"0.17 스틸 볼 런 (0.17 diavo)")); CHECK(!wcscmp(names[2], L"0.17 스틸 볼 런 (0.17 diavoH)"));
+    CHECK(wcscmp(names[1], names[2]) != 0);
+}
+/* 0.17은 The Run이고 자기 모듈이 있는 것뿐이다. 표의 이름이나 빌드 시각으로 The Run을 알아본다 */
+static void only_the_run_with_its_own_module_is_0_17(void) {
+    Build run = {.version = "0.16-12 The Run"}, other = {.version = "0.16-03"};
+    CHECK_INT(shelf_is_0_17(NULL, SBR_RUN_BUILT, 1), 0);                                         /* 표에 없으면 빌드 시각이 The Run이어도 0.17이 아니다 (MD5만 본다) */
+    CHECK_INT(shelf_is_0_17(&run, 0, 1), 1);                                                     /* 표에 있는 The Run */
+    CHECK_INT(shelf_is_0_17(NULL, SBR_RUN_BUILT, 0), 0);                                         /* 모듈이 없으면 그냥 The Run */
+    CHECK_INT(shelf_is_0_17(NULL, SBR_010_BUILT, 1), 0);                                         /* 0.16-10은 0.17이 아니다 */
+    CHECK_INT(shelf_is_0_17(&other, 0x12345678, 1), 0);
+}
+/* 모듈은 게임 자기 폴더에 있다. The Run은 sbr.dll, 0.16-10은 sbr-0.16-10.dll만 보고, 다른 판은 아무것도 보지 않는다 */
+static void wanted_is_the_own_dll_for_each_game(void) {
+    setup_home(L"ko");
+    CHECK_INT(sbr_wanted(SBR_RUN_BUILT), 0);                                                     /* 모듈 파일이 없다 */
+    module_file_here(L"sbr.dll");
+    CHECK_INT(sbr_wanted(SBR_RUN_BUILT), 1);
+    CHECK_INT(sbr_wanted(SBR_010_BUILT), 0);                                                     /* 0.16-10은 sbr.dll이 아니라 sbr-0.16-10.dll */
+    CHECK_INT(sbr_wanted(0x61583147), 0);
+    module_file_here(L"sbr-0.16-10.dll");
+    CHECK_INT(sbr_wanted(SBR_010_BUILT), 1);
+    CHECK_INT(sbr_wanted(0x61583147), 0);
+}
+/* 게임 폴더가 238칸 이상이면 diavo_lang\sbr\sbr.dll의 경로가 MAX_PATH를 넘는다. 모듈은 있으니 있다고 답한다.
+   없다고 답하면 아무 창도 없이 모듈 없는 The Run이 된다. 세이브 이름이 안 맞으니 올리지는 않는다(sbr_folder_fits) */
+static void long_game_folder_still_wants_its_module(void) {
+    wchar_t name[MAX_PATH], game[1024], p[1024]; int k = 243 - (int)wcslen(base);
+    reset();
+    for (int i = 0; i < k; i++) name[i] = L'g';
+    name[k] = 0;
+    swprintf(game, 1024, L"%ls%ls\\", base, name);                                  /* 244칸: 이 폴더를 게임 폴더로 본다 */
+    swprintf(p, 1024, L"\\\\?\\%ls", game); CreateDirectoryW(p, NULL);
+    swprintf(p, 1024, L"\\\\?\\%lsdiavo_lang", game); CreateDirectoryW(p, NULL);
+    swprintf(p, 1024, L"\\\\?\\%lsdiavo_lang\\sbr", game); CreateDirectoryW(p, NULL);
+    swprintf(p, 1024, L"\\\\?\\%lsdiavo_lang\\sbr\\sbr.dll", game);
+    HANDLE f = CreateFileW(p, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0, NULL); CHECK(f != INVALID_HANDLE_VALUE);
+    if (f != INVALID_HANDLE_VALUE) { DWORD n; WriteFile(f, "MZ", 2, &n, NULL); CloseHandle(f); }
+    swprintf(p, 1024, L"%lswinmm.dll", game); folder_at(p);
+    CHECK_INT(sbr_wanted(SBR_RUN_BUILT), 1);
+    CHECK_INT(sbr_folder_fits(folder_here(L"")), 0);
+    CHECK_INT(sbr_load(SBR_RUN_BUILT), SBR_NOT_INSTALLED);                          /* 올리지 않고, 시작할 수 없다 창으로 알린다 */
+    swprintf(p, 1024, L"\\\\?\\%lsdiavo_lang\\sbr\\sbr.dll", game); DeleteFileW(p);
+    swprintf(p, 1024, L"\\\\?\\%lsdiavo_lang\\sbr", game); RemoveDirectoryW(p);
+    swprintf(p, 1024, L"\\\\?\\%lsdiavo_lang", game); RemoveDirectoryW(p);
+    swprintf(p, 1024, L"\\\\?\\%ls", game); RemoveDirectoryW(p);
+}
+/* 4 이하는 나온 적이 없어 거절하고, 5만 받는다. 6은 아직 없으므로 거절한다 */
+static void module_api_4_and_6_are_refused_5_accepted(void) {
+    CHECK_INT(SBR_API_VERSION, 5);
+    CHECK_INT(SBR_API_MIN, 5);
+    CHECK_INT(sbr_version_ok(4), 0);
+    CHECK_INT(sbr_version_ok(5), 1);
+    CHECK_INT(sbr_version_ok(6), 0);
+}
+/* versions\X 아래에 번역(home)이 있으면 X의 diavo_lang은 X를 home으로 만들지 않는다. 혼자 선 폴더는 자기가 home이다 */
+static void diavo_lang_inside_versions_is_no_home_under_a_translation(void) {
+    wchar_t dir[MAX_PATH], dll[MAX_PATH], alone[MAX_PATH], bare[MAX_PATH];
+    setup_home(L"ko");
+    swprintf(dir, MAX_PATH, L"%lsversions\\0.17 시험\\", home); CreateDirectoryW(dir, NULL);
+    swprintf(dir, MAX_PATH, L"%lsversions\\0.17 시험\\diavo_lang\\", home); CreateDirectoryW(dir, NULL);
+    swprintf(dir, MAX_PATH, L"%lsversions\\0.17 시험\\diavo_lang\\sbr\\", home); CreateDirectoryW(dir, NULL);
+    swprintf(dll, MAX_PATH, L"%lsversions\\0.17 시험\\winmm.dll", home); make_our_dll(dll, "run");
+    folder_at(dll);
+    CHECK(folder_shelved());
+    CHECK(!wcscmp(folder_home(L""), home));                                                    /* 번역은 위의 home에서 온다 */
+
+    swprintf(alone, MAX_PATH, L"%salone\\", base); CreateDirectoryW(alone, NULL);
+    swprintf(dir, MAX_PATH, L"%salone\\diavo_lang\\", base); CreateDirectoryW(dir, NULL);
+    swprintf(dll, MAX_PATH, L"%salone\\winmm.dll", base); make_our_dll(dll, "alone");
+    folder_at(dll);
+    CHECK(!folder_shelved());                                                                  /* 혼자 선 것은 자기가 home */
+    CHECK(!wcscmp(folder_home(L""), alone));
+
+    swprintf(bare, MAX_PATH, L"%sbare\\", base); CreateDirectoryW(bare, NULL);
+    swprintf(dir, MAX_PATH, L"%sbare\\versions\\", base); CreateDirectoryW(dir, NULL);
+    swprintf(dir, MAX_PATH, L"%sbare\\versions\\0.17 혼자\\", base); CreateDirectoryW(dir, NULL);
+    swprintf(dir, MAX_PATH, L"%sbare\\versions\\0.17 혼자\\diavo_lang\\", base); CreateDirectoryW(dir, NULL);
+    swprintf(dll, MAX_PATH, L"%sbare\\versions\\0.17 혼자\\winmm.dll", base); make_our_dll(dll, "bare");
+    folder_at(dll);
+    CHECK(!folder_shelved());                                                                  /* 위의 home에 번역이 없으면 혼자 선 것 */
+    setup_home(L"ko");
 }
 
 static void chooses_main_game_and_esc_leaves(void) {
@@ -704,5 +842,7 @@ int main(void) {
     RUN(skips_when_shelved_or_nothing_to_choose) RUN(chooses_main_game_and_esc_leaves) RUN(remembers_a_long_folder_name)
     RUN(starts_other_version_and_handles_dll_policy) RUN(retries_when_relaunch_fails)
     RUN(recognises_main_exe_with_cache_and_takes_shots)
+    RUN(row_name_comes_from_one_function) RUN(row_version_comes_from_the_module_list) RUN(two_exes_in_one_0_17_folder_get_two_rows) RUN(only_the_run_with_its_own_module_is_0_17) RUN(wanted_is_the_own_dll_for_each_game)
+    RUN(long_game_folder_still_wants_its_module) RUN(module_api_4_and_6_are_refused_5_accepted) RUN(diavo_lang_inside_versions_is_no_home_under_a_translation)
     printf("%d checks, %d failures\n", test_checks, test_failures); return test_failures != 0;
 }

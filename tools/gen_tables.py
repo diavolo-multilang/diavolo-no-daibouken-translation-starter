@@ -61,6 +61,7 @@ def generate(out):
     write(
         out / 'codes_table.inc', '/* tools/gen_tables.py가 만든 파일 */\n'
         f'static const unsigned short CODE_OF_HANGUL[11172] = {{\n{_rows(table.get(0xAC00 + i, 0) for i in range(11172))}\n}};\n'
+        f'static const unsigned short CODE_OF_LETTER[51] = {{\n{_rows(table.get(0x3131 + i, 0) for i in range(51))}\n}};\n'
         f'#define CODE_FIRST 0x{FIRST:04X}\n#define CODE_LAST 0x{LAST:04X}\n'
         f'static const unsigned short HANGUL_OF_CODE[] = {{\n{_rows(by_code.get(c, 0) for c in range(FIRST, LAST + 1))}\n}};\n'
         f'static const unsigned short HANGUL_OF_USER_AREA[1880] = {{\n{_rows(wide.get(0xE000 + i, 0) for i in range(1880))}\n}};\n'

@@ -2,6 +2,7 @@
 #include "codes.h"
 #include "hooks.h"
 #include "log.h"
+#include "sbr_saves.h"
 #include "strings.h"
 #include <windows.h>
 #include <stddef.h>
@@ -75,6 +76,9 @@ static HANDLE disc_file;                    /* 열려 있는 disc.txt */
 static char half;                           /* 두 번에 나뉘어 온 글자의 앞 바이트 */
 
 static HANDLE WINAPI create_file(LPCWSTR path, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES security, DWORD how, DWORD flags, HANDLE like) {
+    wchar_t moved[MAX_PATH];
+    /* 모듈이 올라왔으면 게임의 세이브 이름(00.dat, 0N.dat, 0Nn.dat, 0Ne.dat)은 모듈 폴더로 간다. 거기서 못 열어도 루트로 되돌리지 않는다 */
+    if (sbr_saves_redirect(path, moved)) return real_create_file(moved, access, share, security, how, flags, like);
     HANDLE h = real_create_file(path, access, share, security, how, flags, like); DWORD n;
     if (language && h != INVALID_HANDLE_VALUE && access & GENERIC_WRITE && !_wcsicmp(path, L"disc.txt")) {
         disc_file = h; half = 0;
@@ -102,16 +106,10 @@ static BOOL WINAPI close_handle(HANDLE h) {
 
 /* ---- 게임 창의 제목 (DxLib이 찾아 쓰는 함수) ---- */
 
-static const wchar_t HINT[] = L"  [F9: 언어 / Language]";
 static HWND game_window;
 HWND winapi_game_window(void) { return game_window; }
 static int title_key = -1;                  /* 번역표에 있는 제목이면 그 열쇠 */
 
-static wchar_t *with_hint(const wchar_t *title) {
-    wchar_t *w = calloc(wcslen(title) + sizeof HINT / sizeof *HINT, sizeof *w);
-    if (w) { wcscpy(w, title); wcscat(w, HINT); }
-    return w;
-}
 /* 게임이 정한 제목. 언어를 바꿀 때 다시 쓰도록 어느 문장인지 찾아 둔다 */
 static wchar_t *game_title(const wchar_t *from) {
     wchar_t *w = from_dxlib(from); char bytes[512];
@@ -121,15 +119,14 @@ static wchar_t *game_title(const wchar_t *from) {
         for (int lang = 0; lang < strings_languages() && title_key < 0; lang++)
             for (int key = 0; key < strings_count() && title_key < 0; key++)
                 if (!strcmp(strings_text(lang, key), bytes)) title_key = key;
-    wchar_t *titled = with_hint(w);
-    free(w); return titled;
+    return w;
 }
 void winapi_switch(int lang) {
     language = lang;
     if (!game_window || title_key < 0) return;
-    wchar_t *w = from_game(strings_text(lang, title_key), -1), *titled = w ? with_hint(w) : NULL;
-    if (titled) SetWindowTextW(game_window, titled);
-    free(w); free(titled);
+    wchar_t *w = from_game(strings_text(lang, title_key), -1);
+    if (w) SetWindowTextW(game_window, w);
+    free(w);
 }
 static HWND WINAPI dx_create_window(DWORD ex, LPCWSTR class, LPCWSTR text, DWORD style, int x, int y, int cx, int cy, HWND parent, HMENU menu, HINSTANCE module, LPVOID param) {
     int game = !parent && (style & WS_CAPTION) == WS_CAPTION;

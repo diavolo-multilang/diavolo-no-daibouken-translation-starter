@@ -1,10 +1,10 @@
-version: 2026.12.7
-ko: 버전이 다른 세이브가 섞여도 사라지지 않습니다.
-ko: 켤 때 알아보고 따로 옮긴 뒤 알려 줍니다.
-ko: 어색한 문장은 GitHub에 알려 주세요.
-en: Mixing saves of different versions is safe now.
-en: They are moved aside at the start and you are told.
-en: Please report awkward lines on GitHub.
-ja: 違う版のセーブが混ざっても失われません。
-ja: 起動時に見分けて別の場所に移し、お知らせします。
-ja: 不自然な文はGitHubでお知らせください。
+version: 2026.12.8
+ko: 곧 나올 0.17 「스틸 볼 런」을 할 준비를 마쳤습니다.
+ko: 틀린 이름 14개를 고쳤습니다.
+ko: F9 창은 없앴습니다. 언어는 타이틀 메뉴에서 바꿉니다.
+en: Ready for the coming 0.17 "Steel Ball Run".
+en: Fourteen Korean names were corrected.
+en: F9 is gone. Change the language on the title menu.
+ja: 次に公開する0.17「SBR」に対応しました。
+ja: 韓国語の名前14個を直しました。
+ja: F9の画面をなくしました。言語はタイトルで変えます。

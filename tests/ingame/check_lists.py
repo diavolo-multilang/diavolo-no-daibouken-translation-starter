@@ -1,4 +1,4 @@
-"""게임이 암호화해 둔 문장(사망 원인, 칭호): 목록 전체가 한국어로 나오고, F9로 일본어로 돌아온다"""
+"""게임이 암호화해 둔 문장(사망 원인, 칭호): 목록 전체가 한국어로 나오고, 설정에서 일본어로 바꾸면 일본어로 돌아온다"""
 import re
 import struct
 import sys
@@ -30,9 +30,9 @@ def look(build):
         check(not missing and not wrong, f'-{build} 사망 원인 {len(causes)}가지에 일본어가 없다 {wrong[:5] or missing[:5] or ""}')
         wrong = japanese(factors)
         check('여기저기 찾아다니는 보스' in factors and not wrong, f'-{build} 칭호 화면에 일본어가 없다 {wrong[:5] or ""}')
-        g.speak('ja'); causes, factors = lists(g, 3, 1)
+        g.set_language('ja'); causes, factors = lists(g, 3, 1)
         check(causes.get('26') == 'ﾊｰｳﾞｪｽﾄに細かくきざまれて死亡' and '色々なところに出向くボス' in factors,
-              f'-{build} F9로 일본어를 고르면 일본어로 나온다: {causes.get("26")}')
+              f'-{build} 설정에서 일본어를 고르면 일본어로 나온다: {causes.get("26")}')
 
 
 builds = [b for b in ('10', '03', 'run') if available(b)]

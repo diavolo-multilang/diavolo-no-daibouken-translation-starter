@@ -23,5 +23,5 @@ body:
     id: version
     attributes:
       label: 번역 버전
-      description: 게임에서 F9를 누르면 「한국어」 옆에 나옵니다.
+      description: 게임 폴더의 diavo_lang\version.txt 첫 줄에 적혀 있습니다.
       placeholder: 예) 2026.12.2

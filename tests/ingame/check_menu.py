@@ -136,10 +136,10 @@ def looks(build):
         say(g.wait(lambda: g.shot().tobytes() == first.tobytes(), 2), '처음 글꼴로 돌아오면 처음과 똑같다')
         g.tap('Z', 'Z', 'DOWN'); names, _ = chosen(EFFECTS, 'effects', 3)
         say(names == [('日本語', 'ja'), ('한국어', 'ko'), ('日本語', 'ja')] and cursor() == EFFECTS, '「효과음 글자」도 고르고 적어 둔다: ' + ' → '.join(str(n) for n, _ in names))
-        g.speak('ja'); t = rows(g); im = g.shot(f'menu-{build}-shorter')
-        say(cursor() == OURS and arrow(im, OURS, like) > 0.9 and bottom(im) == [259] and t[LEFT, y_of(OURS)][0] == '言語', f'열째 줄에 있을 때 F9로 일본어를 고르면 커서가 마지막 줄로 온다 ({cursor()})')
+        g.tap('X', 'X', 'X', gap=0.4); g.set_language('ja'); g.open_settings(OURS); t = rows(g); im = g.shot(f'menu-{build}-shorter')
+        say(cursor() == OURS and arrow(im, OURS, like) > 0.9 and bottom(im) == [259] and t[LEFT, y_of(OURS)][0] == '言語', f'설정에서 일본어로 바꾸면 「언어」 줄이 일본어로 나오고 커서는 그 줄에 남는다 ({cursor()})')
         code = g.quit(); say(code == 0, f'글꼴을 바꾼 뒤에도 정상으로 끝난다 (종료 코드 {code})')
-        g.start().wait_menu(); g.speak('ko'); g.begin(); g.offline(); g.open_settings(OURS); t = rows(g)
+        g.start().wait_menu(); g.set_language('ko'); g.begin(); g.offline(); g.open_settings(OURS); t = rows(g)
         say([(line(t, r) or [None] * 3)[2] for r in (OURS, FONT, EFFECTS)] == ['한국어', 'G마켓 산스', '日本語'] and g.untouched(), '다시 켜도 고른 대로다. 원본 파일은 그대로다')
 
 

@@ -28,13 +28,13 @@ int update_checks(void) {
 void update_set_checks(int on) { chosen = !!on; settings_write(L"update", L"check", on ? L"on" : L"off"); }
 
 void update_installed(const wchar_t *home, wchar_t out[24]) {
-    wchar_t path[600]; size_t size; Installed list;
+    wchar_t path[600]; size_t size;
     swprintf(path, 600, L"%lsdiavo_lang\\version.txt", home);
     char *text = file_read(path, &size);
     out[0] = 0;
-    if (text && installed_parse(text, size, &list)) wcscpy(out, list.version);
-    else for (int i = 1; i < lang_count(); i++)
-        if (version_compare(lang_version(i), out) > 0) { wcsncpy(out, lang_version(i), 23); out[23] = 0; }
+    if (!text || !installed_version(text, size, out))
+        for (int i = 1; i < lang_count(); i++)
+            if (version_compare(lang_version(i), out) > 0) { wcsncpy(out, lang_version(i), 23); out[23] = 0; }
     free(text);
 }
 int update_due(const wchar_t *today) {
@@ -91,7 +91,7 @@ static Job *ask_server(void) { return start(L"latest/download/update.txt", 64 <<
 
 /* ---- 창 ---- */
 static Job *automatic;              /* 저절로 하는 확인. 하지 않았거나 답을 이미 읽었으면 NULL */
-static int installed, kept, on_title;   /* on_title: 지난번 화면이 타이틀이었다 */
+static int kept, on_title;   /* on_title: 지난번 화면이 타이틀이었다 */
 
 static const wchar_t *say(int label) { return lang_label(lang_current(), label); }
 static void today(wchar_t out[16]) { SYSTEMTIME t; GetLocalTime(&t); swprintf(out, 16, L"%04d%02d%02d", t.wYear, t.wMonth, t.wDay); }
@@ -160,7 +160,7 @@ static void install(HWND window, const News *news, int title) {
     let_go(job);
     note(r, news);
     if (r != UPDATE_DONE) { report(window, r); return; }
-    installed = 1; log_line("update: installed, %d edited file(s) kept", kept);
+    log_line("update: installed, %d edited file(s) kept", kept);
     show_done(window, title);
 }
 static void offer(HWND window, const News *news, int title) {
@@ -198,19 +198,4 @@ void update_idle(HWND window) {
     if (r != UPDATE_NEWER) return;
     panel_wait_for_release();                                  /* 타이틀에서 누르던 키가 창으로 이어지지 않게 */
     offer(window, &news, 1);
-}
-void update_ask(HWND window) {
-    if (installed) { show_done(window, on_title); return; }
-    if (automatic && finished(automatic)) { let_go(automatic); automatic = NULL; }     /* 아직 읽지 않은 지난 답은 버리고 지금 묻는다 */
-    Job *job = automatic ? automatic : ask_server();           /* 저절로 하는 중이면 그것을 기다린다 */
-    if (!job) { report(window, UPDATE_NO_LINE); return; }
-    if (!wait_for(window, job, LABEL_UPDATE_ASKING, 0)) {
-        if (job != automatic) give_up(job);
-        return;
-    }
-    News news; UpdateResult r = read_answer(job, &news);
-    if (job == automatic) automatic = NULL;
-    let_go(job);
-    if (r == UPDATE_NEWER) offer(window, &news, on_title);
-    else { if (r == UPDATE_LATEST) answered(); report(window, r); }
 }

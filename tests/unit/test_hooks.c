@@ -60,25 +60,25 @@ static void new_replacements_can_be_added(void) {
 }
 /* 게임(DxLib)의 메시지 처리와 같은 순서: 엿보고, 있으면 꺼낸다 */
 typedef BOOL (WINAPI *Peek)(MSG *, HWND, UINT, UINT, UINT);
-static Peek peek; static int idles, keys; static MSG got;
+static Peek peek; static int idles; static MSG got;
 static void idle(void) { idles++; if (idles < 5) { MSG m; peek(&m, NULL, 0, 0, PM_NOREMOVE); } }      /* 안에서 다시 불려도 겹치지 않는다 */
-static void key(HWND window) { keys++; CHECK(!window); }
 static int pump(void) {
-    int n = 0; while (peek(&got, NULL, 0, 0, PM_NOREMOVE)) { peek(&got, NULL, 0, 0, PM_REMOVE); n++; if (got.message == WM_KEYDOWN) return -(int)got.wParam; } return n;
+    int n = 0; while (peek(&got, NULL, 0, 0, PM_NOREMOVE)) { peek(&got, NULL, 0, 0, PM_REMOVE); n++; } return n;
 }
 static void calls_back_once_per_frame(void) {
     HMODULE user = LoadLibraryW(L"user32.dll"); peek = (Peek)lookup(user, "PeekMessageW"); CHECK(peek != (Peek)real(user, "PeekMessageW"));
     MSG m; while (PeekMessageW(&m, NULL, 0, 0, PM_REMOVE)) {}
-    hooks_on_idle(idle); hooks_on_key(VK_F9, key);
+    hooks_on_idle(idle);
     pump(); CHECK_INT(idles, 1); pump(); CHECK_INT(idles, 2);
     peek(&m, (HWND)-1, 0, 0, PM_REMOVE); CHECK_INT(idles, 2);
 }
-static void catches_its_key_on_the_first_press_only(void) {
-    PostThreadMessageW(GetCurrentThreadId(), WM_KEYDOWN, VK_F9, 1); CHECK_INT(pump(), 1); CHECK_INT(keys, 1);          /* 게임은 이 키를 보지 못한다 */
-    PostThreadMessageW(GetCurrentThreadId(), WM_KEYDOWN, VK_F9, 0x40000001); CHECK_INT(pump(), 1); CHECK_INT(keys, 1);  /* 누르고 있는 동안 되풀이되는 것 */
-    PostThreadMessageW(GetCurrentThreadId(), WM_KEYDOWN, VK_F8, 1); CHECK_INT(pump(), -VK_F8); CHECK_INT(keys, 1);      /* 다른 키는 그대로 */
+static void keys_reach_the_game(void) {                                  /* F9도 다른 키도 게임이 그대로 받는다 */
+    PostThreadMessageW(GetCurrentThreadId(), WM_KEYDOWN, VK_F9, 1); CHECK(peek(&got, NULL, 0, 0, PM_REMOVE));
+    CHECK_INT(got.message, WM_KEYDOWN); CHECK_INT(got.wParam, VK_F9);
+    PostThreadMessageW(GetCurrentThreadId(), WM_KEYDOWN, VK_F8, 1); CHECK(peek(&got, NULL, 0, 0, PM_REMOVE));
+    CHECK_INT(got.message, WM_KEYDOWN); CHECK_INT(got.wParam, VK_F8);
 }
 TEST_MAIN(RUN(installs_into_the_import_table) RUN(other_functions_are_the_real_ones) RUN(the_game_thinks_the_system_is_japanese)
           RUN(the_game_gets_the_fixed_width_font_it_means)
           RUN(nothing_else_changes_until_we_start) RUN(glyphs_go_through_us) RUN(new_replacements_can_be_added)
-          RUN(calls_back_once_per_frame) RUN(catches_its_key_on_the_first_press_only))
+          RUN(calls_back_once_per_frame) RUN(keys_reach_the_game))

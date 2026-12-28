@@ -4,11 +4,10 @@ import tempfile
 import time
 from pathlib import Path
 
-from harness import PUZZLES, Check, Game, available, parallel
+from harness import MENU, PUZZLES, Check, Game, available, parallel
 from codes import encode
 
 check = Check()
-HINT = '  [F9: 언어 / Language]'
 VERSION = {'10': ' ver0.16 -10', '03': ' ver0.16 -03', 'run': ' ver0.16 -12 The Run'}
 
 
@@ -26,12 +25,15 @@ def listed(g):
 def new_folder(build):
     with Game(build, 'puzzle') as g:
         g.start().wait_menu()
-        check(g.title() == '디아볼로의 대모험' + VERSION[build] + HINT, f'-{build} 제목: {g.title()}')
+        check(g.title() == '디아볼로의 대모험' + VERSION[build], f'-{build} 제목: {g.title()}')
         check(open_puzzles(g), f'-{build} 「마소년의 문제」가 열린다')
         made = sorted(p.name for p in g.dir.iterdir() if p.is_dir())
         check(made == ['data', 'diavo_lang', '問題'], f'-{build} 만들어진 폴더: {made}')
-        g.speak('ja')
-        check(g.title() == 'ディアボロの大冒険' + VERSION[build] + HINT, f'-{build} 일본어로 바꾼 제목: {g.title()}')
+        g.tap('X', gap=0.4)                 # 목록에서 타이틀 메뉴로 돌아온다. 언어는 타이틀에서 바꾼다 (목록에서 설정을 열면 키가 목록으로 간다)
+        if not g.wait(lambda: g.state() == MENU, 5):
+            raise AssertionError('마소년의 문제 목록에서 타이틀 메뉴로 돌아오지 못했다')
+        g.set_language('ja')
+        check(g.title() == 'ディアボロの大冒険' + VERSION[build], f'-{build} 일본어로 바꾼 제목: {g.title()}')
 
 
 def with_files(build, slot='puzzle-list', folder=None):

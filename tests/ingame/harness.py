@@ -48,6 +48,7 @@ VK = dict(F9=0x78, UP=0x26, DOWN=0x28, LEFT=0x25, RIGHT=0x27, ENTER=0x0d, ESC=0x
 LANG_WINDOW, NAME_WINDOW, DIALOG_WINDOW, BOX = 'DiavoLangWindow', 'DiavoNameWindow', 'DiavoDialogWindow', '#32770'
 GAME_SIZE = (400, 300)          # 게임 창은 420x340(F1을 누르면 그 두 배)이다. Windows의 입력 도우미가 띄우는 창은 이보다 작다
 EFFECTS = {0: '이동', 0xfc: '오류', 0x1c0: '결정'}      # effects에서의 거리 → 메뉴에서 나는 효과음
+TITLE_LANGUAGE, SETTINGS_LANGUAGE, SETTINGS_EFFECTS = 3, 7, 9      # 타이틀 메뉴의 넷째 줄, 설정 화면의 「언어」와 「효과음 글자」 줄
 MENU, PUZZLES = 9, 13   # 타이틀 메뉴와 「마소년의 문제」가 떠 있을 때의 상태값
 
 k32 = C.WinDLL('kernel32', use_last_error=True)
@@ -127,7 +128,14 @@ def image_of(pid):
 
 def ini_text(path):
     """settings.ini의 글과 그 문자 코드. 로더가 만든 것은 UTF-16이다. 나머지는 바이트를 그대로 돌려놓을 수 있게 latin-1로 푼다"""
-    data = path.read_bytes(); code = 'utf-16' if data.startswith(b'\xff\xfe') else 'latin-1'
+    for _ in range(20):                 # 게임이 쓰는 바로 그때는 열리지 않는다
+        try:
+            data = path.read_bytes(); break
+        except PermissionError:
+            time.sleep(0.05)
+    else:
+        data = path.read_bytes()
+    code = 'utf-16' if data.startswith(b'\xff\xfe') else 'latin-1'
     return data.decode(code), code
 
 
@@ -156,9 +164,10 @@ def available(build):
 class Game:
     """복사본 하나와 그것을 실행한 프로세스 하나"""
 
-    def __init__(self, build, slot='a', loader=True, saves=None, prepare=None, folder=None, music=False, first=False):
+    def __init__(self, build, slot='a', loader=True, saves=None, prepare=None, folder=None, music=False, first=False, keys=True):
         """first가 아니면 처음 켤 때의 언어 창이 뜨지 않게 한국어로 정하고 업데이트 확인을 끈 settings.ini를 둔다. first면 배포한 그대로다"""
         self.build, self.addr, self.music, self.loader, self.first = build, ADDR[build], music, loader, first
+        self.keys, self.inj = keys, None          # keys가 거짓이면 켠 뒤에 install_keys_late로 끼어든다
         base = Path(folder) if folder else Path(tempfile.gettempdir()) / f'diavo-test-{ROOT.name}'
         self.dir = base / f'{build}-{slot}'
         self.exe = self.dir / 'diavo.exe'
@@ -266,7 +275,16 @@ class Game:
         self.ring = self.played = 0
         peb = C.c_ulonglong(); nt.NtQueryInformationProcess(self.pi.process, 26, C.byref(peb), 8, None)
         self.base = struct.unpack('<I', self.read_at(peb.value + 8, 4))[0]
-        self._install_keys()
+        if self.keys:
+            self._install_keys()
+
+    def install_keys_late(self):
+        """로더가 키를 읽는 호출을 먼저 바꾸는 모듈(스틸 볼 런)이 있을 때, 그 뒤에 끼어들어 바뀐 곳을 거쳐 부른다"""
+        nt.NtSuspendProcess(self.pi.process)
+        try:
+            self._install_keys()
+        finally:
+            nt.NtResumeProcess(self.pi.process)
 
     def _hush(self):
         """게임이 음악 함수를 가져오기 표에 받아 적으면 아무것도 하지 않는 것으로 바꾼다. 받아 적기 전의 값은 실행 파일에 있다"""
@@ -294,12 +312,13 @@ class Game:
         시험용 키는 한 바이트에 하나씩이다. 적힌 수만큼 읽는 동안 눌려 있고, 255면 지울 때까지 눌려 있다"""
         a = self.addr; self.inj = k32.VirtualAllocEx(self.pi.process, None, 0x1000, 0x3000, 0x40)
         stub, count = self.inj + 0x200, self.inj + 0x400
-        code = (bytes.fromhex('8b442404 50 e8') + struct.pack('<i', self.base + a['get_keys'] - (stub + 10))
+        site = self.base + a['read_keys'] + 0x1b
+        assert self.read_at(site, 1) == b'\xe8'
+        target = site + 5 + struct.unpack('<i', self.read_at(site + 1, 4))[0]     # 보통 get_keys. 모듈이 바꿔 둔 곳이면 그쪽을 거친다
+        code = (bytes.fromhex('8b442404 50 e8') + struct.pack('<i', target - (stub + 10))
                 + bytes.fromhex('83c404 56 57 51 8b7c2410 be') + struct.pack('<I', self.inj)
                 + bytes.fromhex('b900010000 8a06 84c0 7409 c60701 3cff 7402 fe0e 46 47 49 75ec 59 5f 5e ff05') + struct.pack('<I', count) + bytes.fromhex('31c0 c3'))
         self.write_at(stub, code)
-        site = self.base + a['read_keys'] + 0x1b
-        assert self.read_at(site, 1) == b'\xe8'
         self.write_at(site + 1, struct.pack('<i', stub - (site + 5)))
         self.write_at(self.base + a['active'], bytes.fromhex('b801000000c3'))   # 창이 앞에 있는 것으로 여기게 한다
 
@@ -561,29 +580,43 @@ class Game:
         if not repeat:
             u32.PostMessageW(h, 0x101, vk, 0xC0000001 - (1 << 32))
 
-    def open_window(self):
-        """F9로 언어 창을 연다"""
-        self.post_key(VK['F9'])
-        return self.wait(lambda: self.window(LANG_WINDOW), 3, 0.02)
-
     def press(self, *names):
-        """언어 창에 키를 넣는다"""
+        """언어 창(처음 켤 때의 창)에 키를 넣는다"""
         for n in names:
             if self.window(LANG_WINDOW):
                 self.post_key(VK[n], LANG_WINDOW); time.sleep(0.08)
 
-    def row(self, lang=None):
-        """언어 창에서 그 언어(주지 않으면 지금 언어)의 줄. 일본어가 마지막 언어이고, 그 아래가 글꼴, 효과음 글자, 업데이트 확인, 지금 확인이다"""
-        return (LANGS.index(lang or re.findall(r'language: (\w+)', self.log())[-1]) - 1) % len(LANGS)
+    def language(self):
+        """게임이 지금 쓰는 언어. 로그에 마지막으로 적힌 language 줄이며, 아직 없으면 None"""
+        found = re.findall(r'language: (\w+)', self.log())
+        return found[-1] if found else None
 
-    def speak(self, lang):
-        """언어 창에서 그 언어를 고른다"""
-        down = self.row(lang) - self.row(); self.open_window()
-        self.press(*['DOWN' if down > 0 else 'UP'] * abs(down), 'ENTER'); return self.closed()
+    def set_language(self, code):
+        """언어를 code로 바꾼다. 타이틀 메뉴에서는 넷째 줄을, 게임 중에는 설정 → 시스템의 「언어」 줄을 Z로 고른다.
+        Z를 누를 때마다 다음 언어가 되므로 맞을 때까지 되풀이한다. 언어 창은 열지 않는다"""
+        on_title = self.state() == MENU
+        if not on_title:
+            self.open_settings(SETTINGS_LANGUAGE)
+        for _ in range(len(LANGS)):
+            if self.language() == code:
+                break
+            before = self.language()
+            if on_title:
+                self.choose(TITLE_LANGUAGE)
+            else:
+                self.tap('Z', gap=0.3)
+            self.wait(lambda: self.language() != before, 3, 0.05)
+        if not on_title:
+            self.tap('X', 'X', 'X', gap=0.4)                  # 설정을 닫고 게임으로 돌아온다
+        if self.language() != code:
+            raise AssertionError(f'언어를 {code}로 바꾸지 못했다 (지금 {self.language()})')
+        time.sleep(0.3)
+        return True
 
     def toggle_effects(self):
-        """언어 창의 효과음 글자 줄(아래에서 셋째)에서 바꾼다. 효과음을 옮긴 언어일 때만 쓴다"""
-        self.open_window(); self.press(*['DOWN'] * (len(LANGS) + 1 - self.row()), 'RIGHT', 'ESC'); return self.closed()
+        """설정 → 시스템의 「효과음 글자」 줄에서 바꾼다. 효과음을 옮긴 언어일 때만 쓴다"""
+        self.open_settings(SETTINGS_EFFECTS); self.tap('Z', gap=0.3); self.tap('X', 'X', 'X', gap=0.4)
+        return True
 
     def window_size(self):
         """F1로 창 크기를 바꾼다. 작은 창과 큰 창뿐이라 두 번 부르면 처음으로 돌아온다"""

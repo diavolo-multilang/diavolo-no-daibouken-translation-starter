@@ -3,6 +3,7 @@
 #include "crypt.h"
 #include <windows.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 typedef struct { const char *at; size_t size; } Line;
@@ -115,7 +116,7 @@ static int read_installed(const char *text, size_t size, Installed *out) {
     const char *at = text, *end = text + size; Line line, v;
     if (!next_line(&at, end, &line) || !after(line, "version: ", &v) || !read_version(v, out->version)) return 0;
     while (at < end) {                                            /* <SHA-256 64자>, 빈칸 둘, 이름 */
-        if (!next_line(&at, end, &line) || line.size < 67 || line.size > 66 + 79 || memcmp(line.at + 64, "  ", 2) || out->count == 64) return 0;
+        if (!next_line(&at, end, &line) || line.size < 67 || line.size > 66 + 79 || memcmp(line.at + 64, "  ", 2) || out->count == MODULE_FILES) return 0;
         if (!hex_read(line.at, out->files[out->count].sha256, 32)) return 0;
         for (size_t i = 66; i < line.size; i++) if (!plain(line.at[i]) && line.at[i] != '/') return 0;
         memcpy(out->files[out->count++].name, line.at + 66, line.size - 66);
@@ -127,4 +128,11 @@ int installed_parse(const char *text, size_t size, Installed *out) {
     if (read_installed(text, size, out)) return 1;
     memset(out, 0, sizeof *out);
     return 0;
+}
+int installed_version(const char *text, size_t size, wchar_t version[24]) {
+    Installed *list = malloc(sizeof *list);
+    int ok = list && installed_parse(text, size, list);
+    if (ok) wcscpy(version, list->version);
+    free(list);
+    return ok;
 }

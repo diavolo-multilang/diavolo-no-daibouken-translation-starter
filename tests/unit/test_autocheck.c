@@ -157,10 +157,13 @@ static void pack(const char *const (*item)[2], int count) {
     size_t length = package_size - list;
     number(0x06054b50, 4); number(0, 4); number(count, 2); number(count, 2); number((unsigned)length, 4); number((unsigned)list, 4); number(0, 2);
 }
+/* 번역 파일은 실제로 읽히는 것이어야 한다(머리말과 한 줄). 그래야 집으로 알아본다(folder.c) */
+#define OLD_KO "# language: ko\n# version: 2026.12.4\nあ\t古い\n"
+#define NEW_KO "# language: ko\n# version: 2026.12.5\nあ\t新しい\n"
 /* 새 판: winmm.dll, ko.txt와 그것들을 적은 version.txt. 알린 것(news)도 그것에 맞춘다 */
 static void new_release(News *news, const char *version) {
     static char list[512]; unsigned char sum[32];
-    const char *item[3][2] = {{"winmm.dll", "new dll"}, {"diavo_lang/ko.txt", "new words"}, {"diavo_lang/version.txt", list}};
+    const char *item[3][2] = {{"winmm.dll", "new dll"}, {"diavo_lang/ko.txt", NEW_KO}, {"diavo_lang/version.txt", list}};
     int n = sprintf(list, "version: %s\n", version);
     for (int i = 0; i < 2; i++) {
         CHECK(crypt_sha256(item[i][1], strlen(item[i][1]), sum));
@@ -171,8 +174,12 @@ static void new_release(News *news, const char *version) {
     memset(news, 0, sizeof *news); swprintf(news->version, 24, L"%hs", version); news->size = (unsigned)package_size;
     CHECK(crypt_sha256(package, package_size, news->sha256));
 }
-static void installed_old(int shelved) { game_folder(shelved); put_text("diavo_lang/version.txt", "version: 2026.12.4\n"); put_text("diavo_lang/ko.txt", "old words"); }
-static void untouched(void) { CHECK_STR(body("diavo_lang/ko.txt"), "old words"); CHECK_STR(body("winmm.dll"), "old dll"); }
+/* 번역 파일이 생긴 뒤에 집을 다시 알아본다(folder.c는 번역 파일이 있어야 집이다) */
+static void installed_old(int shelved) {
+    game_folder(shelved); put_text("diavo_lang/version.txt", "version: 2026.12.4\n"); put_text("diavo_lang/ko.txt", OLD_KO);
+    folder_at(at(shelved ? "versions/x/winmm.dll" : "winmm.dll"));
+}
+static void untouched(void) { CHECK_STR(body("diavo_lang/ko.txt"), OLD_KO); CHECK_STR(body("winmm.dll"), "old dll"); }
 static void installs_only_what_was_announced(void) {
     News news; int kept;
     installed_old(0); new_release(&news, "2026.12.5");
@@ -181,8 +188,8 @@ static void installs_only_what_was_announced(void) {
     new_release(&news, "2026.12.4"); CHECK_INT(update_apply(&news, package, package_size, &kept), UPDATE_LATEST); untouched();   /* 새것이 아니다 */
     new_release(&news, "2026.12.5");
     CHECK_INT(update_apply(&news, package, package_size, &kept), UPDATE_DONE); CHECK_INT(kept, 1);                   /* ko.txt는 목록에 없어 고친 것으로 본다 */
-    CHECK_STR(body("diavo_lang/ko.txt"), "new words"); CHECK_STR(body("winmm.dll"), "new dll");
-    CHECK_STR(body("diavo_lang/mine/ko (2026.12.4).txt"), "old words");
+    CHECK_STR(body("diavo_lang/ko.txt"), NEW_KO); CHECK_STR(body("winmm.dll"), "new dll");
+    CHECK_STR(body("diavo_lang/mine/ko (2026.12.4).txt"), OLD_KO);
     CHECK_STR(body("versions/x/winmm.dll"), "D");                                           /* 켜진 자리가 아니다: 그대로(UTF-16의 첫 글자) */
 }
 static void a_package_it_cannot_take_or_write_changes_nothing(void) {

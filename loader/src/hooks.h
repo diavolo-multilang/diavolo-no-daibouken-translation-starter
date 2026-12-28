@@ -8,5 +8,4 @@ int  hooks_install(const Image *im);                                        /* �
 void hooks_start(void);                                                     /* 글자 그리기와 메시지 처리도 우리를 지나게 한다. 문장을 바꿀 때만 부른다 */
 void hooks_override(const char *api, void *replacement, void **original);   /* 게임이 api를 찾으면 replacement를 준다 */
 void hooks_on_idle(void (*fn)(void));                                       /* 처리할 메시지가 없을 때, 곧 화면을 한 번 그릴 때마다 */
-void hooks_on_key(int vk, void (*fn)(HWND window));                         /* 그 키를 처음 눌렀을 때 한 번, 받은 창과 함께. 게임에는 넘기지 않는다 */
 #endif

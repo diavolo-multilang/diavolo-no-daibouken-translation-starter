@@ -16,14 +16,13 @@ The game itself is not included. If you do not have it, see where to get it:
 2. Put winmm.dll and the diavo_lang folder from this zip file next to diavo.exe.
 3. Run diavo.exe. You do not need to install fonts or change any Windows settings.
 The first time, a window asks for the language. Choose with the up and down keys and press Enter.
-It does not ask again. You can also turn off "Check for updates" there.
+It does not ask again. You can also turn off "Check for updates" there. It also shows the version of each translation.
 
 
 == Changing the language
 On the title menu, the fourth line is "Language". Each press of the confirm key (Z) switches to the next language.
 During the game, open A -> Setup -> System. "Language" is the last line there and works the same way.
-F9 opens the language window at any time. Choose with the up and down keys and press Enter.
-It also shows the version of each translation. Your choice is kept the next time you start the game.
+Your choice is kept the next time you start the game.
 
 
 == Naming items
@@ -47,11 +46,11 @@ version (0.15 and so on) cannot be converted either. Do not put them in: items a
 == Updating
 When there is a new translation, the title screen tells you. "Update now" downloads it, replaces the files and
 restarts the game. Saves and settings are not touched, so there is nothing to move. After "Later" it does not ask
-again that day. "Check now" in the F9 window checks at any time. If you update in a dungeon, the new translation
+again that day. If you update in a dungeon, the new translation
 starts the next time you run the game.
 - It only connects to our release page on GitHub, once a day at most, and sends no information about you.
   As with any web site, GitHub can see the IP address that connects.
-- To turn it off, set "Check for updates" to "Off" in the F9 window. Then it connects only when you choose "Check now".
+- To turn it off, open diavo_lang\settings.ini in a text editor and put check=off under [update]. Then it does not connect to GitHub at all.
 - Only files signed by us are installed. If something interrupts the update, everything goes back to how it was.
 - Translation files that you edited are moved to diavo_lang\mine. To keep using one, put it in diavo_lang under
   another name, such as my-en.txt, and change "English" on its second line to something else.

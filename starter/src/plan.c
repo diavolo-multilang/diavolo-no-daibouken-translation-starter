@@ -61,7 +61,10 @@ static int nearest_ancestor(const wchar_t *path, wchar_t out[STARTER_PATH_MAX]) 
         if (!sl) return 0;
         if (sl == cur + 2 && cur[1] == L':') {
             cur[3] = 0;
-            if (starter_long_path(cur, lp) && (GetFileAttributesW(lp) & FILE_ATTRIBUTE_DIRECTORY)) { wcscpy(out, cur); return 1; }
+            if (starter_long_path(cur, lp)) {
+                DWORD a = GetFileAttributesW(lp);
+                if (a != INVALID_FILE_ATTRIBUTES && (a & FILE_ATTRIBUTE_DIRECTORY)) { wcscpy(out, cur); return 1; }    /* 없는 드라이브는 INVALID(모든 비트가 켜짐)라서 폴더로 보면 안 된다 */
+            }
             return 0;
         }
         *sl = 0;
@@ -199,11 +202,7 @@ int starter_package_info(const unsigned char *pkg, size_t size, wchar_t ver[24],
         if (items[i].name_len == 9 && !memcmp(items[i].name, "winmm.dll", 9)) got_dll = 1;
         if (items[i].name_len == 22 && !memcmp(items[i].name, "diavo_lang/version.txt", 22)) {
             unsigned char *txt = zip_unpack_item(&items[i]);
-            Installed inst;
-            if (txt && installed_parse((const char *)txt, items[i].size, &inst)) {
-                wcscpy(ver, inst.version);
-                got_ver = 1;
-            }
+            if (txt && installed_version((const char *)txt, items[i].size, ver)) got_ver = 1;
             free(txt);
         }
     }
@@ -248,13 +247,56 @@ static void read_installed_version(const wchar_t *main_dir, wchar_t out[24]) {
     out[0] = 0;
     swprintf(p, STARTER_PATH_MAX, L"%ls\\diavo_lang\\version.txt", main_dir);
     unsigned char *txt = starter_read_file(p, 1u << 20, &sz, NULL, NULL);
-    Installed inst;
-    if (txt && installed_parse((const char *)txt, sz, &inst)) wcscpy(out, inst.version);
+    if (txt) installed_version((const char *)txt, sz, out);
     free(txt);
 }
 
-/* versions\<폴더> 중 md5가 같은 게임이 이미 들어 있는 폴더를 찾는다 */
-static int find_same_in_versions(const wchar_t *main_dir, const unsigned char want_md5[16], wchar_t out_folder[128], wchar_t out_exe[64]) {
+/* 같은 줄인가. 게임 파일은 md5로 이미 같다고 본다. 묶음과 폴더가 둘 다 스틸 볼 런이거나 둘 다 아니어야 같은 줄이다.
+   같은 줄 안에서 모듈이 같은 판인지는 module_rel이 가린다 */
+static int same_line(const StarterSource *src, const wchar_t *dir) {
+    wchar_t p[STARTER_PATH_MAX], lp[STARTER_PATH_MAX];
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\diavo_lang\\sbr\\sbr.dll", dir);
+    DWORD a = starter_long_path(p, lp) ? GetFileAttributesW(lp) : INVALID_FILE_ATTRIBUTES;
+    int has = a != INVALID_FILE_ATTRIBUTES && !(a & FILE_ATTRIBUTE_DIRECTORY);
+    return src->has_sbr ? has : !has;
+}
+
+/* 모듈 목록(diavo_lang\sbr\version.txt)의 판. 없거나 읽지 못하면 빈 문자열 */
+static void read_module_version(const wchar_t *dir, wchar_t out[24]) {
+    wchar_t p[STARTER_PATH_MAX]; size_t sz = 0;
+    out[0] = 0;
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\diavo_lang\\sbr\\version.txt", dir);
+    unsigned char *txt = starter_read_file(p, 1u << 20, &sz, NULL, NULL);
+    if (txt) installed_version((const char *)txt, sz, out);
+    free(txt);
+}
+
+typedef enum { MOD_SAME, MOD_OLDER, MOD_KEPT, MOD_BAD } ModRel;
+/* 같은 줄의 폴더 dir과 묶음의 모듈을 견준다. 묶음에 모듈이 없으면 MOD_SAME(둘 다 없는 원본 The Run).
+   판은 숫자 마디마다 견준다(0.17 < 0.17.1 < 0.17.2 < 0.17.10 < 0.18). 묶음에 목록이 없으면 MOD_BAD.
+   폴더의 판이 묶음보다 더 새것이면 MOD_KEPT(바꾸지 않는다). 그 밖은 MOD_OLDER: 옛것이거나(목록이 없는 폴더도 옛것이다),
+   같은 판을 다시 넣은 것이므로 고치기다. 세이브·state.ini·copied·설정은 어느 쪽이든 그대로 둔다 */
+static ModRel module_rel(const StarterSource *src, const wchar_t *dir) {
+    if (!src->has_sbr) return MOD_SAME;
+    if (!src->sbr_listed) return MOD_BAD;
+    wchar_t have[24];
+    read_module_version(dir, have);
+    return version_compare(have, src->sbr_record.version) > 0 ? MOD_KEPT : MOD_OLDER;
+}
+
+/* 묶음의 모듈 크기(목록에 든 파일과 목록): 설치할 때 두 배쯤 필요하다 */
+static unsigned long long module_bytes(const StarterSource *src) {
+    unsigned long long total = 0;
+    for (int i = 0; i < src->file_count; i++) {
+        const wchar_t *rel = src->files[i].rel;
+        if (!_wcsnicmp(rel, L"diavo_lang\\sbr\\", 15) && _wcsnicmp(rel + 15, L"saves\\", 6) && _wcsicmp(rel + 15, L"state.ini") && _wcsicmp(rel + 15, L"copied"))
+            total += src->files[i].size;
+    }
+    return total;
+}
+
+/* versions\<폴더> 중 같은 판이 이미 들어 있는 폴더를 찾는다 */
+static int find_same_in_versions(const wchar_t *main_dir, const StarterSource *src, wchar_t out_folder[128], wchar_t out_exe[64]) {
     wchar_t vdir[STARTER_PATH_MAX], pat[STARTER_PATH_MAX], lp[STARTER_PATH_MAX];
     swprintf(vdir, STARTER_PATH_MAX, L"%ls\\versions", main_dir);
     if (!starter_long_path(vdir, lp)) return 0;
@@ -269,7 +311,7 @@ static int find_same_in_versions(const wchar_t *main_dir, const unsigned char wa
         if (wcslen(fd.cFileName) >= 120) continue;
         wchar_t sub[STARTER_PATH_MAX], exe[64]; unsigned char md5[16];
         swprintf(sub, STARTER_PATH_MAX, L"%ls\\%ls", vdir, fd.cFileName);
-        if (find_game_exe_in_dir(sub, exe, md5, NULL) && !memcmp(md5, want_md5, 16)) {
+        if (find_game_exe_in_dir(sub, exe, md5, NULL) && !memcmp(md5, src->md5, 16) && same_line(src, sub)) {
             wcscpy(out_folder, fd.cFileName);
             wcscpy(out_exe, exe);
             found = 1; break;
@@ -291,13 +333,18 @@ static void sanitize_folder_name(const char *ascii, wchar_t out[128]) {
     if (!k) wcscpy(out, L"version");
 }
 
-static void pick_version_folder(const wchar_t *main_dir, const Build *b, wchar_t out[128]) {
+/* 판의 이름. versions 폴더 이름과 화면 제목이 같이 쓴다. 판마다 이름을 정하는 곳은 여기 하나뿐이다.
+   스틸 볼 런은 묶음 목록의 판(예: 0.17.2 Steel Ball Run)을 쓰고 The Run의 날짜를 붙이지 않는다 */
+const char *starter_version_label(const StarterSource *src) { return src->has_sbr ? src->sbr_label : src->build->version; }
+
+static void pick_version_folder(const wchar_t *main_dir, const StarterSource *src, wchar_t out[128]) {
+    const Build *b = src->build;
     wchar_t base[128], cand[128], full[STARTER_PATH_MAX], lp[STARTER_PATH_MAX];
-    sanitize_folder_name(b->version, base);
+    sanitize_folder_name(starter_version_label(src), base);
     wcscpy(cand, base);
     swprintf(full, STARTER_PATH_MAX, L"%ls\\versions\\%ls", main_dir, cand);
     if (!starter_long_path(full, lp) || GetFileAttributesW(lp) == INVALID_FILE_ATTRIBUTES) { wcscpy(out, cand); return; }
-    if (b->date && b->date[0]) {
+    if (!src->has_sbr && b->date && b->date[0]) {
         swprintf(cand, 128, L"%ls (%hs)", base, b->date);
         swprintf(full, STARTER_PATH_MAX, L"%ls\\versions\\%ls", main_dir, cand);
         if (!starter_long_path(full, lp) || GetFileAttributesW(lp) == INVALID_FILE_ATTRIBUTES) { wcscpy(out, cand); return; }
@@ -371,17 +418,18 @@ void starter_plan(const StarterEnv *env, const StarterSource *src, const wchar_t
             read_installed_version(full, out->installed_ver);
             int cmp = out->installed_ver[0] ? version_compare(out->installed_ver, out->embedded_ver) : -1;
 
-            if (!memcmp(root_md5, src->md5, 16)) {
+            if (!memcmp(root_md5, src->md5, 16) && same_line(src, full)) {
                 wcscpy(out->launch_exe, out->main_exe);
-                if (cmp > 0 && dll_kind == 1) {
-                    out->status = PLAN_NEWER_INSTALLED;
-                    out->skip_translation = 1;
-                } else {
-                    out->status = PLAN_UPDATE_TRANS;
-                }
+                ModRel mr = module_rel(src, full);
+                int newer_trans = cmp > 0 && dll_kind == 1;
+                if (mr == MOD_BAD) { out->status = PLAN_BAD_PACKAGE; return; }
+                if (mr == MOD_KEPT) { out->status = PLAN_MODULE_KEPT; out->skip_translation = newer_trans; }
+                else if (mr == MOD_OLDER) { out->status = PLAN_UPDATE_MODULE; out->skip_translation = newer_trans; }
+                else if (newer_trans) { out->status = PLAN_NEWER_INSTALLED; out->skip_translation = 1; }
+                else out->status = PLAN_UPDATE_TRANS;
             } else {
                 wchar_t existing_folder[128], existing_exe[64];
-                if (find_same_in_versions(full, src->md5, existing_folder, existing_exe)) {
+                if (find_same_in_versions(full, src, existing_folder, existing_exe)) {
                     wcscpy(out->version_folder, existing_folder);
                     swprintf(out->install_dir, STARTER_PATH_MAX, L"%ls\\versions\\%ls", full, existing_folder);
                     swprintf(out->launch_exe, STARTER_PATH_MAX, L"%ls\\%ls", out->install_dir, existing_exe);
@@ -389,18 +437,20 @@ void starter_plan(const StarterEnv *env, const StarterSource *src, const wchar_t
                     swprintf(sub_dll, STARTER_PATH_MAX, L"%ls\\winmm.dll", out->install_dir);
                     int sub_dll_kind = starter_is_our_dll(sub_dll);
                     if (sub_dll_kind == 0) { out->status = PLAN_FOREIGN_DLL; return; }
-                    if (cmp > 0 && dll_kind == 1) {
-                        out->skip_translation = 1;
-                        out->status = sub_dll_kind == 1 ? PLAN_NEWER_INSTALLED : PLAN_UPDATE_TRANS;
-                    } else {
-                        out->status = PLAN_UPDATE_TRANS;
-                    }
+                    ModRel mr = module_rel(src, out->install_dir);
+                    int newer_trans = cmp > 0 && dll_kind == 1;
+                    if (mr == MOD_BAD) { out->status = PLAN_BAD_PACKAGE; return; }
+                    if (mr == MOD_KEPT) { out->status = PLAN_MODULE_KEPT; out->skip_translation = newer_trans; }
+                    else if (mr == MOD_OLDER) { out->status = PLAN_UPDATE_MODULE; out->skip_translation = newer_trans; }
+                    else if (newer_trans) { out->skip_translation = 1; out->status = sub_dll_kind == 1 ? PLAN_NEWER_INSTALLED : PLAN_UPDATE_TRANS; }
+                    else out->status = PLAN_UPDATE_TRANS;
                 } else {
-                    pick_version_folder(full, src->build, out->version_folder);
+                    pick_version_folder(full, src, out->version_folder);
                     swprintf(out->install_dir, STARTER_PATH_MAX, L"%ls\\versions\\%ls", full, out->version_folder);
                     swprintf(out->launch_exe, STARTER_PATH_MAX, L"%ls\\%ls", out->install_dir, src->exe_name);
                     out->status = PLAN_ADD_VERSION;
-                    if (cmp >= 0 && dll_kind == 1) out->skip_translation = 1;
+                    /* 스틸 볼 런은 같은 버전 번호라도 옛 로더(모듈을 모름)일 수 있어 묶음의 로더를 넣는다. 더 새 것만 남긴다 */
+                    if (dll_kind == 1 && (cmp > 0 || (cmp == 0 && !src->has_sbr))) out->skip_translation = 1;
                 }
             }
         }
@@ -408,8 +458,10 @@ void starter_plan(const StarterEnv *env, const StarterSource *src, const wchar_t
 
     if (out->status == PLAN_NEW_MAIN || out->status == PLAN_ADD_VERSION) {
         out->needed_bytes = src->total_bytes + (out->skip_translation ? 0 : 2 * pkg_unpacked) + (4ULL << 20);
-    } else if (out->status == PLAN_UPDATE_TRANS) {
+    } else if (out->status == PLAN_UPDATE_TRANS || out->status == PLAN_MODULE_KEPT) {
         out->needed_bytes = out->skip_translation ? (1ULL << 20) : (2 * pkg_unpacked + (4ULL << 20));
+    } else if (out->status == PLAN_UPDATE_MODULE) {
+        out->needed_bytes = (out->skip_translation ? 0 : 2 * pkg_unpacked) + 2 * module_bytes(src) + (4ULL << 20);
     }
 
     if (out->needed_bytes > 0) {

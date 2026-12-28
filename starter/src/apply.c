@@ -180,6 +180,43 @@ static int verify_staged(const StarterSource *src, const wchar_t *tmp_dir, Start
 }
 
 /* diavo_lang\starter.log 작성: PC 경로·사용자 이름 없이 버전, MD5, 동작, 건너뛴 상대 이름만 기록 */
+/* 묶음 안의 파일 하나를 메모리에 푼다 (zip이든 폴더든). rel은 게임 폴더 안의 상대 경로 */
+static unsigned char *read_source(const StarterSource *src, const wchar_t *rel, size_t *size) {
+    for (int i = 0; i < src->file_count; i++) {
+        const SourceFile *f = &src->files[i];
+        if (_wcsicmp(f->rel, rel)) continue;
+        if (src->is_zip) { ZipItem *it = &src->zip_items[f->zip_index]; *size = it->size; return zip_unpack_item(it); }
+        wchar_t from[STARTER_PATH_MAX];
+        swprintf(from, STARTER_PATH_MAX, L"%ls%ls", src->game_dir, f->rel);
+        return starter_read_file(from, 64u << 20, size, NULL, NULL);
+    }
+    return NULL;
+}
+/* 모듈 목록(diavo_lang\sbr\version.txt)과 목록에 적힌 파일을 읽는다. 파일마다 목록의 SHA-256과 맞아야 한다.
+   *count는 읽은 만큼 그때그때 올라가므로, 실패해도 bufs[0..*count)를 푼다 */
+static int read_module(const StarterSource *src, InstallFile *files, unsigned char **bufs, int *count) {
+    size_t sz = 0;
+    *count = 0;
+    if (!src->sbr_listed || src->sbr_record.count < 0 || src->sbr_record.count >= MODULE_FILES) return 0;      /* 목록 하나를 더해 MODULE_FILES까지 */
+    bufs[0] = read_source(src, L"diavo_lang\\sbr\\version.txt", &sz);
+    if (!bufs[0]) return 0;
+    files[0] = (InstallFile){"diavo_lang/sbr/version.txt", bufs[0], sz};
+    *count = 1;
+    for (int i = 0; i < src->sbr_record.count; i++) {
+        const char *name = src->sbr_record.files[i].name;
+        wchar_t rel[260]; size_t len = strlen(name);
+        if (len >= 260) return 0;
+        for (size_t k = 0; k <= len; k++) rel[k] = name[k] == '/' ? L'\\' : (wchar_t)(unsigned char)name[k];
+        unsigned char sum[32];
+        int n = *count;
+        bufs[n] = read_source(src, rel, &sz);
+        *count = n + 1;                                        /* 읽은 것은 호출한 쪽이 모두 푼다 */
+        if (!bufs[n] || !crypt_sha256(bufs[n], sz, sum) || memcmp(sum, src->sbr_record.files[i].sha256, 32)) return 0;
+        files[n] = (InstallFile){name, bufs[n], sz};
+    }
+    return 1;
+}
+
 static void write_starter_log(const wchar_t *lang_dir, const StarterSource *src, const StarterPlan *plan) {
     wchar_t path[STARTER_PATH_MAX], lp[STARTER_PATH_MAX];
     swprintf(path, STARTER_PATH_MAX, L"%ls\\starter.log", lang_dir);
@@ -228,7 +265,8 @@ ApplyStatus starter_apply(const StarterEnv *env, const StarterSource *src, const
     if (plan->status == PLAN_NO_SPACE) { out->status = APPLY_NO_SPACE; return APPLY_NO_SPACE; }
     if (plan->status == PLAN_FOREIGN_DLL) { out->status = APPLY_FOREIGN_DLL; return APPLY_FOREIGN_DLL; }
     if (plan->status == PLAN_BAD_PACKAGE) { out->status = APPLY_BAD_PACKAGE; return APPLY_BAD_PACKAGE; }
-    if (plan->status != PLAN_NEW_MAIN && plan->status != PLAN_ADD_VERSION && plan->status != PLAN_UPDATE_TRANS) {
+    if (plan->status != PLAN_NEW_MAIN && plan->status != PLAN_ADD_VERSION && plan->status != PLAN_UPDATE_TRANS
+        && plan->status != PLAN_UPDATE_MODULE && plan->status != PLAN_MODULE_KEPT) {
         out->status = APPLY_FAILED; return APPLY_FAILED;
     }
 
@@ -241,8 +279,8 @@ ApplyStatus starter_apply(const StarterEnv *env, const StarterSource *src, const
         InterlockedExchange64(&prog->total_bytes, (LONG64)(src->total_bytes ? src->total_bytes : 1));
     }
 
-    /* ---- Case 1: 같은 버전 — 게임·세이브 건드리지 않고 번역만 ---- */
-    if (plan->status == PLAN_UPDATE_TRANS) {
+    /* ---- Case 1: 같은 판 — 게임·세이브는 건드리지 않고 번역만. 0.17 모듈이 옛것이면 그 모듈만 묶음의 것으로 (설정·세이브·state.ini 그대로) ---- */
+    if (plan->status == PLAN_UPDATE_TRANS || plan->status == PLAN_UPDATE_MODULE || plan->status == PLAN_MODULE_KEPT) {
         set_phase(prog, PHASE_TRANSLATE);
         wchar_t main_slash[STARTER_PATH_MAX];
         swprintf(main_slash, STARTER_PATH_MAX, L"%ls\\", plan->main_dir);
@@ -251,11 +289,22 @@ ApplyStatus starter_apply(const StarterEnv *env, const StarterSource *src, const
             if (is == INSTALL_BAD) { out->status = APPLY_BAD_PACKAGE; return APPLY_BAD_PACKAGE; }
             if (is != INSTALL_OK) { out->status = APPLY_FAILED; return APPLY_FAILED; }
         }
-        if (_wcsicmp(plan->install_dir, plan->main_dir) != 0) {
+        if (_wcsicmp(plan->install_dir, plan->main_dir) != 0 && plan->status != PLAN_MODULE_KEPT) {
             wchar_t from_dll[STARTER_PATH_MAX], sub_slash[STARTER_PATH_MAX];
             swprintf(from_dll, STARTER_PATH_MAX, L"%ls\\winmm.dll", plan->main_dir);
             swprintf(sub_slash, STARTER_PATH_MAX, L"%ls\\", plan->install_dir);
             if (!install_dll(from_dll, sub_slash)) { out->status = APPLY_FAILED; return APPLY_FAILED; }
+        }
+        if (plan->status == PLAN_UPDATE_MODULE) {
+            InstallFile files[MODULE_FILES]; unsigned char *bufs[MODULE_FILES] = {0}; int nf = 0, mine = 0;
+            wchar_t inst_slash[STARTER_PATH_MAX];
+            swprintf(inst_slash, STARTER_PATH_MAX, L"%ls\\", plan->install_dir);
+            int got = read_module(src, files, bufs, &nf);
+            InstallStatus ms = got ? install_module(inst_slash, files, nf, &mine) : INSTALL_BAD;
+            for (int i = 0; i < nf; i++) free(bufs[i]);
+            out->mine_count += mine;
+            if (ms == INSTALL_BAD) { out->status = APPLY_BAD_PACKAGE; return APPLY_BAD_PACKAGE; }
+            if (ms != INSTALL_OK) { out->status = APPLY_FAILED; return APPLY_FAILED; }
         }
         wchar_t lang_dir[STARTER_PATH_MAX];
         swprintf(lang_dir, STARTER_PATH_MAX, L"%ls\\diavo_lang", plan->main_dir);

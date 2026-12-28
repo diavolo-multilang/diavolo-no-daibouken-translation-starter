@@ -51,7 +51,7 @@ int menu_rows(void) { int n = 0; while (shown(n) != PICKS) n++; return OURS + n;
 Pick menu_pick(int row) { return shown(row - OURS); }
 
 int menu_move(int row, int rows, int up, int down) {
-    if (row >= rows) row = rows - 1;                /* F9로 언어를 바꿔 줄이 줄었는데 아직 다시 그리지 않았다 */
+    if (row >= rows) row = rows - 1;                /* 언어를 바꿔 줄이 줄었는데 아직 다시 그리지 않았다 */
     int to = (row + (up ? rows - 1 : down ? 1 : 0)) % rows;
     return to != row && (row >= OURS || to >= OURS) ? to : -1;
 }
@@ -133,7 +133,7 @@ int menu_install(const Image *im) {
     unsigned char *number = find(im, title_ok - 0x400, 0x400, "C7 05 ?? ?? ?? ?? 09 00 00 00 C7 05");      /* mov [화면], 9 */
     screen = number ? *(const int **)(number + 2) : NULL;
     if (screen) log_line("title screen number at %08x", (unsigned)(size_t)screen);
-    else log_line("title screen not found: new versions are only offered from F9");
+    else log_line("title screen not found: new versions are not offered on the title");
     for (int i = 0; i < 3; i++) {
         int times = 0;
         for (unsigned char *p = drawing; p < drawing + DRAWING; p++)

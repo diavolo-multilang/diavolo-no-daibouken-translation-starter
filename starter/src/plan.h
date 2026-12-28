@@ -21,6 +21,8 @@ typedef enum {
     PLAN_ADD_VERSION,        /* target에 다른 버전 있음 → target\versions\<ver>에 추가 */
     PLAN_UPDATE_TRANS,       /* 같은 버전이 이미 있음 → 게임 그대로, 번역만 */
     PLAN_NEWER_INSTALLED,    /* 같은 버전이고 더 새 번역이 이미 있음 → 바꾸지 않음 */
+    PLAN_UPDATE_MODULE,      /* 같은 게임의 0.17 폴더가 더 옛것 → 그 자리에서 모듈을 묶음의 것으로 바꾼다 (세이브·설정은 그대로) */
+    PLAN_MODULE_KEPT,        /* 같은 게임의 0.17 폴더 모듈이 더 새것이거나 번호만 같고 파일이 다름 → 모듈은 바꾸지 않는다 */
     PLAN_RUNNING,            /* target에서 게임이 켜져 있음 */
     PLAN_NO_SPACE,           /* 디스크 여유 공간 부족 */
     PLAN_DIR_NOT_EMPTY,      /* target에 diavo.exe가 없는데 다른 파일이 있음 */
@@ -52,4 +54,5 @@ int  starter_is_our_dll(const wchar_t *dll_path); /* 1: 우리 winmm.dll, 0: 남
 int  starter_package_info(const unsigned char *pkg, size_t size, wchar_t ver[24], unsigned long long *unpacked_bytes);
 void starter_plan(const StarterEnv *env, const StarterSource *src, const wchar_t *target,
                   const unsigned char *pkg, size_t pkg_size, StarterPlan *out);
+const char *starter_version_label(const StarterSource *src); /* 스틸 볼 런이면 묶음 모듈 목록의 판 「0.17.2 Steel Ball Run」(목록이 없으면 「Steel Ball Run」), 아니면 The Run의 버전 */
 #endif

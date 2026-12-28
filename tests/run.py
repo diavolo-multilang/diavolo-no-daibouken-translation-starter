@@ -45,7 +45,7 @@ def main():
         python = [sys.executable, '-X', 'utf8', '-m', 'unittest', 'discover', '-s', 'tests/tools', '-t', 'tests/tools', '-p']
         jobs = [pool.submit(run, 'tools/' + t.stem, python + [t.name]) for t in sorted((ROOT / 'tests' / 'tools').glob('test_*.py'))]     # 오래 걸리는 쪽부터. PC가 바쁘면 숨긴 데스크톱에서 ShowWindow가 창마다 2초쯤 걸려 창을 쓰는 단위 시험이 1분을 넘긴다
         jobs += [pool.submit(run, 'unit/' + e.stem, [e], 150) for e in sorted(build.TESTS.glob('test_*.exe'))
-                 if (ROOT / 'tests' / 'unit' / (e.stem + '.c')).exists()]
+                 if (ROOT / 'tests' / 'unit' / (e.stem.removesuffix('_run') + '.c')).exists()]
         results = [j.result() for j in jobs]
     if opt.ingame is not None:
         checks = sorted((ROOT / 'tests' / 'ingame').glob('check_*.py'))

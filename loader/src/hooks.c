@@ -41,15 +41,11 @@ static HFONT WINAPI create_font(int height, int width, int escapement, int orien
    엿보기가 "없다"고 답하는 순간이 게임 코드 사이의 쉬는 자리다. */
 typedef BOOL (WINAPI *PeekFn)(LPMSG, HWND, UINT, UINT, UINT);
 static PeekFn real_peek_w, real_peek_a;
-static void (*on_idle)(void), (*on_key)(HWND);
-static int watched_key, inside;
+static void (*on_idle)(void);
+static int inside;
 
 static BOOL peek(PeekFn real, LPMSG m, HWND window, UINT first, UINT last, UINT flags) {
     BOOL got = real(m, window, first, last, flags);
-    if (got && flags & PM_REMOVE && m->message == WM_KEYDOWN && watched_key && m->wParam == (WPARAM)watched_key) {
-        m->message = WM_NULL;                                     /* 게임은 이 키를 보지 못한다 */
-        if (!(m->lParam & 1 << 30)) on_key(m->hwnd);                /* 30번 비트: 누르고 있어서 되풀이된 것 */
-    }
     if (!got && !window && !(flags & PM_REMOVE) && on_idle && !inside) { inside = 1; on_idle(); inside = 0; }
     return got;
 }
@@ -58,7 +54,6 @@ static BOOL WINAPI peek_w(LPMSG m, HWND w, UINT a, UINT b, UINT flags) { return 
 static BOOL WINAPI peek_a(LPMSG m, HWND w, UINT a, UINT b, UINT flags) { return peek(real_peek_a, m, w, a, b, flags); }
 
 void hooks_on_idle(void (*fn)(void)) { on_idle = fn; }
-void hooks_on_key(int vk, void (*fn)(HWND)) { on_key = fn; watched_key = vk; }
 
 int hooks_install(const Image *im) {
     void **slot = image_import(im, "KERNEL32.dll", "GetProcAddress"), *ours = (void *)get_proc_address;

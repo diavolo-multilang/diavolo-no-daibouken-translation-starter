@@ -1,6 +1,6 @@
 # language: ko
 # name: 한국어
-# version: 2026.12.7
+# version: 2026.12.8
 # font: hangul.otf | 본고딕
 # font: NanumSquareB.ttf | 나눔스퀘어
 # width: 96
@@ -21,12 +21,10 @@
 # later: 나중에
 # cancel: 취소
 # update_check: 업데이트 확인
-# update_ask: 지금 확인
 # update_found: 새 번역이 나왔습니다
 # update_do: 지금 업데이트
 # update_page: GitHub 페이지 열기
 # update_safe: 세이브 파일은 건드리지 않습니다
-# update_asking: 확인하는 중…
 # update_getting: 받는 중…
 # update_latest: 최신 번역입니다
 # update_no_line: GitHub에 연결하지 못했습니다
@@ -44,6 +42,12 @@
 # saves_risk: 그 칸을 불러오면 원래 세이브가 사라질 수 있습니다
 # shelf_title: 버전 고르기
 # shelf_note: 세이브는 버전마다 따로 저장됩니다
+# sbr_title: 스틸 볼 런
+# sbr_copy: 이전 세이브를 복사하지 못했습니다. 원래 세이브는 그대로입니다.
+# sbr_copy_next: 이번에는 세이브 없이 시작합니다. 다음에 켤 때 다시 복사합니다.
+# sbr_not_installed: 스틸 볼 런을 켜지 못했습니다. 원래 게임을 원래 세이브로 시작합니다.
+# sbr_broken: 스틸 볼 런의 버전이 맞지 않아 게임을 끝냅니다. 세이브는 그대로입니다.
+# sbr_try_new: 번역과 0.17을 모두 새 버전으로 바꿔 보세요.
 #
 # 메모장으로 고칠 수 있습니다. 한 줄에 "일본어<탭>한국어"를 적습니다.
 # 일본어 쪽은 고치지 마세요. 게임 안의 문장과 똑같아야 바뀝니다.

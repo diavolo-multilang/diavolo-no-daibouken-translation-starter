@@ -23,5 +23,5 @@ body:
     id: version
     attributes:
       label: 翻訳の版
-      description: ゲームで F9 を押すと、言語の名前の隣に出ます。
+      description: ゲームフォルダの diavo_lang\version.txt の 1 行目に書いてあります。
       placeholder: 例）2026.12.5

@@ -47,7 +47,7 @@ void start_hold(const wchar_t *home) {
 }
 void start_release(void) {
     if (!held) return;
-    if (holder) { *holder = 0; UnmapViewOfFile(holder); holder = NULL; }               /* 게임이 시작된 뒤의 창(F9)은 여기 것이 아니다 */
+    if (holder) { *holder = 0; UnmapViewOfFile(holder); holder = NULL; }               /* 게임이 시작된 뒤에 뜨는 창은 여기 것이 아니다 */
     if (note) { CloseHandle(note); note = NULL; }
     ReleaseMutex(held); CloseHandle(held); held = NULL;
 }

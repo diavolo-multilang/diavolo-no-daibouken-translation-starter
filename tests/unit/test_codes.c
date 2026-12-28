@@ -60,5 +60,13 @@ static void leaves_other_texts_wide(void) {
     for (int i = 0; i < 8; i++) { strcpy(b, "same"); CHECK_INT(codes_narrow(T(others[i]), b, sizeof b), 0); CHECK_STR(b, "same"); }
     strcpy(b, "same"); CHECK_INT(codes_narrow(T(L"４６００"), b, 4), 0); CHECK_STR(b, "same");      /* 끝 표시까지 5바이트가 필요하다 */
 }
-TEST_MAIN(RUN(round_trip) RUN(refuses_unknown_characters) RUN(refuses_a_small_buffer) RUN(replaces_similar_symbols) RUN(maps_what_dxlib_hands_us) RUN(fit_never_splits_a_character)
+static void every_letter_has_a_code(void) {
+    unsigned char b[2]; wchar_t w[64]; char bytes[64];
+    for (wchar_t ch = 0x3131; ch <= 0x3163; ch++) {
+        CHECK_INT(codes_encode_char(ch, b), 1);
+        CHECK(codes_decode_pair(b[0], b[1]) == ch);
+    }
+    CHECK_INT(codes_from_wide(L"ㅋㅋㅠ", bytes, 64), 6); CHECK_INT(codes_to_wide(bytes, -1, w, 64), 3); CHECK(!wcscmp(w, L"ㅋㅋㅠ"));
+}
+TEST_MAIN(RUN(round_trip) RUN(every_letter_has_a_code) RUN(refuses_unknown_characters) RUN(refuses_a_small_buffer) RUN(replaces_similar_symbols) RUN(maps_what_dxlib_hands_us) RUN(fit_never_splits_a_character)
           RUN(narrows_texts_made_only_of_wide_letters) RUN(leaves_other_texts_wide))

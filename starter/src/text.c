@@ -77,6 +77,16 @@ static const wchar_t *const TEXTS[STR_COUNT][STARTER_LANG_COUNT] = {
         L"より新しい翻訳(%ls)がすでに入っているため、置き換えません。",
         L"A newer translation (%ls) is already there, so nothing will be replaced."
     },
+    [STR_CONFIRM_NOTE_MODULE] = {
+        L"이 폴더의 스틸 볼 런 모듈을 이 묶음의 새 판으로 바꿉니다.\n세이브·설정·state.ini는 그대로 둡니다.",
+        L"このフォルダーのスティール・ボール・ランのモジュールを、この版の新しいものに置き換えます。\nセーブ・設定・state.ini は残します。",
+        L"The Steel Ball Run module here is replaced with this newer version.\nSaves, settings and state.ini stay untouched."
+    },
+    [STR_CONFIRM_NOTE_MODULE_KEPT] = {
+        L"이 폴더의 스틸 볼 런 모듈은 이 묶음과 같거나 더 새 판이라 바꾸지 않습니다.\n더 옛 판은 더 새 판을 덮지 않습니다.",
+        L"このフォルダーのスティール・ボール・ランのモジュールは、この版と同じか新しいため、置き換えません。\n古い版は新しい版を上書きしません。",
+        L"The Steel Ball Run module here is the same or a newer version, so it is not replaced.\nAn older version never overwrites a newer one."
+    },
     [STR_CONFIRM_NOTE_VERSIONS] = {
         L"다른 버전이 이미 있어 versions\\%ls 폴더에 더합니다.",
         L"別のバージョンがすでにあるため、versions\\%ls フォルダーに追加します。",
@@ -171,6 +181,16 @@ static const wchar_t *const TEXTS[STR_COUNT][STARTER_LANG_COUNT] = {
         L"이미 더 새로운 번역(%ls)이 있어 아무것도 바꾸지 않았습니다.\n자리: %ls",
         L"より新しい翻訳(%ls)が入っているため、何も変更していません。\n場所: %ls",
         L"A newer translation (%ls) is already present. Nothing was changed.\nFolder: %ls"
+    },
+    [STR_DONE_BODY_MODULE] = {
+        L"스틸 볼 런 모듈을 새 판으로 바꿨습니다. 세이브와 설정은 그대로입니다.\n자리: %ls",
+        L"スティール・ボール・ランのモジュールを新しい版に置き換えました。セーブと設定はそのままです。\n場所: %ls",
+        L"The Steel Ball Run module was replaced with the newer version. Saves and settings are untouched.\nFolder: %ls"
+    },
+    [STR_DONE_BODY_MODULE_KEPT] = {
+        L"이 폴더의 스틸 볼 런 모듈은 같거나 더 새 판이라 바꾸지 않았습니다.\n자리: %ls",
+        L"このフォルダーのスティール・ボール・ランのモジュールは同じか新しいため、変更していません。\n場所: %ls",
+        L"The Steel Ball Run module here is the same or newer, so it was not replaced.\nFolder: %ls"
     },
     [STR_DONE_NOTE_JA] = {
         L"이 버전은 번역되지 않아 일본어 그대로 켜집니다.",

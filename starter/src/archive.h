@@ -3,6 +3,7 @@
 #define STARTER_ARCHIVE_H
 #include <windows.h>
 #include <stddef.h>
+#include "news.h"
 #include "shelf.h"
 #include "zip.h"
 
@@ -65,6 +66,11 @@ typedef struct {
     SourceFile *files;
     int file_count;
     int has_saves;                        /* 드롭한 폴더·zip 안에 세이브 파일(00, 01~03*.dat)이 있는지 */
+    int has_sbr;                          /* 스틸 볼 런(0.17): The Run의 diavo.exe와 함께 diavo_lang\sbr\sbr.dll이 있다 */
+    unsigned char sbr_md5[16];            /* 그 sbr.dll의 MD5. 같은 0.17인지 가릴 때 쓴다 */
+    int sbr_listed;                       /* 모듈 목록(diavo_lang\sbr\version.txt)을 읽었다: sbr_record의 version과 파일 이름 */
+    Installed sbr_record;
+    char sbr_label[48];                   /* 화면과 versions 폴더 이름: 목록의 판으로 만든 「<판> Steel Ball Run」 (목록이 없으면 「Steel Ball Run」) */
     unsigned long long total_bytes;
 
     wchar_t (*skipped)[260];

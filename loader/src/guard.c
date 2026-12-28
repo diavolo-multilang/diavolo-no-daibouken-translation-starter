@@ -144,6 +144,11 @@ static int __cdecl on_draw(int x, int y, const char *text, unsigned color, int f
     return real_draw(x, y, text, color, guard_font(font), edge, vertical);
 }
 
+int guard_draw(int x, int y, const char *text, unsigned color, int font, unsigned edge, int vertical) {
+    return real_draw ? on_draw(x, y, text, color, font, edge, vertical) : -1;
+}
+int guard_text_font(void) { return text_font ? *text_font : -1; }
+
 static int __cdecl on_draw_format(int x, int y, unsigned color, int font, const char *format, ...) {
     char line[2048]; va_list args; int cut;                                   /* 원래 함수의 칸도 2048바이트다 */
     va_start(args, format); compose_format(line, sizeof line, shown(format), args, shown, &cut); va_end(args);

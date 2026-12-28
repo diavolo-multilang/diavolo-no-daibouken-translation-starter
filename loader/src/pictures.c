@@ -78,14 +78,56 @@ void pictures_redirect(int *graph, int *sx, int *sy, int w, int h) {
         }
 }
 
+/* ---- 모듈에 빌려주는 그림 읽기와 만들기 */
+static unsigned channel(unsigned v, unsigned mask) {
+    if (!mask) return 0;
+    int low = __builtin_ctz(mask);
+    return (v & mask) >> low & 0xff;
+}
+int pictures_xrgb(const BaseImage *im, unsigned *out, int cap) {
+    int size = im->kind[4], w = im->w, h = im->h;
+    if (!out || w < 1 || h < 1 || w > cap / h || !im->pixels || (size != 1 && size != 3 && size != 4)) return 0;
+    const unsigned *mask = (const unsigned *)(im->kind + 16);                  /* 빨강, 초록, 파랑의 자리 */
+    for (int y = 0; y < h; y++) {
+        const unsigned char *p = im->pixels + y * im->pitch;
+        for (int x = 0; x < w; x++, p += size) {
+            if (size == 1) { const unsigned char *c = im->palette + 4 * *p; *out++ = c[2] << 16 | c[1] << 8 | c[0]; continue; }
+            unsigned v = 0; memcpy(&v, p, size);
+            *out++ = channel(v, mask[0]) << 16 | channel(v, mask[1]) << 8 | channel(v, mask[2]);
+        }
+    }
+    return 1;
+}
+void pictures_argb_image(BaseImage *im, unsigned *dots, int w, int h) {
+    /* DxLib의 32비트 ARGB 형식. 알파가 없으면 검은 점이 그대로 그려지므로, 게임의 LoadGraph처럼 검은 점은 투명하게 한다 */
+    static const unsigned char ARGB[40] = {0, 0, 0, 0, 4, 32, 32, 8, 8, 8, 8, 8, 16, 8, 0, 24, 0, 0, 0xff, 0, 0, 0xff, 0, 0, 0xff, 0, 0, 0, 0, 0, 0, 0xff};
+    for (int i = 0; i < w * h; i++) dots[i] = dots[i] & 0xffffff ? dots[i] | 0xff000000u : 0;
+    *im = (BaseImage){.w = w, .h = h, .pitch = 4 * w, .pixels = (unsigned char *)dots};
+    memcpy(im->kind, ARGB, sizeof ARGB);
+}
+static struct { unsigned *out; int cap, w, h; } want;                          /* out이 있으면 다음에 만들어지는 그림의 점을 받는다 */
+void pictures_capture(const BaseImage *colours) {
+    if (want.out && pictures_xrgb(colours, want.out, want.cap)) { want.w = colours->w; want.h = colours->h; want.out = NULL; }
+}
+int pictures_read(int (__cdecl *load)(const char *, int), int (*release)(int), const char *path, unsigned *xrgb, int cap, int *w, int *h) {
+    want.out = xrgb; want.cap = cap; want.w = 0;
+    int graph = load(path, 0);
+    want.out = NULL;
+    if (graph >= 0) release(graph);
+    if (!want.w) return 0;
+    *w = want.w; *h = want.h; return 1;
+}
+
 /* ---- 가로채기 */
 static int (__cdecl *real_create)(void *, int, int, const BaseImage *, const BaseImage *, int, int);
 static int (__cdecl *make_graph)(const BaseImage *);
 static int (__cdecl *real_draw)(int, int, int, int, int, int, int, int, int, int), (__cdecl *real_extend)(int, int, int, int, int, int, int, int, int, int);
 static int (__cdecl *real_free)(int);
+static int installed;
 
 static int __cdecl on_create(void *info, int again, int graph, const BaseImage *colours, const BaseImage *alpha, int flag, int later) {
     static int making; int failed = real_create(info, again, graph, colours, alpha, flag, later);
+    if (!failed && colours) pictures_capture(colours);
     if (!failed && !making && colours) { making = 1; pictures_made(graph, colours, make_graph, real_free); making = 0; }      /* 우리가 만드는 그림도 이리로 온다 */
     return failed;
 }
@@ -98,6 +140,20 @@ static int __cdecl on_extend(int left, int top, int right, int bottom, int sx, i
     return real_extend(left, top, right, bottom, sx, sy, w, h, graph, clear);
 }
 static int __cdecl on_free(int handle) { pictures_freed(handle, real_free); return real_free(handle); }
+int pictures_ready(void) { return installed; }
+int pictures_release(int graph) { return installed ? on_free(graph) : 0; }
+enum { MAX_DOTS = 1 << 24 };      /* 그림 한 장의 점 수 상한(64MB). 게임의 그림은 이보다 훨씬 작다 */
+int pictures_dots_ok(const unsigned *xrgb, int w, int h) { return xrgb && w >= 1 && h >= 1 && (long long)w * h <= MAX_DOTS; }
+int pictures_new(const unsigned *xrgb, int w, int h) {
+    if (!installed || !pictures_dots_ok(xrgb, w, h)) return -1;
+    unsigned *dots = malloc((size_t)w * h * 4);
+    if (!dots) return -1;
+    memcpy(dots, xrgb, (size_t)w * h * 4);
+    BaseImage im; pictures_argb_image(&im, dots, w, h);
+    int graph = make_graph(&im);
+    free(dots);
+    return graph;
+}
 
 int pictures_install(const Image *im) {
     const struct { const char *pattern; void *ours, *real; } HOOKS[] = {
@@ -109,5 +165,5 @@ int pictures_install(const Image *im) {
     for (int i = 0; i < ALL; i++) { at[i] = image_find(im, HOOKS[i].pattern, &found); ok &= found == 1; }
     for (int i = 0; ok && i < ALL; i++) ok = MH_CreateHook(at[i], HOOKS[i].ours, HOOKS[i].real) == MH_OK;
     for (int i = 0; ok && i < ALL; i++) ok = MH_EnableHook(at[i]) == MH_OK;      /* 우리 그림을 만드는 것은 그릴 곳과 지울 곳이 모두 된 다음이다 */
-    return ok;
+    return installed = ok;
 }

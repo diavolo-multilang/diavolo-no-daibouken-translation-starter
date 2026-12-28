@@ -88,6 +88,50 @@ static void broken_files_change_nothing(void) {
     fresh(); pictures_made(90, &sheet, make, release); pictures_use(3, 1); at(90, 2, 1, 2, 1, 90, 2, 1);
     DeleteFileW(path(L"diavo-test.pic"));
 }
+/* 모듈에 빌려주는 것: 게임이 풀어 놓은 점을 XRGB로 받는다. 색표 그림, 24비트, 32비트(색 자리가 뒤집힌 것) */
+static unsigned xrgb[8 * 4];
+/* 읽을 자리(out)가 NULL이면 아무것도 읽지 않는다. 새 그림은 자리·너비·높이·점의 수를 확인한 뒤에만 만든다 */
+static void checks_the_arguments_of_reads_and_new_pictures(void) {
+    fresh();
+    CHECK_INT(pictures_xrgb(&sheet, NULL, 32), 0);
+    unsigned dots[4] = {1, 2, 3, 4};
+    CHECK_INT(pictures_dots_ok(dots, 2, 2), 1);
+    CHECK_INT(pictures_dots_ok(NULL, 2, 2), 0);                     /* 점의 자리가 없다 */
+    CHECK_INT(pictures_dots_ok(dots, 0, 2), 0);                     /* 너비가 0 */
+    CHECK_INT(pictures_dots_ok(dots, 2, -1), 0);                    /* 높이가 음수 */
+    CHECK_INT(pictures_dots_ok(dots, 70000, 70000), 0);             /* 점이 너무 많다 */
+    CHECK_INT(pictures_dots_ok(dots, 2147483647, 2), 0);            /* 곱이 int를 넘는다 */
+    CHECK_INT(pictures_new(NULL, 2, 2), -1);
+    CHECK_INT(pictures_new(dots, 0, 2), -1);
+}
+static void reads_the_points_of_the_game(void) {
+    fresh(); CHECK_INT(pictures_xrgb(&sheet, xrgb, 32), 1); CHECK_INT(xrgb[0], 0); CHECK_INT(xrgb[1 * 8 + 2], 0x1e140a); CHECK_INT(xrgb[1 * 8 + 3], 0x3c3228);
+    CHECK_INT(pictures_xrgb(&sheet, xrgb, 31), 0);                              /* 자리가 모자란다 */
+    static unsigned char three[] = {1, 2, 3, 4, 5, 6, 0, 0};                     /* 파랑, 초록, 빨강 순서. 한 줄은 4의 배수 */
+    BaseImage b = {.kind = {[4] = 3, [5] = 24, [18] = 0xff, [21] = 0xff, [24] = 0xff}, .w = 2, .h = 1, .pitch = 8, .pixels = three};
+    CHECK_INT(pictures_xrgb(&b, xrgb, 32), 1); CHECK_INT(xrgb[0], 0x030201); CHECK_INT(xrgb[1], 0x060504);
+    static unsigned char four[] = {1, 2, 3, 9};
+    BaseImage c = {.kind = {[4] = 4, [5] = 32, [16] = 0xff, [21] = 0xff, [26] = 0xff}, .w = 1, .h = 1, .pitch = 4, .pixels = four};
+    CHECK_INT(pictures_xrgb(&c, xrgb, 32), 1); CHECK_INT(xrgb[0], 0x010203);
+    b.kind[4] = 2; CHECK_INT(pictures_xrgb(&b, xrgb, 32), 0);                  /* 16비트는 읽지 않는다 */
+    unsigned dots[3] = {0x112233, 0xaabbcc, 0};
+    BaseImage d; pictures_argb_image(&d, dots, 3, 1);                              /* 게임의 LoadGraph처럼 검은 점은 투명하다 */
+    CHECK_INT(d.kind[4], 4); CHECK_INT(d.pitch, 12); CHECK_INT(pictures_xrgb(&d, xrgb, 32), 1); CHECK_INT(xrgb[0], 0x112233); CHECK_INT(xrgb[1], 0xaabbcc);
+    const unsigned *argb = (const unsigned *)d.pixels;
+    CHECK(argb[0] == 0xff112233 && argb[1] == 0xffaabbcc && argb[2] == 0);
+    CHECK_INT(d.kind[11], 8); CHECK_INT(d.kind[15], 24); CHECK(!memcmp(d.kind + 28, "\0\0\0\xff", 4));
+}
+static int asked_release;
+static int asked(int graph) { asked_release = graph; return 0; }
+static int __cdecl loads(const char *path, int flag) { pictures_capture(&sheet); return 5; }
+static int __cdecl fails(const char *path, int flag) { return -1; }
+static void captures_the_next_picture_only_when_asked(void) {
+    int w = 0, h = 0; fresh();
+    pictures_capture(&sheet);                                                /* 기다리지 않을 때 만든 그림은 지나간다 */
+    CHECK_INT(pictures_read(loads, asked, "x", xrgb, 32, &w, &h), 1); CHECK_INT(w, 8); CHECK_INT(h, 4); CHECK_INT(asked_release, 5); CHECK_INT(xrgb[1 * 8 + 2], 0x1e140a);
+    asked_release = -7; CHECK_INT(pictures_read(fails, asked, "x", xrgb, 32, &w, &h), 0); CHECK_INT(asked_release, -7);
+    CHECK_INT(pictures_read(loads, asked, "x", xrgb, 31, &w, &h), 0); CHECK_INT(asked_release, 5);      /* 자리가 모자라도 그림은 없앤다 */
+}
 static void finds_the_functions_of_the_game(void) {
     const struct { const char *build; unsigned create, make, draw, extend, release; } known[] = {{"10", 0x17e7d0, 0x1748b0, 0x1775d0, 0x1771f0, 0x1df5e0}, {"03", 0x17bdb0, 0x171e70, 0x174b90, 0x1747b0, 0x1dcbf0},
                                                                                                   {"run", 0x182ed0, 0x178f90, 0x17bcc0, 0x17b8e0, 0x1e3d00}};
@@ -102,4 +146,5 @@ static void finds_the_functions_of_the_game(void) {
 }
 TEST_MAIN(RUN(draws_our_picture_instead) RUN(leaves_everything_else_alone) RUN(ignores_pictures_it_does_not_know) RUN(finds_its_texts_on_a_taller_sheet) RUN(keeps_the_original_when_ours_cannot_be_made)
           RUN(forgets_a_picture_whose_number_is_used_again) RUN(sound_effects_can_be_left_as_they_are)
-          RUN(our_pictures_go_away_with_the_one_of_the_game) RUN(broken_files_change_nothing) RUN(finds_the_functions_of_the_game))
+          RUN(our_pictures_go_away_with_the_one_of_the_game) RUN(broken_files_change_nothing) RUN(finds_the_functions_of_the_game)
+          RUN(reads_the_points_of_the_game) RUN(captures_the_next_picture_only_when_asked) RUN(checks_the_arguments_of_reads_and_new_pictures))

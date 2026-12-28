@@ -311,6 +311,21 @@ static int is_allowed_game_asset(const wchar_t *rel) {
     return 0;
 }
 
+/* 스틸 볼 런 모듈 폴더(diavo_lang\sbr\)에서 가져올 파일. zip이면 세이브(saves\), state.ini, copied는 가져오지 않는다.
+   풀어 둔 폴더는 플레이어가 한 판을 한 폴더이므로 세이브와 표시까지 그대로 가져온다 */
+static int is_module_file(const wchar_t *rel, int from_zip) {
+    static const wchar_t pre[] = L"diavo_lang\\sbr\\";
+    static const wchar_t *const ok_ext[] = {L".dll", L".mid", L".midi", L".wav", L".ogg", L".mp3", L".png", L".bmp", L".jpg", L".jpeg", L".txt", L".dat", L".ini"};
+    if (_wcsnicmp(rel, pre, sizeof pre / sizeof *pre - 1) != 0) return 0;
+    const wchar_t *sub = rel + (sizeof pre / sizeof *pre - 1);
+    if (from_zip && (!_wcsnicmp(sub, L"saves\\", 6) || !_wcsicmp(sub, L"state.ini") || !_wcsicmp(sub, L"copied"))) return 0;
+    if (!from_zip && !_wcsicmp(sub, L"copied")) return 1;
+    const wchar_t *dot = wcsrchr(leaf_of(sub), L'.');
+    if (!dot) return 0;
+    for (int i = 0; i < (int)(sizeof ok_ext / sizeof *ok_ext); i++) if (!_wcsicmp(dot, ok_ext[i])) return 1;
+    return 0;
+}
+
 static void record_skipped(StarterSource *src, const wchar_t *rel) {
     if (src->skipped_count >= STARTER_MAX_SKIPPED) return;
     if (!src->skipped) src->skipped = calloc(STARTER_MAX_SKIPPED, sizeof *src->skipped);
@@ -471,6 +486,60 @@ static InputStatus classify_entries(StarterSource *src, const RawEntry *entries,
         else swprintf(src->game_dir, STARTER_PATH_MAX, L"%ls\\", src->input_path);
     }
 
+    /* 2b. 스틸 볼 런(0.17)이면 모듈 DLL의 MD5를 적는다. 0.17은 원본 The Run(0.16-12)에만 붙는다: 다른 판의 diavo_lang\sbr\sbr.dll은 모듈로 치지 않는다.
+       The Run에 sbr.dll이 있는데 읽지 못하거나 MD5를 재지 못하면 원본으로 조용히 넘기지 않고 실패(취소면 취소)로 돌린다 */
+    src->has_sbr = 0;
+    const int the_run = !strcmp(b->version, "0.16-12 The Run");
+    for (int i = 0; the_run && i < count && !src->has_sbr; i++) {
+        if (entries[i].is_dir) continue;
+        if (pref_len && _wcsnicmp(entries[i].rel, root_prefix, pref_len) != 0) continue;
+        if (_wcsicmp(entries[i].rel + pref_len, L"diavo_lang\\sbr\\sbr.dll") != 0) continue;
+        unsigned char *dll = NULL; size_t dsz = 0;
+        if (src->is_zip) {
+            dsz = src->zip_items[entries[i].zip_index].size;
+            dll = zip_unpack_item(&src->zip_items[entries[i].zip_index]);
+        } else {
+            wchar_t full[STARTER_PATH_MAX];
+            swprintf(full, STARTER_PATH_MAX, L"%ls\\%ls", src->input_path, entries[i].rel);
+            dll = starter_read_file(full, 64u << 20, &dsz, NULL, cancel);
+        }
+        int ok = dll && crypt_md5(dll, dsz, src->sbr_md5);
+        free(dll);
+        if (!ok) return cancelled(cancel) ? INPUT_CANCELLED : INPUT_BAD_ARCHIVE;
+        src->has_sbr = 1;
+    }
+
+    /* 2c. 모듈 목록(diavo_lang\sbr\version.txt): 판과 우리가 넣은 파일 이름. 없거나 깨졌으면 sbr_listed는 0이다 */
+    src->sbr_listed = 0;
+    for (int i = 0; src->has_sbr && !src->sbr_listed && i < count; i++) {
+        if (entries[i].is_dir) continue;
+        if (pref_len && _wcsnicmp(entries[i].rel, root_prefix, pref_len) != 0) continue;
+        if (_wcsicmp(entries[i].rel + pref_len, L"diavo_lang\\sbr\\version.txt") != 0) continue;
+        unsigned char *txt = NULL; size_t tsz = 0;
+        if (src->is_zip) {
+            tsz = src->zip_items[entries[i].zip_index].size;
+            txt = zip_unpack_item(&src->zip_items[entries[i].zip_index]);
+        } else {
+            wchar_t full[STARTER_PATH_MAX];
+            swprintf(full, STARTER_PATH_MAX, L"%ls\\%ls", src->input_path, entries[i].rel);
+            txt = starter_read_file(full, 1u << 20, &tsz, NULL, cancel);
+        }
+        if (!txt) return cancelled(cancel) ? INPUT_CANCELLED : INPUT_BAD_ARCHIVE;      /* 목록이 있는데 읽지 못했다: 조용히 없는 것으로 치지 않는다 */
+        src->sbr_listed = installed_parse((const char *)txt, tsz, &src->sbr_record);
+        free(txt);
+    }
+    src->sbr_label[0] = 0;
+    if (src->has_sbr) {                                    /* 판의 이름은 묶음이 정한다. 숫자를 여기 박아 두지 않는다 */
+        if (src->sbr_listed) {
+            char ver[24]; size_t k = 0;
+            for (; k < 23 && src->sbr_record.version[k]; k++) ver[k] = (char)src->sbr_record.version[k];
+            ver[k] = 0;
+            snprintf(src->sbr_label, sizeof src->sbr_label, "%s Steel Ball Run", ver);
+        } else {
+            snprintf(src->sbr_label, sizeof src->sbr_label, "Steel Ball Run");
+        }
+    }
+
     /* 3. 게임 파일만 고르고 나머지는 건너뛴 목록에 적는다 */
     for (int i = 0; i < count; i++) {
         if (entries[i].is_dir) continue;
@@ -501,7 +570,10 @@ static InputStatus classify_entries(StarterSource *src, const RawEntry *entries,
             }
             continue;
         }
-        if (is_allowed_game_asset(sub)) {
+        if (src->has_sbr && is_module_file(sub, src->is_zip)) {
+            if (!src->is_zip && !_wcsnicmp(sub + 15, L"saves\\", 6)) src->has_saves = 1;   /* 풀어 둔 모듈의 세이브 */
+            if (!add_source_file(src, sub, entries[i].size, entries[i].zip_index, 0)) return INPUT_BAD_ARCHIVE;
+        } else if (is_allowed_game_asset(sub)) {
             if (is_save_filename(sub)) src->has_saves = 1;
             if (!add_source_file(src, sub, entries[i].size, entries[i].zip_index, 0)) return INPUT_BAD_ARCHIVE;
         } else {

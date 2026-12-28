@@ -38,6 +38,17 @@ static void recognises_its_own_pointers(void) {
     CHECK_INT(strings_key_of(strings_text(ko, k)), k); CHECK_INT(strings_key_of(strings_text(en, k)), k); CHECK_INT(strings_key_of(strings_text(0, k)), k);
     CHECK_INT(strings_key_of(strings_text(ko, k) + 2), -1); CHECK_INT(strings_key_of(NULL), -1);
 }
+static void adds_a_module_table_to_one_language(void) {
+    int lang = strings_add(parse("# language: zz\n基本\t기본\n"));
+    CHECK_INT(strings_extend(lang, parse("# language: zz\n基本\t다른 말\n敵の名\t적 이름\n白\t하양\n")), 1);        /* 있는 문장과 번역 금지는 그대로 */
+    CHECK_STR(strings_text(lang, strings_find(T(L"基本"))), T(L"기본"));
+    CHECK_STR(strings_shown(lang, T(L"基本")), T(L"기본"));                          /* 게임에도 있는 문장을 모듈이 칸에 적으면 화면에 낼 때 바꾼다 */
+    const char *name = T(L"敵の名");
+    CHECK_STR(strings_shown(lang, name), T(L"적 이름"));                           /* 모듈이 게임의 칸에 적으므로 화면에 낼 때 바꾼다 */
+    CHECK(strings_shown(0, name) == name); CHECK_STR(strings_shown(ko, name), name);       /* 다른 언어에는 더하지 않았다 */
+    CHECK_INT(strings_key_of(strings_text(lang, strings_find(name))), strings_find(name));
+    CHECK_INT(strings_extend(0, parse("# language: zz\nん\tx\n")), 0); CHECK_INT(strings_extend(99, parse("# language: zz\nん\tx\n")), 0);
+}
 static void holds_many_strings(void) {
     static char big[1200000]; char *p = big + sprintf(big, "# language: big\n");
     for (int i = 0; i < 30000; i++) p += sprintf(p, "ja%d\tko%d\n", i, i);
@@ -49,4 +60,4 @@ static void holds_many_strings(void) {
     CHECK_INT(wrong, 0); CHECK(GetTickCount() - t < 1000); CHECK_INT(strings_key_of(strings_text(ko, 0)), 0);
 }
 TEST_MAIN(RUN(starts_with_japanese_only) RUN(looks_up_translations) RUN(knows_what_must_not_be_translated) RUN(shows_names_from_the_data_files)
-          RUN(recognises_its_own_pointers) RUN(holds_many_strings))
+          RUN(recognises_its_own_pointers) RUN(adds_a_module_table_to_one_language) RUN(holds_many_strings))

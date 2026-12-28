@@ -13,6 +13,7 @@ import devenv
 import export
 import gen_proxy
 import gen_tables
+import tsv
 from devenv import BUILD, ROOT
 
 GEN, OBJ, DIST, TESTS = BUILD / 'gen', BUILD / 'obj', BUILD / 'dist', BUILD / 'tests'
@@ -25,6 +26,9 @@ FLAGS = ['-std=c11', '-O2', '-Wall', '-Wextra', '-Werror', '-Wno-unused-paramete
 LINK = ['-static', '-Wl,--no-insert-timestamp', '-luser32', '-lgdi32', '-lshlwapi', '-limm32', '-lbcrypt', '-lwinhttp', '-lws2_32']
 STARTER_LINK = ['-static', '-Wl,--no-insert-timestamp', '-mwindows', '-luser32', '-lgdi32', '-lbcrypt', '-lshell32', '-lole32', '-luuid']
 STARTER_SHARED = ('zip.c', 'crypt.c', 'file.c', 'news.c', 'install.c', 'panel.c')
+SBR_GAME, SBR_SHARED = BUILD / 'sbr', ROOT / 'translations' / 'sbr-shared.txt'
+# 0.17 「스틸 볼 런」의 번역 문장(build/sbr 밑). 0.17 자체는 이 저장소에 없다
+SBR_TEXTS = ('diavo_lang/sbr/ko.txt', 'diavo_lang/sbr/en.txt')
 
 
 def run(*command):
@@ -44,7 +48,7 @@ def generate():
     gen_tables.generate(GEN)
 
 
-def objects(sources, out_dir=OBJ, extra_inc=()):
+def objects(sources, out_dir=OBJ, extra_inc=(), flags=()):
     """바뀐 것만 다시 컴파일한다"""
     out_dir.mkdir(parents=True, exist_ok=True)
     headers = [*SRC.glob('*.h'), *STARTER_SRC.glob('*.h'), *GEN.glob('*.inc'), *GEN.glob('*.h'), *(ROOT / 'tests' / 'unit').glob('*.h'), Path(__file__)]
@@ -54,7 +58,7 @@ def objects(sources, out_dir=OBJ, extra_inc=()):
     def one(src):
         out = out_dir / (src.stem + '.o')
         if not out.exists() or out.stat().st_mtime < max(shared, src.stat().st_mtime):
-            cc('-c', '-o', out, src, *incs, *(['-w'] if MINHOOK in src.parents else []))
+            cc(*flags, '-c', '-o', out, src, *incs, *(['-w'] if MINHOOK in src.parents else []))
         return out
     with ThreadPoolExecutor(6) as pool:
         return list(pool.map(one, sources))
@@ -80,6 +84,8 @@ def pack_dist_zip(out):
     for p in sorted((DIST / 'diavo_lang').iterdir()):
         if p.is_file():
             entries[f'diavo_lang/{p.name}'] = p.read_bytes()
+    for name in SBR_TEXTS:                                                      # 묶음이 싣는 모듈 문장(build/sbr)
+        entries[name] = (SBR_GAME / name).read_bytes()
     tmp = out.with_suffix('.tmp')
     with zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for name, data in sorted(entries.items()):
@@ -113,11 +119,29 @@ def build_starter(zip_path=None, out=BUILD / 'Diavolo-Starter.exe'):
     return out
 
 
+def sbr_rows():
+    """0.17의 문장. 게임과 같아서 strings.tsv에만 둔 줄도 0.17이 쓰면(sbr-shared.txt) 함께 둔다"""
+    shared = {line for line in SBR_SHARED.read_text(encoding='utf-8').splitlines() if line and not line.startswith('#')}
+    return tsv.load(tsv.SBR) + [r for r in tsv.load() if r.id in shared]
+
+
+def build_sbr():
+    """로더가 0.17에서 지금 언어에 더하는 문장"""
+    folder = SBR_GAME / 'diavo_lang' / 'sbr'
+    folder.mkdir(parents=True, exist_ok=True)
+    rows = sbr_rows()
+    for lang in tsv.LANGS:
+        text = export.build(rows, lang, f'# language: {lang}')
+        (folder / f'{lang}.txt').write_bytes(('\ufeff' + text.replace('\n', '\r\n')).encode('utf-8'))
+    return folder
+
+
 def build_dll():
     parts = objects([SRC / 'main.c', SRC / 'proxy.c', *core_sources()])
     # 파일에 이름과 설명을 넣고 기호 정보도 남긴다. 둘 다 없으면 Windows Defender가 악성으로 의심해 격리한다
     run(CC.with_name('i686-w64-mingw32-windres.exe'), SRC / 'version.rc', '-O', 'coff', '-o', OBJ / 'version.o')
     cc('-shared', '-o', DIST / 'winmm.dll', *parts, OBJ / 'version.o', GEN / 'proxy_stubs.S', GEN / 'winmm.def', *LINK)
+    build_sbr()                # 먼저 만든다: 묶음의 version.txt에 이 문장의 해시도 든다
     build_files()
 
 
@@ -152,18 +176,20 @@ def build_files():
         (folder / name).write_bytes(data)
     for lang in headers:
         export.main(lang)
-    shipped = {'winmm.dll': (DIST / 'winmm.dll').read_bytes(), **{f'diavo_lang/{p.name}': p.read_bytes() for p in folder.iterdir()}}
+    shipped = {'winmm.dll': (DIST / 'winmm.dll').read_bytes(), **{f'diavo_lang/{p.name}': p.read_bytes() for p in folder.iterdir()},
+               **{name: (SBR_GAME / name).read_bytes() for name in SBR_TEXTS}}      # 묶음이 싣는 모듈 문장도 목록에 든다
     (folder / 'version.txt').write_bytes(version_txt(version(headers['ko']), shipped))     # 다른 파일을 모두 만든 뒤에
 
 
 def build_tests():
     core, tests = objects(core_sources()), objects(sorted((ROOT / 'tests' / 'unit').glob('test_*.c')))
     starter_core = objects(starter_core_sources(), out_dir=STARTER_OBJ) if STARTER_SRC.exists() else []
-    def link_one(o):
-        extra = [*starter_core, '-lshell32', '-lole32', '-luuid'] if o.stem == 'test_starter' else []
-        cc('-o', TESTS / (o.stem + '.exe'), o, *core, *LINK, *extra)
+    def link_one(job):
+        o, name = job
+        extra = [*starter_core, '-lshell32', '-lole32', '-luuid'] if name == 'test_starter' else []
+        cc('-o', TESTS / (name + '.exe'), o, *core, *LINK, *extra)
     with ThreadPoolExecutor(6) as pool:
-        list(pool.map(link_one, tests))
+        list(pool.map(link_one, [(o, o.stem) for o in tests]))
 
 
 if __name__ == '__main__':

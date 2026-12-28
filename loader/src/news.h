@@ -10,6 +10,8 @@ typedef enum { NEWS_OK, NEWS_BROKEN, NEWS_OTHER_FORMAT } NewsStatus;
 NewsStatus news_parse(const char *text, size_t size, const unsigned char key[64], const char *language, News *out);
 int version_compare(const wchar_t *a, const wchar_t *b);                   /* <0, 0, >0. 숫자끼리: 2026.12.10 > 2026.12.9. ""은 무엇보다 낮다 */
 
-typedef struct { wchar_t version[24]; struct { char name[80]; unsigned char sha256[32]; } files[64]; int count; } Installed;
+#define MODULE_FILES 256    /* 모듈 하나의 파일 수(목록 포함)의 한도. 진짜 묶음은 69개이고 그림이 는다. 번역 묶음은 64개까지다 */
+typedef struct { wchar_t version[24]; struct { char name[80]; unsigned char sha256[32]; } files[MODULE_FILES]; int count; } Installed;
 int installed_parse(const char *text, size_t size, Installed *out);         /* 하나라도 이상하면 0이고 out은 비어 있다 */
+int installed_version(const char *text, size_t size, wchar_t version[24]);  /* 읽을 수 있으면 판을 적고 1. 목록(30KB 가까이)을 스택에 두지 않는다 */
 #endif

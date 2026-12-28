@@ -1,5 +1,5 @@
 """게임 안의 업데이트: 타이틀에서 묻는 창, 받아 바꾸고 다시 켜기, 나중에, 끄기, 조용해야 할 때, 던전·집, 창마다의 모양.
-타이틀이 아닌 화면, 최소화, 언어를 바꾼 때, versions의 게임, 끝내지 못한 업데이트도 본다.
+타이틀이 아닌 화면, 최소화, versions의 게임, 끝내지 못한 업데이트도 본다. 「지금 확인」은 없다.
 서버는 127.0.0.1의 시험 서버뿐이다(server.py). 인자로 시험 이름(함수 이름)을 주면 그것만 한다.
 """
 import ctypes as C
@@ -16,7 +16,7 @@ import traceback
 from pathlib import Path
 
 import server
-from harness import DIALOG_WINDOW, LANG_WINDOW, MENU, ROOT, SOURCES, VK, Check, Game, available, devenv, k32, parallel, sha256, u32
+from harness import DIALOG_WINDOW, MENU, ROOT, SOURCES, VK, Check, Game, available, devenv, k32, parallel, sha256, u32
 
 check = Check()
 if not available('10'):
@@ -98,12 +98,6 @@ def rows_move(g):
     return after != before
 
 
-def ask(g):
-    """F9 창의 맨 아랫줄 「지금 확인」. 위로 넘어가면 맨 아랫줄이다"""
-    assert g.open_window(), 'F9 창이 뜨지 않는다'
-    g.press(*['UP'] * (g.row() + 1), 'ENTER')
-
-
 def answer(s):
     """붙들고 있던 update.txt를 다 보내고, 로더가 받을 틈을 둔다"""
     s.go.set(); ok = s.served.wait(10); time.sleep(1); return ok
@@ -122,10 +116,12 @@ def restore(g, game):
     u32.ShowWindow(game, 9); return g.wait(lambda: not u32.IsIconic(game), 5, 0.02)
 
 
-def toggle_checks(g):
-    """F9 창의 아래에서 둘째 줄 「업데이트 확인」"""
-    assert g.open_window(), 'F9 창이 뜨지 않는다'
-    g.press(*['UP'] * (g.row() + 2), 'ENTER', 'ESC'); g.closed()
+def again(g, s, mode):
+    """저절로 묻는 날로 되돌리고, 다음 대답을 mode로 준 채 타이틀로 다시 켠다"""
+    g.quit(); s.mode = mode
+    ini = g.dir / 'diavo_lang' / 'settings.ini'
+    ini.write_bytes(re.sub(rb'(?m)^day[ \t]*=[ \t]*\d+', b'day=20000101', ini.read_bytes()))
+    g.start().wait_menu()
 
 
 def first_row(g):
@@ -172,8 +168,7 @@ def flow(build, lang):
         check(any(p.read_bytes() == edited for p in (g.dir / 'diavo_lang' / 'mine').rglob('*') if p.is_file()), f'{tag} 고친 ko.txt는 diavo_lang/mine에 남는다')
         same = [n for n in ('winmm.dll', 'diavo_lang/ko.txt', 'diavo_lang/version.txt') if (g.dir / n).read_bytes() != s.files[n]]
         check(not same, f'{tag} 로더와 번역이 새 판의 것이다: {same}')
-        g.open_window(); g.shot(f'update-after-f9-{build}-{lang}', LANG_WINDOW); g.press('ESC')
-        check(g.closed() and g.quit() == 0, f'{tag} 정상으로 끝난다')
+        check(g.quit() == 0, f'{tag} 정상으로 끝난다')
 
 
 def later():
@@ -198,10 +193,7 @@ def off():
     with serve('off') as s, Game('10', 'update-off', prepare=lambda d: s.point(d, check=False)) as g:
         g.start().wait_menu()
         check(quiet(g) and s.requests == [], f'업데이트 확인을 끄면 접속하지 않는다: {s.requests}')
-        ask(g)
-        check(dialog(g, TEXT['ko']['update_found']) and s.requests == [ANSWER], '꺼 두어도 「지금 확인」은 확인하고 묻는다')
-        key(g, 'ESC')
-        check(closed(g) and g.quit() == 0, '닫으면 게임으로 돌아간다')
+        check(g.quit() == 0, '정상으로 끝난다')
 
 
 def silent():
@@ -217,17 +209,12 @@ def silent():
 
 
 def join():
-    """저절로 하는 확인이 끝나기 전에 「지금 확인」, 그리고 끝내기"""
+    """대답이 오기 전에는 아무것도 뜨지 않고, 한 번 물은 뒤에는 두 번 받지 않는다"""
     with serve('join') as s, Game('10', 'update-join', prepare=lambda d: s.point(d)) as g:
         s.mode = 'hold'
         g.start().wait_menu()
         check(quiet(g, 1), '대답이 오기 전에는 아무것도 뜨지 않고 게임은 돈다')
-        ask(g)
-        check(dialog(g, TEXT['ko']['update_asking']), '「지금 확인」은 저절로 하는 것을 기다린다')
-        key(g, 'ENTER')
-        check(closed(g), '기다리기를 취소할 수 있다')
-        ask(g); dialog(g, TEXT['ko']['update_asking']); s.go.set()
-        check(dialog(g, TEXT['ko']['update_found']) and s.requests == [ANSWER], f'두 번 받지 않고 그 대답으로 묻는다: {s.requests}')
+        check(answer(s) and dialog(g, TEXT['ko']['update_found']) and s.requests == [ANSWER], f'대답이 오면 그때 한 번 묻는다: {s.requests}')
         key(g, 'ESC')
         check(closed(g) and quiet(g) and g.quit() == 0, '한 번 물은 것은 저절로 다시 묻지 않는다')
     with serve('join-end') as s, Game('10', 'update-end', prepare=lambda d: s.point(d)) as g:
@@ -237,27 +224,19 @@ def join():
 
 
 def away(lang):
-    """던전이나 집: 저절로 묻지 않고, 「지금 확인」으로 바꾼 뒤에도 게임을 닫지 않는다"""
-    text, other = TEXT[lang], 'en' if lang == 'ko' else 'ko'
+    """던전이나 집: 저절로 묻지 않는다. 타이틀로 돌아가면 그때 묻고, 받아 바꾼 뒤에도 다시 켜기와 나중에가 있다"""
+    text = TEXT[lang]
     with serve(f'away-{lang}') as s, Game('10', f'update-away-{lang}', saves=SAVES, prepare=lambda d: s.point(d, lang)) as g:
         s.mode = 'hold'
         g.start().wait_menu().begin()
         check(answer(s), f'{lang}: 조작하는 동안 대답이 왔다')
         check(quiet(g, 4) and moving(g), f'{lang}: 던전·집에서는 저절로 묻지 않는다')
-        s.mode = 'ok'; ask(g)
-        check(dialog(g, text['update_found']), f'{lang}: 「지금 확인」으로는 거기서도 묻는다')
+        g.quit(); s.mode = 'ok'; g.start().wait_menu()
+        check(dialog(g, text['update_found']), f'{lang}: 타이틀로 돌아오면 거기서 묻는다')
         key(g, 'ENTER')
-        check(dialog(g, text['update_done'], 60), f'{lang}: 받아 바꾼다')
-        g.shot(f'update-done-away-{lang}', DIALOG_WINDOW)
-        check(not rows_move(g), f'{lang}: 타이틀이 아니면 「확인」 한 줄뿐이고 다시 켜기가 없다')
-        key(g, 'ENTER')
-        check(closed(g), f'{lang}: 게임을 닫지 않고 돌아간다')
-        requests = list(s.requests)
-        g.speak(other); ask(g)
-        check(dialog(g, TEXT[other]['update_done']) and s.requests == requests, f'{other}: 바꾼 뒤의 「지금 확인」은 접속하지 않고 다시 알린다')
-        g.shot(f'update-done-away-{other}', DIALOG_WINDOW)
-        key(g, 'ENTER')
-        check(closed(g) and g.quit() == 0, f'{lang}: 정상으로 끝난다')
+        check(dialog(g, text['update_done'], 60) and rows_move(g), f'{lang}: 받아 바꾼 뒤 타이틀에서는 다시 켜기가 있다')
+        key(g, 'DOWN', 'ENTER')
+        check(closed(g) and g.quit() == 0, f'{lang}: 나중에 고르면 게임이 이어지고 정상으로 끝난다')
 
 
 def minimised():
@@ -272,15 +251,7 @@ def minimised():
         check(dialog(g, text['update_found']) and on_screen(g.window(DIALOG_WINDOW)), '다시 키우면 화면 안에서 묻는다')
         key(g, 'DOWN', 'ENTER')
         check(closed(g) and u32.IsWindowEnabled(game), '「나중에」 뒤에 게임을 그대로 쓴다')
-        minimise(g, game)
-        u32.PostMessageW(game, 0x100, VK['F9'], 1); u32.PostMessageW(game, 0x101, VK['F9'], 0xC0000001 - (1 << 32))      # 최소화한 창에는 누른 것처럼 넣는 수밖에 없다
-        check(g.wait(lambda: g.window(LANG_WINDOW), 5, 0.02) and on_screen(g.window(LANG_WINDOW)), '최소화한 채의 F9 창도 화면 안에 뜬다')
-        g.press('ESC'); g.wait(lambda: not g.window(LANG_WINDOW), 5, 0.02); restore(g, game)
-        ask(g); dialog(g, text['update_found']); window = g.window(DIALOG_WINDOW)
-        minimise(g, game); time.sleep(0.5); restore(g, game); time.sleep(0.5)
-        check(u32.IsWindowVisible(window) and on_screen(window), '창을 띄운 채 최소화했다가 되살려도 창이 보인다')
-        key(g, 'ESC')
-        check(closed(g) and u32.IsWindowEnabled(game) and g.quit() == 0, '닫으면 게임을 그대로 쓴다')
+        check(g.quit() == 0, '정상으로 끝난다')
 
 
 def screens(build):
@@ -310,31 +281,21 @@ def screens(build):
         g.choose(0); time.sleep(1.0); g.tap('Z'); answer(s)
         g.skip()
         check(quiet(g, 2), f'{tag} 세이브를 불러오는 동안 온 대답으로 묻지 않는다')
-        s.mode = 'ok'; ask(g)
-        check(dialog(g, text['update_found']), f'{tag} 거기서는 「지금 확인」으로만 묻는다')
+        g.quit(); s.mode = 'ok'; title()
+        check(dialog(g, text['update_found']), f'{tag} 타이틀로 돌아오면 묻는다')
         key(g, 'ENTER')
-        check(dialog(g, text['update_done'], 60) and not rows_move(g), f'{tag} 받아 바꾼 뒤에도 다시 켜기가 없다')
-        key(g, 'ENTER')
+        check(dialog(g, text['update_done'], 60) and rows_move(g), f'{tag} 받아 바꾼 뒤 타이틀에서는 다시 켜기가 있다')
+        key(g, 'DOWN', 'ENTER')
         check(closed(g) and g.quit() == 0, f'{tag} 정상으로 끝난다')
 
 
-def language():
-    """대답이 온 뒤에 언어를 바꿔도 소식까지 그 언어로 보인다"""
+def english():
+    """영어로 켠 게임은 영어로 묻는다. (타이틀 전에 언어를 바꾸던 시험은 언어 창을 열던 방법과 함께 없앴다)"""
     with serve('language-en') as s, Game('10', 'update-en', prepare=lambda d: s.point(d, 'en')) as g:
         g.start().wait_menu()
         check(dialog(g, TEXT['en']['update_found']), '영어로 켠 게임이 묻는다')
-        want = g.shot(cls=DIALOG_WINDOW).tobytes(); key(g, 'ESC'); closed(g); g.quit()
-    with serve('language') as s, Game('10', 'update-switch', prepare=lambda d: s.point(d)) as g:
-        g.start()
-        check(s.served.wait(20) and g.wait(lambda: g.window() and g.frames() > 2, 20), '대답이 왔다')
-        time.sleep(0.5)
-        check(g.state() < MENU and g.speak('en'), f'타이틀 전에 영어로 바꾼다 (상태 {g.state()})')
-        g.wait_menu()
-        check(dialog(g, TEXT['en']['update_found']), '타이틀에서 묻는다')
-        g.shot('update-found-switched-en', DIALOG_WINDOW)
-        check(g.shot(cls=DIALOG_WINDOW).tobytes() == want, '소식까지 영어로 켠 게임의 창과 똑같다')
-        key(g, 'ESC')
-        check(closed(g) and g.quit() == 0, '정상으로 끝난다')
+        key(g, 'ESC'); closed(g)
+        check(g.quit() == 0, '정상으로 끝난다')
 
 
 def shelved():
@@ -366,14 +327,13 @@ def shelved():
 
 
 def switched_off():
-    """저절로 하는 확인이 끝나기 전에 꺼 버리면 묻지 않는다"""
-    with serve('switched-off') as s, Game('10', 'update-switched', prepare=lambda d: s.point(d)) as g:
-        s.mode = 'hold'
+    """확인을 끄고 켜는 것은 다음에 시작할 때부터 따른다: 꺼 둔 채 시작하면 묻지 않고, 켜 두고 시작하면 묻는다"""
+    with serve('switched-off') as s, Game('10', 'update-switched', prepare=lambda d: s.point(d, check=False)) as g:
         g.start().wait_menu()
-        toggle_checks(g)
-        check(answer(s) and quiet(g, 3), '확인을 꺼 두면 먼저 시작한 확인의 대답으로도 묻지 않는다')
-        toggle_checks(g)
-        check(dialog(g, TEXT['ko']['update_found']), '다시 켜면 받아 둔 대답으로 묻는다')
+        check(quiet(g, 2) and s.requests == [], '꺼 둔 채 시작하면 접속하지 않는다')
+        g.quit(); s.point(g.dir)
+        g.start().wait_menu()
+        check(dialog(g, TEXT['ko']['update_found']), '켜 두고 시작하면 묻는다')
         key(g, 'ESC')
         check(closed(g) and g.quit() == 0, '정상으로 끝난다')
 
@@ -397,30 +357,14 @@ def half_done():
         check(g.quit() == 0, '정상으로 끝난다')
 
 
-def tour(build, lang):
-    """「지금 확인」이 띄우는 창을 하나씩 찍는다"""
+def install_steps(build, lang):
+    """타이틀에서 묻는 창을 따라간다: 받는 중 취소, 끊김, 알린 것과 다른 파일, 바꿀 수 없는 파일, 끝까지 받기.
+    「지금 확인」이 없으니 각 경우마다 저절로 묻는 날로 되돌려 타이틀로 다시 켠다"""
     text, tag = TEXT[lang], f'-{build} {lang}:'
-    with serve(f'tour-{build}-{lang}') as s, Game(build, f'update-tour-{lang}', prepare=lambda d: s.point(d, lang, check=False)) as g:
+    with serve(f'steps-{build}-{lang}') as s, Game(build, f'update-steps-{lang}', prepare=lambda d: s.point(d, lang)) as g:
         g.start().wait_menu()
         before = tree(g)
-        g.open_window(); g.shot(f'update-f9-{build}-{lang}', LANG_WINDOW); g.press('ESC'); g.closed()
-
-        def window(mode, title, name, timeout=30):
-            s.mode = mode; ask(g)
-            check(dialog(g, text[title], timeout), f'{tag} {name}: {text[title]}')
-            g.shot(f'update-{name}-{build}-{lang}', DIALOG_WINDOW)
-        window('hold', 'update_asking', 'asking')
-        key(g, 'ENTER'); s.go.set()
-        check(closed(g) and quiet(g, 1), f'{tag} 「확인하는 중」에 취소하면 다른 창 없이 돌아간다')
-        window('latest', 'update_latest', 'latest'); key(g, 'ENTER'); check(closed(g), f'{tag} 확인을 누르면 닫힌다')
-        window('format', 'update_by_hand', 'byhand'); key(g, 'DOWN', 'ENTER')
-        check(closed(g) and 'a test does not open the page' in g.log(), f'{tag} 직접 받는 창의 둘째 줄은 배포 페이지다')
-        window('sign', 'update_bad', 'bad')
-        check(not rows_move(g), f'{tag} 올바르지 않을 때는 페이지로 보내지 않는다'); key(g, 'ENTER'); check(closed(g), f'{tag} 닫힌다')
-        window('drop', 'update_no_line', 'noline')
-        check(rows_move(g), f'{tag} 연결하지 못했으면 페이지 줄이 있다'); key(g, 'ESC'); check(closed(g), f'{tag} 닫힌다')
-
-        window('ok', 'update_found', 'found')
+        check(dialog(g, text['update_found']), f'{tag} 처음 켜면 묻는다')
         s.mode = 'slow'; key(g, 'ENTER')
         check(dialog(g, text['update_getting']), f'{tag} 받는 창')
         time.sleep(1.5); g.shot(f'update-getting-{build}-{lang}', DIALOG_WINDOW)
@@ -428,15 +372,20 @@ def tour(build, lang):
         check(closed(g) and quiet(g, 2) and 'update: cancelled' in g.log(), f'{tag} 받다가 취소하면 다른 창 없이 돌아간다')
         check(tree(g) == before, f'{tag} 취소하면 아무것도 바뀌지 않는다')
 
-        window('ok', 'update_found', 'found2'); s.mode = 'cut'; key(g, 'ENTER')
+        again(g, s, 'ok')
+        check(dialog(g, text['update_found']), f'{tag} 다시 켜면 또 묻는다')
+        s.mode = 'cut'; key(g, 'ENTER')
         check(dialog(g, text['update_no_line']) and tree(g) == before, f'{tag} 받다가 끊기면 연결하지 못했다고 하고 아무것도 바꾸지 않는다')
         key(g, 'ESC'); closed(g)
 
-        window('ok', 'update_found', 'found5'); s.mode = 'tamper'; key(g, 'ENTER')
+        again(g, s, 'ok')
+        check(dialog(g, text['update_found']), f'{tag} 다시 켜면 또 묻는다')
+        s.mode = 'tamper'; key(g, 'ENTER')
         check(dialog(g, text['update_bad']) and tree(g) == before, f'{tag} 알린 것과 다른 파일은 깔지 않는다')
         key(g, 'ENTER'); closed(g)
 
-        window('ok', 'update_found', 'found3')
+        again(g, s, 'ok')
+        check(dialog(g, text['update_found']), f'{tag} 다시 켜면 또 묻는다')
         held = k32.CreateFileW(str(g.dir / 'diavo_lang' / 'en.txt'), 0x80000000, 0, None, 3, 0, None)      # 다른 프로그램이 붙들고 있는 파일
         try:
             key(g, 'ENTER')
@@ -447,15 +396,13 @@ def tour(build, lang):
         check(tree(g) == before, f'{tag} 바뀐 것은 없다: {sorted(k for k in before | tree(g) if before.get(k) != tree(g).get(k))}')
         key(g, 'ESC'); closed(g)
 
-        window('ok', 'update_found', 'found4'); key(g, 'ENTER')
-        check(dialog(g, text['update_done'], 60), f'{tag} 받아 바꾼다')
-        g.shot(f'update-done-ask-{build}-{lang}', DIALOG_WINDOW)
+        again(g, s, 'ok')
+        check(dialog(g, text['update_found']), f'{tag} 다시 켜면 또 묻는다')
+        key(g, 'ENTER')
+        check(dialog(g, text['update_done'], 60) and rows_move(g), f'{tag} 받아 바꾼 뒤 타이틀에서는 다시 켜기가 있다')
+        g.shot(f'update-done-{build}-{lang}', DIALOG_WINDOW)
         key(g, 'DOWN', 'ENTER')
-        check(closed(g), f'{tag} 「나중에」를 고르면 게임이 이어진다')
-        requests = list(s.requests); ask(g)
-        check(dialog(g, text['update_done']) and s.requests == requests, f'{tag} 바꾼 뒤에는 다시 묻지 않고 「업데이트했습니다」를 보인다')
-        key(g, 'ESC')
-        check(closed(g) and g.quit() == 0, f'{tag} 정상으로 끝난다')
+        check(closed(g) and g.quit() == 0, f'{tag} 「나중에」를 고르면 게임이 이어지고 정상으로 끝난다')
 
 
 def run(job):
@@ -465,8 +412,8 @@ def run(job):
         traceback.print_exc(); check(False, f'{job[0].__name__}{job[1:]}: 끝까지 가지 못했다')
 
 
-jobs = [(flow, '10', 'ko'), (later,), (off,), (silent,), (join,), (minimised,), (language,), (switched_off,), (half_done,), (tour, '10', 'ko')]
-jobs += [(flow, '03', 'ko'), (tour, '03', 'en')] * available('03')
+jobs = [(flow, '10', 'ko'), (later,), (off,), (silent,), (join,), (minimised,), (english,), (switched_off,), (half_done,), (install_steps, '10', 'ko')]
+jobs += [(flow, '03', 'ko'), (install_steps, '03', 'en')] * available('03')
 jobs += [(away, 'en'), (screens, '10')] * bool(SAVES)
 jobs += [(screens, '03'), (shelved,)] * bool(available('03') and SAVES)
 jobs = [j for j in jobs if len(sys.argv) < 2 or j[0].__name__ in sys.argv[1:]]

@@ -13,5 +13,7 @@ const char *strings_text(int lang, int key);                  /* 번역이 없�
 void strings_register(int key, const char *original);         /* 실행 파일 안의 원문 주소 */
 int  strings_key_of(const char *pointer);                     /* 원문이나 번역문의 시작 주소 → 열쇠, 아니면 -1 */
 int  strings_kind(const char *ja);
-const char *strings_shown(int lang, const char *text);        /* DATA이면 그 언어의 번역, 아니면 text 그대로 */
+const char *strings_shown(int lang, const char *text);        /* DATA이거나 모듈의 표에 있는 문장이면 그 언어의 번역, 아니면 text 그대로 */
+/* 모듈의 번역 표를 있는 언어에 더한다. 있는 번역은 그대로 둔다. 모듈은 게임의 칸에 일본어로 적으므로 표의 문장은 모두 화면에 낼 때 바꾼다. 더한 줄 수 */
+int  strings_extend(int lang, const TextFile *file);
 #endif

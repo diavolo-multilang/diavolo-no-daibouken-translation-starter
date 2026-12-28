@@ -45,7 +45,7 @@ Excel で保存すると、引用符や `=` で始まる文が変わってしま
 <details>
 <summary><b>ほかの言語を加える</b></summary>
 
-1 つの言語は、`diavo_lang` フォルダーの 1 つのテキストファイルです。`en.txt` を別の名前でコピーし、最初の 2 行の `language` と `name` を変えて文を訳すと、F9 の画面とゲーム内の言語の行に出ます。ファイルの先頭にある `menu` には、その行に使う「言語」という言葉を書きます。ゲームが描けない文字を含む名前や、半角 11 文字より長い名前は、言語コードで表示します。リポジトリに加えるには表に列を足す必要があるので、先に Issues でお知らせください。
+1 つの言語は、`diavo_lang` フォルダーの 1 つのテキストファイルです。`en.txt` を別の名前でコピーし、最初の 2 行の `language` と `name` を変えて文を訳すと、最初の言語画面とゲーム内の言語の行に出ます。ファイルの先頭にある `menu` には、その行に使う「言語」という言葉を書きます。ゲームが描けない文字を含む名前や、半角 11 文字より長い名前は、言語コードで表示します。リポジトリに加えるには表に列を足す必要があるので、先に Issues でお知らせください。
 
 </details>
 
@@ -63,7 +63,7 @@ Excel で保存すると、引用符や `=` で始まる文が変わってしま
 <details>
 <summary><b>動くしくみ</b></summary>
 
-`winmm.dll` を `diavo.exe` の隣に置くと、ゲームが先に読み込みます。この DLL は、実行ファイルの中で文章を指しているアドレスを訳文に変え、ハングルを描き、タイトルメニューと設定画面に言語の行を加え、F9 の言語画面と名前の入力画面を出します。更新の確認とダウンロードもここで行います。音の機能は Windows 本来の `winmm.dll` に渡します。知らない実行ファイルなら、何も変えずに理由を知らせます。
+`winmm.dll` を `diavo.exe` の隣に置くと、ゲームが先に読み込みます。この DLL は、実行ファイルの中で文章を指しているアドレスを訳文に変え、ハングルを描き、タイトルメニューと設定画面に言語の行を加え、最初の言語画面と名前の入力画面を出します。更新の確認とダウンロードもここで行います。音の機能は Windows 本来の `winmm.dll` に渡します。知らない実行ファイルなら、何も変えずに理由を知らせます。
 
 詳しい設計と確かめた結果は [`docs/superpowers/specs`](docs/superpowers/specs) に、作りながら決めたことと後回しにしたことは[決定の記録](docs/decisions.md)にあります（どちらも韓国語）。
 
@@ -168,7 +168,7 @@ Pull Request를 만들면 자동 검사가 돌아갑니다. 칸보다 길거나 
 <details>
 <summary><b>다른 언어 더하기</b></summary>
 
-언어 하나가 `diavo_lang` 폴더의 글 파일 하나입니다. `en.txt`를 다른 이름으로 복사해 첫 두 줄의 `language`와 `name`을 바꾸고 문장을 옮기면 F9 창과 게임 안의 「언어」 줄에 나옵니다. 머리말의 `menu`에는 그 줄에 쓸 「언어」라는 말을 적습니다. 게임이 그릴 수 없는 글자가 있거나 반각 11자(한글 5자)보다 긴 이름은 「언어」 줄에 언어 코드로 나옵니다. 저장소에 넣을 때는 표에 열을 더해야 하니 먼저 Issues에 알려 주세요.
+언어 하나가 `diavo_lang` 폴더의 글 파일 하나입니다. `en.txt`를 다른 이름으로 복사해 첫 두 줄의 `language`와 `name`을 바꾸고 문장을 옮기면 처음 켤 때의 언어 창과, 타이틀 메뉴와 설정 화면의 「언어」 줄에 나옵니다. 머리말의 `menu`에는 그 줄에 쓸 「언어」라는 말을 적습니다. 게임이 그릴 수 없는 글자가 있거나 반각 11자(한글 5자)보다 긴 이름은 「언어」 줄에 언어 코드로 나옵니다. 저장소에 넣을 때는 표에 열을 더해야 하니 먼저 Issues에 알려 주세요.
 
 </details>
 
@@ -186,7 +186,7 @@ Pull Request를 만들면 자동 검사가 돌아갑니다. 칸보다 길거나 
 <details>
 <summary><b>어떻게 동작하나</b></summary>
 
-`winmm.dll`을 `diavo.exe` 옆에 두면 게임이 먼저 불러옵니다. 이 DLL은 실행 파일 안의 문장을 가리키는 주소를 번역문으로 바꾸고, 한글을 그리고, 타이틀 메뉴와 설정 화면에 「언어」 줄을 넣고, F9 언어 창과 이름 입력창을 띄웁니다. 업데이트 확인과 내려받기도 여기서 합니다. 소리 기능은 Windows의 진짜 `winmm.dll`로 넘깁니다. 아는 실행 파일이 아니면 아무것도 바꾸지 않고 이유를 알려 줍니다.
+`winmm.dll`을 `diavo.exe` 옆에 두면 게임이 먼저 불러옵니다. 이 DLL은 실행 파일 안의 문장을 가리키는 주소를 번역문으로 바꾸고, 한글을 그리고, 타이틀 메뉴와 설정 화면에 「언어」 줄을 넣고, 처음 켤 때의 언어 창과 이름 입력창을 띄웁니다. 업데이트 확인과 내려받기도 여기서 합니다. 소리 기능은 Windows의 진짜 `winmm.dll`로 넘깁니다. 아는 실행 파일이 아니면 아무것도 바꾸지 않고 이유를 알려 줍니다.
 
 자세한 설계와 확인한 결과는 [1단계](docs/superpowers/specs/2026-12-23-multilang-loader-design.md), [2단계](docs/superpowers/specs/2026-12-23-stage2-korean-design.md), [3단계](docs/superpowers/specs/2026-12-25-stage3-menu-design.md), [4단계](docs/superpowers/specs/2026-12-25-stage4-english-design.md), [5단계](docs/superpowers/specs/2026-12-25-stage5-pictures-design.md), [6단계](docs/superpowers/specs/2026-12-25-stage6-options-design.md), [8단계](docs/superpowers/specs/2026-12-26-stage8-update-design.md) 설계 문서에 있습니다. 만들면서 정한 것과 미뤄 둔 것은 [결정 기록](docs/decisions.md)에 있습니다.
 
@@ -291,7 +291,7 @@ Names and terms are collected in [`translations/glossary.tsv`](translations/glos
 <details>
 <summary><b>Adding another language</b></summary>
 
-A language is one text file in the `diavo_lang` folder. Copy `en.txt` under another name, change `language` and `name` in its first two lines, and translate the lines. It then appears in the F9 window and in the game's "Language" row. `menu` at the top of the file is the word for "Language" in that row. A name with letters the game cannot draw, or longer than 11 half-width characters, is shown as its language code. Letters such as `é` or `ü` do not work in the text yet. To add a language to this repository, please open an issue first, because the table needs a new column.
+A language is one text file in the `diavo_lang` folder. Copy `en.txt` under another name, change `language` and `name` in its first two lines, and translate the lines. It then appears in the first language window and in the game's "Language" row. `menu` at the top of the file is the word for "Language" in that row. A name with letters the game cannot draw, or longer than 11 half-width characters, is shown as its language code. Letters such as `é` or `ü` do not work in the text yet. To add a language to this repository, please open an issue first, because the table needs a new column.
 
 </details>
 
@@ -309,7 +309,7 @@ Never change the order in `translations/codes.tsv`; only add to its end. Korean 
 <details>
 <summary><b>How it works</b></summary>
 
-The game loads `winmm.dll` from its own folder first. This DLL points the game to the translated lines, draws Korean letters, adds the "Language" rows to the title menu and the settings, and shows the F9 window and the window for naming items. It also checks for and downloads updates. Sound still goes to the real `winmm.dll` of Windows. If it does not know the `diavo.exe` it finds, it changes nothing and tells you why.
+The game loads `winmm.dll` from its own folder first. This DLL points the game to the translated lines, draws Korean letters, adds the "Language" rows to the title menu and the settings, and shows the first language window and the window for naming items. It also checks for and downloads updates. Sound still goes to the real `winmm.dll` of Windows. If it does not know the `diavo.exe` it finds, it changes nothing and tells you why.
 
 The detailed designs and test results are in [`docs/superpowers/specs`](docs/superpowers/specs), and what was decided or put off along the way is in the [decision log](docs/decisions.md) (both in Korean).
 

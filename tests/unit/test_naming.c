@@ -32,7 +32,8 @@ static void trims_spaces_at_both_ends(void) {
     CHECK_INT(fill(L""), NAME_EMPTY); CHECK_INT(n.count, 0); CHECK_INT(fill(L" 　 "), NAME_EMPTY); CHECK_INT(n.width, 0);
 }
 static void names_the_character_the_game_cannot_show(void) {
-    CHECK_INT(fill(L"회뷁복"), NAME_UNKNOWN); CHECK_INT(bad, L'뷁'); CHECK_INT(fill(L"ㅋㅋ"), NAME_UNKNOWN); CHECK_INT(bad, L'ㅋ');
+    CHECK_INT(fill(L"회뷁복"), NAME_UNKNOWN); CHECK_INT(bad, L'뷁');                                      /* 낱자모(ㅋ)는 이제 쓸 수 있다 */
+    CHECK_INT(fill(L"ㅋ뷁"), NAME_UNKNOWN); CHECK_INT(bad, L'뷁');
     CHECK_INT(fill(L"é"), NAME_UNKNOWN); CHECK_INT(fill(L"가\n나"), NAME_UNKNOWN); CHECK_INT(fill(L"가\t나"), NAME_UNKNOWN);
 }
 static void a_percent_sign_becomes_the_wide_one(void) {
@@ -48,5 +49,11 @@ static void finds_the_function_in_every_build(void) {
     }
     Image own; CHECK(image_open(&own, GetModuleHandleW(NULL))); CHECK(!naming_install(&own));
 }
-TEST_MAIN(RUN(puts_one_character_in_each_cell) RUN(holds_twenty_half_width_columns) RUN(trims_spaces_at_both_ends) RUN(names_the_character_the_game_cannot_show)
+/* 자음이나 모음만 있는 이름도 된다. 그런 이름을 못 찾던 것이 이 시험이 잡는 일이다 */
+static void letters_alone_are_names(void) {
+    CHECK_INT(fill(L"ㅋㅋ"), NAME_OK); CHECK_INT(n.count, 2); CHECK_INT(n.width, 4); CHECK_STR(stored(), T(L"ㅋㅋ"));
+    CHECK_INT(fill(L"ㅠㅠ"), NAME_OK); CHECK_INT(n.count, 2);
+    CHECK_INT(fill(L"ㅇㅋ템"), NAME_OK); CHECK_INT(n.count, 3); CHECK_INT(n.width, 6); CHECK_STR(stored(), T(L"ㅇㅋ템"));
+}
+TEST_MAIN(RUN(puts_one_character_in_each_cell) RUN(letters_alone_are_names) RUN(holds_twenty_half_width_columns) RUN(trims_spaces_at_both_ends) RUN(names_the_character_the_game_cannot_show)
           RUN(a_percent_sign_becomes_the_wide_one) RUN(finds_the_function_in_every_build))

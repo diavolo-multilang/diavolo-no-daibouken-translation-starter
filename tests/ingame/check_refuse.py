@@ -67,7 +67,7 @@ def refused(build, slot, prepare, word):
         check(g.dismiss(), f'{slot}: 안내를 닫는다'); g.wait_menu()
         check(not g.window('#32770'), f'{slot}: 안내는 한 번만 뜬다')
         check(g.changed_code() == [], f'{slot}: 코드가 실행 파일 그대로다 {[hex(x) for x in g.changed_code()[:5]]}')
-        check('F9' not in g.title() and not g.open_window(), f'{slot}: 언어 창이 없고 제목에도 적지 않는다 ({g.title()!a})')
+        check('F9' not in g.title() and not g.window(LANG_WINDOW), f'{slot}: 언어 창이 없고 제목에도 적지 않는다 ({g.title()!a})')
         check(g.untouched(), f'{slot}: 원본 파일이 그대로다')
         return g.shot(f'refuse-{slot}')
 

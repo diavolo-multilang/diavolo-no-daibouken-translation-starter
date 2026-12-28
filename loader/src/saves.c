@@ -164,7 +164,15 @@ static int write_file(const wchar_t *path, const unsigned char *data, size_t siz
     if (!ok) DeleteFileW(path);                                                         /* 만든 파일이 덜 쓰였으면 지운다. CREATE_NEW가 성공했으니 우리 파일이다 */
     return ok;
 }
-static int move_file(const wchar_t *from, const wchar_t *to) { return MoveFileExW(from, to, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH); }
+/* to를 누가 잠깐이라도 열고 있으면(백신, 검색 색인) 덮어 옮기지 못한다. 잠깐씩 늘려 가며 1.3초까지 다시 해 본다 */
+static int move_file(const wchar_t *from, const wchar_t *to) {
+    for (DWORD wait = 10;; wait *= 2) {
+        if (MoveFileExW(from, to, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) return 1;
+        DWORD e = GetLastError();
+        if ((e != ERROR_ACCESS_DENIED && e != ERROR_SHARING_VIOLATION) || wait > 640) return 0;
+        Sleep(wait);
+    }
+}
 /* 이름만 바꾼다. to가 있거나 다른 드라이브면 실패한다. 바이트를 옮기지 않아 도중에 꺼져도 파일이 반쪽이 되지 않는다 */
 static int shift_file(const wchar_t *from, const wchar_t *to) { return MoveFileExW(from, to, MOVEFILE_WRITE_THROUGH); }
 const SavesIo saves_real_io = {write_file, move_file, 10000, shift_file};
@@ -230,14 +238,18 @@ static HANDLE lock_saves(unsigned wait_ms) {
 }
 static void unlock_saves(HANDLE m) { ReleaseMutex(m); CloseHandle(m); }
 
+/* 차례를 잡은 뒤의 바꾸기 */
+static int convert(const wchar_t *folder, const wchar_t *kept, int record, const SavesIo *io) {
+    Job jobs[SAVE_SLOTS]; int n = plan(folder, record, jobs), done = n;
+    if (n > 0) { done = apply(io, folder, kept, jobs, n); release(jobs, n); }
+    return done;
+}
 /* 세이브 바꾸기 한 번. 10초 안에 차례가 오지 않으면 -1 */
 int saves_fix_with(const wchar_t *folder, const wchar_t *kept, int record, const SavesIo *io) {
-    Job jobs[SAVE_SLOTS]; int n, done; HANDLE m;
+    HANDLE m; int done;
     if (record != 80 && record != 76) return 0;                                          /* 바꿀 것이 없다. 경로는 건드리지 않는다 */
     if (!(m = lock_saves(io->wait_ms))) return -1;
-    n = plan(folder, record, jobs);
-    if (n > 0) { done = apply(io, folder, kept, jobs, n); release(jobs, n); }
-    else done = n;
+    done = convert(folder, kept, record, io);
     unlock_saves(m);
     return done;
 }
@@ -272,18 +284,15 @@ static int aside_slot(const SavesIo *io, const wchar_t *folder, const wchar_t *k
     remove_folders(&made, leaf);
     return 0;
 }
-/* 종류가 other인 칸을 kept로 옮기고, 옮긴 칸과 남은 칸을 done에 센다. 차례가 오지 않으면 옮기지 않고(moved -1) 남은 칸만 센다. 읽기에는 차례가 필요 없다 */
+/* 차례를 잡은 뒤에, 종류가 other인 칸을 kept로 옮기고 옮긴 칸과 남은 칸을 done에 센다 */
 static void set_aside(const SavesIo *io, const wchar_t *folder, const wchar_t *kept, int other, SavesDone *done) {
-    HANDLE m = lock_saves(io->wait_ms);
-    if (!m) done->moved = -1;
     for (int slot = 1; slot <= SAVE_SLOTS; slot++) {
         wchar_t path[MAX_PATH]; long long size = 0; unsigned char head[SAVE_HEAD];
         if (!name_of(path, folder, slot, L".dat") || size_of(path, &size) != 1 || saves_kind(head, read_head(path, head, SAVE_HEAD), size) != other) continue;
-        if (m && aside_slot(io, folder, kept, slot)) { done->moved++; continue; }
+        if (aside_slot(io, folder, kept, slot)) { done->moved++; continue; }
         done->stuck++;
-        if (m) log_line("saves: slot %d is from another version but could not be set aside", slot);
+        log_line("saves: slot %d is from another version but could not be set aside", slot);
     }
-    if (m) unlock_saves(m);
 }
 /* 바꾸기가 실패해 다른 버전의 크기로 남은 칸 수. The Run의 세이브는 set_aside가 센다 */
 static int unconverted(const wchar_t *folder, int record) {
@@ -294,11 +303,42 @@ static int unconverted(const wchar_t *folder, int record) {
     }
     return left;
 }
-/* 바꾸기를 먼저 끝낸다. 그래야 바꾸기가 실패해 백업을 지울 때(undo) 따로 옮긴 파일이 kept에 아직 없다 */
-SavesDone saves_settle(const wchar_t *folder, const wchar_t *kept, unsigned built, const SavesIo *io) {
-    int record = saves_record(built), other = built == 0x61c94b52u ? SAVE_OLD : record ? SAVE_RUN : SAVE_UNKNOWN;
-    SavesDone done = {saves_fix_with(folder, kept, record, io), 0, 0};
-    if (other != SAVE_UNKNOWN) set_aside(io, folder, kept, other, &done);
-    if (done.converted < 0) done.stuck += unconverted(folder, record);
+/* 차례가 오지 않았다. 파일은 읽지 않는다(읽는 동안에는 차례를 가진 쪽이 그 파일을 바꾸지 못한다). 무엇인지 모르므로 있는 칸을 모두 남은 칸으로 센다 */
+static SavesDone busy(const wchar_t *folder, int record, int other) {
+    SavesDone done = {record ? -1 : 0, other == SAVE_UNKNOWN ? 0 : -1, 0};
+    for (int slot = 1; slot <= SAVE_SLOTS; slot++) {
+        wchar_t path[MAX_PATH]; long long size = 0;
+        done.stuck += name_of(path, folder, slot, L".dat") && size_of(path, &size) == 1;
+    }
     return done;
 }
+/* 바꾸기를 먼저 끝낸다. 그래야 바꾸기가 실패해 백업을 지울 때(undo) 따로 옮긴 파일이 kept에 아직 없다 */
+/* 스틸 볼 런 모듈의 세이브 폴더(…\diavo_lang\sbr\saves로 끝나는 곳)는 바꾸기와 옮기기에서 빠진다. 게임을 …\sbr\saves 밑에 두었다고 빠지면 안 된다 */
+static int module_saves(const wchar_t *p) {
+    static const wchar_t tail[] = L"\\diavo_lang\\sbr\\saves";
+    size_t n = wcslen(p), t = wcslen(tail);
+    if (n && p[n - 1] == L'\\') n--;
+    return n >= t && !_wcsnicmp(p + n - t, tail, t);
+}
+SavesDone saves_settle(const wchar_t *folder, const wchar_t *kept, unsigned built, const SavesIo *io) {
+    if (module_saves(folder) || module_saves(kept)) return (SavesDone){0, 0, 0};
+    int record = saves_record(built), other = built == 0x61c94b52u ? SAVE_OLD : record ? SAVE_RUN : SAVE_UNKNOWN;
+    SavesDone done = {0, 0, 0};
+    if (other == SAVE_UNKNOWN) return done;                                              /* 모르는 빌드. 아무것도 건드리지 않는다 */
+    HANDLE m = lock_saves(io->wait_ms);                                                  /* 바꾸기, 옮기기, 세기를 한 번의 차례에 한다 */
+    if (!m) return busy(folder, record, other);
+    if (record) done.converted = convert(folder, kept, record, io);
+    set_aside(io, folder, kept, other, &done);
+    if (done.converted < 0) done.stuck += unconverted(folder, record);
+    unlock_saves(m);
+    return done;
+}
+
+/* 이 게임의 세이브인가. 칸이 -10과 같은 크기이고 첫 조각이 이 게임 것이어야 한다. -03이나 다른 게임의 칸은 0 */
+int saves_ours(const unsigned char *data, size_t n, unsigned built) {
+    if ((long long)n != SAVE_BIG) return 0;
+    int kind = saves_kind(data, n, (long long)n);
+    return built == 0x61c94b52u ? kind == SAVE_RUN : built == 0x6162537bu ? kind == SAVE_OLD : 0;
+}
+void *saves_hold(unsigned wait_ms) { return lock_saves(wait_ms); }
+void saves_drop(void *lock) { if (lock) unlock_saves(lock); }

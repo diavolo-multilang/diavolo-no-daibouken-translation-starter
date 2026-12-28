@@ -1,6 +1,6 @@
 # language: en
 # name: English
-# version: 2026.12.7
+# version: 2026.12.8
 # help: ↑↓ Select   Enter Apply   Esc Close
 # original: original
 # name_title: Name
@@ -16,12 +16,10 @@
 # later: Later
 # cancel: Cancel
 # update_check: Check for updates
-# update_ask: Check now
 # update_found: A new translation is available
 # update_do: Update now
 # update_page: Open the GitHub page
 # update_safe: Your save files are not touched
-# update_asking: Checking…
 # update_getting: Downloading…
 # update_latest: You have the latest translation
 # update_no_line: Could not connect to GitHub
@@ -39,6 +37,12 @@
 # saves_risk: Loading that slot may destroy the original save
 # shelf_title: Choose a version
 # shelf_note: Each version keeps its own saves
+# sbr_title: Steel Ball Run
+# sbr_copy: Your earlier saves could not be copied. They are untouched.
+# sbr_copy_next: This time the game starts without them. The copy is tried again next time.
+# sbr_not_installed: Steel Ball Run could not start. The original game starts with its own saves.
+# sbr_broken: The Steel Ball Run version does not match, so the game closes. Your saves are untouched.
+# sbr_try_new: Try updating both the translation and 0.17 to the newest version.
 #
 # You can edit this file with Notepad. Each line is "Japanese<tab>English".
 # Do not change the Japanese side. A line is replaced only if it matches the text in the game exactly.

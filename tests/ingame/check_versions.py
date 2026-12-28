@@ -110,7 +110,7 @@ def main_and_other_full():
         press_dialog(g, 'ENTER')
         g.follow(exe=sub_rel, build='03').wait_menu()
         check(title_rows(g) == ('모험 떠나기', '언어: 한국어'), '기억: Enter만으로 직전의 -03이 켜졌다')
-        check(g.speak('en'), '언어 공유: versions 안에서 영어로 바꾼다')
+        check(g.set_language('en'), '언어 공유: versions 안에서 영어로 바꾼다')
         check(title_rows(g) == ('Adventure', 'Language'), f'언어 공유: -03이 영어로 바뀌었다 {title_rows(g)}')
         g.quit()
 

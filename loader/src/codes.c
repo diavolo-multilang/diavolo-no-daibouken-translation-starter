@@ -7,7 +7,7 @@
 static int is_lead(unsigned char c) { return (c >= 0x81 && c <= 0x9F) || (c >= 0xE0 && c <= 0xFC); }
 
 int codes_encode_char(wchar_t ch, unsigned char out[2]) {
-    unsigned code = ch >= 0xAC00 && ch <= 0xD7A3 ? CODE_OF_HANGUL[ch - 0xAC00] : 0;
+    unsigned code = ch >= 0xAC00 && ch <= 0xD7A3 ? CODE_OF_HANGUL[ch - 0xAC00] : ch >= 0x3131 && ch <= 0x3163 ? CODE_OF_LETTER[ch - 0x3131] : 0;   /* 낱자모 51개 */
     if (!code) return 0;
     out[0] = (unsigned char)(code >> 8);
     out[1] = (unsigned char)code;

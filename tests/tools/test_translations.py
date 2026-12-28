@@ -38,7 +38,7 @@ class RepositoryTable(unittest.TestCase):
                 for part, name in (('ｻｲﾚﾝﾄ', 'ｲﾝ･ｱ･ｻｲﾚﾝﾄ･ｳｪｲのDISC'), ('ﾎﾞｰﾙﾌﾞﾚｲｶｰ', 'ﾎﾞｰﾙﾌﾞﾚｲｶｰ&ｽｷｬﾝのDISC')):
                     self.assertTrue(text[part]); self.assertIn(text[part], text[name])
 
-    def test_every_language_has_the_same_version(self):         # 묶음의 이름과 F9 창의 버전이 어긋나지 않게
+    def test_every_language_has_the_same_version(self):         # 묶음의 이름과 언어 창의 버전이 어긋나지 않게
         made = {lang: build.version((STRINGS.parent / f'{lang}.header.txt').read_text(encoding='utf-8')) for lang in tsv.LANGS}
         self.assertEqual(len(set(made.values())), 1, made)
 
@@ -50,6 +50,15 @@ class RepositoryTable(unittest.TestCase):
         for lang in tsv.LANGS:
             found = dict(re.findall(r'^# (\w+): (.+)', (STRINGS.parent / f'{lang}.header.txt').read_text(encoding='utf-8'), re.M))
             self.assertEqual([k for k in keys if not found.get(k)], [], lang)
+
+    def test_the_steel_ball_run_windows_say_to_update_both(self):       # 스틸 볼 런 두 창의 추가 한 줄(의뢰문 그대로)
+        agreed = {'ko': '번역과 0.17을 모두 새 버전으로 바꿔 보세요.',
+                  'en': 'Try updating both the translation and 0.17 to the newest version.'}
+        for lang, text in agreed.items():
+            found = dict(re.findall(r'^# (\w+): (.+)', (STRINGS.parent / f'{lang}.header.txt').read_text(encoding='utf-8'), re.M))
+            self.assertEqual(found.get('sbr_try_new'), text, lang)
+        source = (STRINGS.parent.parent / 'loader' / 'src' / 'lang.c').read_text(encoding='utf-8')
+        self.assertIn('翻訳と 0.17 を、どちらも新しいバージョンにしてみてください。', source)
 
     def test_every_language_is_complete(self):
         left = {'en': ('e435e29c', '8c046350')}                 # 사람이 옮기도록 비워 둔 줄. 게임에는 원문이 나온다

@@ -59,10 +59,19 @@ static void shows_names_in_the_current_language(void) {
 }
 static void shortens_the_longest_name_when_the_line_is_too_long(void) {
     CHECK_STR(make(42, L"%s을(를) 사용했다.", T(L"그린 그린 그래스 오브 홈 DISC")), T(L"그린 그린 그래스 오브 홈 DISC를 사용했다.")); CHECK_INT(cut, 0);
-    CHECK_STR(make(40, L"%s을(를) 사용했다.", T(L"그린 그린 그래스 오브 홈 DISC")), T(L"그린 그린 그래스 오브 홈…를 사용했다."));   CHECK_INT(cut, 1);
+    CHECK_STR(make(40, L"%s을(를) 사용했다.", T(L"그린 그린 그래스 오브 홈 DISC")), T(L"그린그린그래스 오브 홈 DISC를 사용했다.")); CHECK_INT(cut, 0);   /* 빈칸 두 개만 지우면 들어간다 */
     CHECK_STR(make(20, L"%s이(가) %s을(를)", T(L"개구리"), T(L"가나다라마바사")), T(L"개구리가 가나다…를"));                         CHECK_INT(cut, 1);
     CHECK_STR(make(20, L"%s이(가) %s을(를)", T(L"가나다라마바사"), T(L"개구리")), T(L"가나다…가 개구리를"));                         CHECK_INT(cut, 1);
     CHECK_STR(make(8, L"%s%d", T(L"가나다"), 123), T(L"가…123"));           CHECK_INT(cut, 1);
+}
+static void squeezes_a_hangul_names_spaces_before_cutting(void) {
+    CHECK_STR(make(12, L"%s!", T(L"가 나 다 라")), T(L"가나 다 라!"));           CHECK_INT(cut, 0);      /* 1바이트 넘침: 빈칸 하나 */
+    CHECK_STR(make(11, L"%s!", T(L"가 나 다 라")), T(L"가나다 라!"));           CHECK_INT(cut, 0);      /* 2바이트 넘침: 빈칸 둘, 왼쪽부터 */
+    CHECK_STR(make(13, L"%s!", T(L"가 나 다 라 마")), T(L"가나다라 마!"));       CHECK_INT(cut, 0);      /* 3바이트 넘침: 빈칸 셋 */
+    CHECK_STR(make(10, L"%s!", T(L"회복 약 A")), T(L"회복약 A!"));              CHECK_INT(cut, 0);      /* 사람이 지은 이름: 영문 글자가 섞여 있어도 빈칸만 지운다 */
+    CHECK_STR(make(12, L"%s!", T(L"가 나 다 라 마 바 사")), T(L"가나다라…!"));     CHECK_INT(cut, 1);      /* 빈칸을 다 지워도 안 들면 자르되, 빈칸을 지운 쪽이 글자를 더 남긴다 */
+    CHECK_STR(make(12, L"%s!", T(L"가나다라마바사")), T(L"가나다라…!"));           CHECK_INT(cut, 1);      /* 빈칸이 없으면 예전과 같이 자른다 */
+    CHECK_STR(make(18, L"%s!", T(L"Green Green Grass")), T(L"Green Green Gr…!")); CHECK_INT(cut, 1);      /* 영문 이름은 빈칸을 건드리지 않는다 */
 }
 static void cuts_the_end_when_no_name_is_long_enough(void) {
     CHECK_STR(make(13, L"%s을(를)", T(L"가나다라마")), T(L"가나다라마를")); CHECK_INT(cut, 0);      /* 표시가 줄어든 뒤의 길이로 본다 */
@@ -103,7 +112,17 @@ static void every_sentence_of_the_table_gets_the_right_particle(void) {
     }
     CHECK(sentences > 130);
 }
-TEST_MAIN(RUN(picks_the_particle_by_the_last_sound) RUN(reads_numbers_and_letters_aloud) RUN(looks_past_closing_marks)
+/* 낱글자 이름은 글자의 이름으로 끝난다: 자음은 받침으로(ㄹ은 ㄹ 받침), 모음은 열린 소리로 */
+static void a_letter_ends_like_its_name(void) {
+    CHECK_STR(with(L"%s은(는)", L"ㅋㅋ"), T(L"ㅋㅋ은"));
+    CHECK_STR(with(L"%s은(는)", L"ㅏ"), T(L"ㅏ는"));
+    CHECK_STR(with(L"%s이(가)", L"ㅠ"), T(L"ㅠ가"));
+    CHECK_STR(with(L"%s이(가)", L"ㅁ"), T(L"ㅁ이"));
+    CHECK_STR(with(L"%s(으)로", L"ㅋ"), T(L"ㅋ으로"));
+    CHECK_STR(with(L"%s(으)로", L"ㄹ"), T(L"ㄹ로"));
+    CHECK_STR(with(L"%s(으)로", L"ㅏ"), T(L"ㅏ로"));
+}
+TEST_MAIN(RUN(picks_the_particle_by_the_last_sound) RUN(a_letter_ends_like_its_name) RUN(reads_numbers_and_letters_aloud) RUN(looks_past_closing_marks)
           RUN(reads_kana_and_leaves_kanji_undecided) RUN(leaves_names_and_other_brackets_alone) RUN(formats_like_the_original) RUN(shows_names_in_the_current_language)
-          RUN(shortens_the_longest_name_when_the_line_is_too_long) RUN(cuts_the_end_when_no_name_is_long_enough) RUN(may_write_over_its_own_argument)
+          RUN(shortens_the_longest_name_when_the_line_is_too_long) RUN(squeezes_a_hangul_names_spaces_before_cutting)RUN(cuts_the_end_when_no_name_is_long_enough) RUN(may_write_over_its_own_argument)
           RUN(every_sentence_of_the_table_gets_the_right_particle))

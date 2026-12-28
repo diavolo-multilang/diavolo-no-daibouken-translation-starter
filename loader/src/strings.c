@@ -12,6 +12,7 @@ static int keys;
 static struct { const char **text; int count; } langs[64];
 static int lang_count = 1;
 static Map by_text, by_pointer;
+static unsigned char *added; static int added_size;           /* 열쇠 → 모듈의 표에 있는 문장. 1은 새 문장, 2는 있던 문장 */
 
 static unsigned spread(unsigned x) { x *= 2654435761u; return x ^ x >> 16; }
 
@@ -93,6 +94,35 @@ int strings_add(const TextFile *file) {
     return lang_count++;
 }
 
+static int from_module(int key) { return key < added_size && added[key]; }
+
+int strings_extend(int lang, const TextFile *file) {
+    if (lang <= 0 || lang >= lang_count) return 0;
+    int room = keys + file->count + 1, n = 0;
+    const char **text = realloc(langs[lang].text, room * sizeof *text);
+    if (!text) return 0;
+    memset(text + langs[lang].count, 0, (room - langs[lang].count) * sizeof *text);
+    langs[lang].text = text;
+    if (room > added_size) {
+        unsigned char *more = realloc(added, room);
+        if (!more) return 0;
+        memset(more + added_size, 0, room - added_size); added = more; added_size = room;
+    }
+    for (int i = 0; i < file->count; i++) {
+        const TextRow *r = &file->rows[i];
+        int before = keys, key = strings_kind(r->ja) == KIND_NEVER ? -1 : key_for(r->ja);
+        if (key < 0) continue;
+        if (key >= before) added[key] = 1;
+        else if (!added[key]) added[key] = 2;       /* 게임에도 있는 문장. 모듈이 칸에 적으므로 화면에 낼 때 바꾼다 */
+        if (text[key] && added[key] != 1) continue;
+        text[key] = r->text;
+        strings_register(key, r->text);
+        n++;
+    }
+    langs[lang].count = keys;
+    return n;
+}
+
 const char *strings_text(int lang, int key) {
     const char *t = lang > 0 && lang < lang_count && key < langs[lang].count ? langs[lang].text[key] : NULL;
     return t ? t : japanese[key];
@@ -100,5 +130,5 @@ const char *strings_text(int lang, int key) {
 
 const char *strings_shown(int lang, const char *text) {
     int key = lang ? strings_find(text) : -1;
-    return key >= 0 && strings_kind(text) == KIND_DATA ? strings_text(lang, key) : text;
+    return key >= 0 && (from_module(key) || strings_kind(text) == KIND_DATA) ? strings_text(lang, key) : text;
 }

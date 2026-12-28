@@ -1,0 +1,412 @@
+id	ja	ko	en	limit	kind	status	note
+c3e7feb8	ｼﾞｮﾆｨ	죠니	Johnny	20	data	edited	
+51e1580f	ｼﾞｮﾆｨACT1	죠니 ACT1	Johnny ACT1	20	data	edited	name, then ACT1 as in the Japanese order
+ea4dc347	・車椅子に乗っているので移動は遅いぞ。	・휠체어를 타고 있어 이동이 느리다.	- Moves slowly since he is in a wheelchair.	50	data	edited	en: the reason (since) was missing
+f135d614	ｻﾝﾄﾞﾏﾝ	샌드맨	Sandman	20	data	edited	
+9c7daeb7	ﾘﾝｺﾞｫ	링고	Ringo	20	data	edited	name rule: 링고 / Ringo, no surname
+00eb04f5	ｳｪｶﾋﾟﾎﾟ	웨카피포	Wekapipo	20	data	edited	
+40d68c11	ﾌﾞﾗｯｸﾓｱ	블랙모어	Blackmore	20	data	edited	
+20758ad8	ﾏｼﾞｪﾝﾄ･ﾏｼﾞｪﾝﾄ	마젠트 마젠트	Magent Magent	20	data	edited	
+c4e11fc1	ﾃﾞｨ･ｽ･ｺ	디 스 코	D-I-S-C-O	20	data	edited	name rule: 디 스 코 (terms-official)
+27912f00	ﾏｲｸ･O	마이크 O	Mike O.	20	data	edited	
+260a1ab2	・同じ部屋の敵に決闘を挑むぞ。	・같은 방의 적에게 결투를 신청한다.	- Duels enemies in the same room.	50	data	edited	
+ad9e2794	・他の敵がいると致命傷を巻き戻すぞ。	・다른 적이 있으면 치명상을 되돌린다.	- Rewinds a fatal blow if other foes are present.	50	data	edited	
+d4820211	・状態異常の相手には手を出さないぞ。	・상태 이상에 걸린 상대는 공격하지 않는다.	- Won't attack foes with status ailments.	50	data	edited	en: 'Spares you' changed the subject; the enemy will not attack the afflicted
+3c4027a3	マンダム！	맨덤!	Mandom!	40	text	edited	
+0273ae40	ﾘﾝｺﾞｫは時を戻し全回復した！	링고가 시간을 되돌려 완전히 회복했다!	Ringo rewound time and fully healed!	40	text	edited	
+1fc82488	・鉄球に当たると左半身失調になるぞ。	・철구에 맞으면 좌반신 실조에 걸린다.	- Steel ball hit causes left-side ataxia.	50	data	edited	en: 'His steel ball disables' changed the subject and the effect
+c6db33dd	・雨が降るとレベルが上がるぞ。	・비가 오면 레벨이 오른다.	- Levels up when it rains.	50	data	edited	
+5e56f39f	・ｳｪｻﾞｰﾘﾎﾟｰﾄの落雷は効かないぞ。	・웨더 리포트의 낙뢰가 통하지 않는다.	- Immune to Weather Report's lightning.	50	data	edited	
+391ac7be	雨でﾌﾞﾗｯｸﾓｱのレベルが上がった！	비로 블랙모어의 레벨이 올랐다!	The rain leveled Blackmore up!	40	text	edited	
+e960555e	・隣で身を固めると無敵になるぞ。	・옆에서 방어 자세를 취하면 무적이 된다.	- Becomes invincible when braced beside you.	50	data	edited	
+b640f094	・次のターンに周囲を爆破するぞ。	・다음 턴에 주위를 폭파한다.	- Blasts nearby tiles next turn.	50	data	edited	
+bfc485fc	２０ｔｈセンチュリー・ボーイ！	20th 센추리 보이!	20th Century Boy!	40	text	edited	
+a85c4623	ﾏｼﾞｪﾝﾄ･ﾏｼﾞｪﾝﾄは身を固めた！	마젠트 마젠트가 방어 자세를 취했다!	Magent Magent braced himself!	40	text	edited	
+7a2029a9	ﾏｼﾞｪﾝﾄ･ﾏｼﾞｪﾝﾄの爆発だ！	마젠트 마젠트의 폭발이다!	Magent Magent's explosion!	40	text	edited	the Japanese is a shout (It's ... explosion!), not a past action
+3137fec7	・同じ部屋なら頭上に鉄釘を落とすぞ。	・같은 방이면 머리 위로 쇠못을 떨군다.	- Drops iron nails overhead if in the same room.	50	data	edited	en: 'anywhere in the room' added; the condition is the same room
+d60c9048	・砂鉄で鉄釘を防げるぞ。	・사철로 쇠못을 막을 수 있다.	- Iron sand blocks the nails.	50	data	edited	
+a0324fa6	頭上から鉄釘が降ってきた！	머리 위에서 쇠못이 쏟아졌다!	Iron nails rained down on you!	40	text	edited	
+d8b5bbb6	鉄釘を砂鉄ではじいた！	사철로 쇠못을 튕겨 냈다!	Iron sand deflected the nails!	40	text	edited	
+bd75facc	・その場でバブル犬を３匹まで補充するぞ。	・제자리에서 풍선개를 3마리까지 보충한다.	- Replenishes up to 3 Balloon Dogs on the spot.	50	data	edited	en: 'Stays put and maintains' does not match 補充 (replenish)
+aedc5477	・隣に立つとシャッターを落とすぞ。	・옆에 서면 셔터를 떨어뜨린다.	- Drops a shutter if you stand beside him.	50	data	edited	
+8611b90d	シャッターを落とされた！	셔터가 떨어졌다!	A shutter dropped on you!		data	edited	the Japanese is passive (was dropped); 셔터에 깔렸다 implied being pinned
+d50849ca	バブル犬	풍선개	Balloon Dog	20	data	edited	
+211f8f19	・他の敵を飛び越えるぞ。	・다른 적을 뛰어넘는다.	- Leaps over other enemies.	50	data	edited	
+9bfde537	ﾏｲｸ･Oはバブル犬を作った！	마이크 O가 풍선개를 만들었다!	Mike O. made a Balloon Dog!	40	text	edited	en: Balloon Dog as the name
+cc9fb610	・時々爪弾を撃ってくるぞ。	・때때로 손톱탄을 쏜다.	- Occasionally shoots nails.	50	data	edited	
+6550f1fe	爪弾を喰らった！	손톱탄에 맞았다!	A nail hit you!		data	edited	
+bd866c81	・馬に乗っている間は倍速で移動するぞ。	・말을 탄 동안에는 배속으로 이동한다.	- Moves twice as fast on horseback.	50	data	edited	
+348ea460	・ダメージを受けると落馬するぞ。	・피해를 받으면 낙마한다.	- Falls from his horse when taking damage.	50	data	edited	term: damage
+333a9e2b	ｼﾞｬｲﾛ	자이로	Gyro	20	data	edited	
+24f3d9a2	・回転をかけた鉄球を投げてくるぞ。	・회전을 걸어 철구를 던진다.	- Throws spinning steel balls.	50	data	edited	
+a612859c	鉄球を喰らった！	철구에 맞았다!	A steel ball hit you!		data	edited	
+26fcf50a	・時々２発続けて投げたり痛恨の一撃を出すぞ。	・때때로 2연속으로 던지거나 통한의 일격을 날린다.	- May throw 2 in a row or land a critical hit.	50	data	edited	ko: 연사 did not say two shots; 2연발 또는 (or) as in the Japanese; limit 50: lands a critical hit shortened; Opus review
+03151bf1	・射撃のダメージを半分にするぞ。	・사격으로 받는 피해가 절반으로 줄어든다.	- Takes half damage from shots.	50	data	edited	
+e12042c1	・時々鉄球を落とすぞ。	・가끔 철구를 떨어뜨린다.	- Sometimes drops a Steel Ball.	50	data	edited	
+74378012	恐竜ﾃﾞｨｴｺﾞ	공룡 디에고	Dinosaur Diego	20	data	edited	
+45b005ef	・じっとしていれば見つからないぞ。	・가만히 있으면 들키지 않는다.	- Stay still and he won't spot you.	50	data	edited	
+3e582bfb	ﾎｯﾄ･ﾊﾟﾝﾂ	핫 팬츠	Hot Pants	20	data	edited	
+606110b1	・ダメージを受けるまで倍速で移動するぞ。	・피해를 받기 전까지 배속으로 이동한다.	- Moves twice as fast until taking damage.	50	data	edited	term: damage
+a89198c9	・肉スプレーで目と口をふさいでくるぞ。	・살점 스프레이로 눈과 입을 막는다.	- Seals your eyes and mouth with flesh spray.	50	data	edited	
+c38b8e88	・目が治ってもしばらく食べられないぞ。	・눈이 나은 뒤에도 한동안 먹을 수 없다.	- Still can't eat for a while after eyes heal.	50	data	edited	en: 'as your sight returns' did not say it is still so after the eyes heal
+bb690e2a	ﾏｳﾝﾃﾝ･ﾃｨﾑ	마운틴 팀	Mountain Tim	20	data	edited	
+efcdc48d	・拳銃を撃ってくるぞ。	・권총을 쏜다.	- Fires a revolver.	50	data	edited	
+afdeea9c	銃弾を喰らった！	총탄에 맞았다!	A bullet hit you!		data	edited	
+a51e6b76	・爆発に巻き込まれると体力１でワープするぞ。	・폭발에 휘말리면 체력 1로 워프한다.	- If caught in a blast, warps away with 1 HP.	50	data	edited	ko: 体力 is 체력 in our strings; the Japanese is 'caught in an explosion'
+8220b8af	落馬したｼﾞｮﾆｨ	낙마한 죠니	Dismounted Johnny	20	data	edited	
+872bc769	・落馬しても爪弾を撃ってくるぞ。	・낙마한 뒤에도 손톱탄을 쏜다.	- Still fires nails after falling.	50	data	edited	
+c878f726	・移動は遅いが時々ワープするぞ。	・이동이 느리지만 가끔 워프한다.	- Moves slowly, but sometimes warps.	50	data	edited	
+3f78f725	・鉄球を投げると何かが起こるぞ。	・철구를 던지면 뭔가가 일어난다.	- Throw a Steel Ball and something happens.	50	data	edited	en: the draft added 'Try ... at him', not in the Japanese
+3e9fa6d3	・床にある聖人の遺体に引き寄せられるぞ。	・바닥에 있는 성인의 유해에 이끌린다.	- Drawn to the Saint's Corpse on the floor.	50	data	edited	en: 'relics' replaced by Saint's Corpse (遺体, as in our strings)
+7ee535c1	大統領(D4C)	대통령(D4C)	President (D4C)	20	data	edited	names rule: 大統領 = 대통령 / President; Valentine is not in the Japanese
+85d9aed5	・離れると拳銃を撃ってくるぞ。	・떨어져 있으면 권총을 쏜다.	- Fires his gun from a distance.	50	data	edited	
+f5c09ca0	・並行世界から敵を連れてくるぞ。	・평행세계에서 적을 데려온다.	- Calls foes from parallel worlds.	50	data	edited	
+9f0db044	・並行世界の自分と入れ替わるのは一度だぞ。	・평행세계의 자신과 한 번만 교대한다.	- Can swap with a parallel-world self only once.	50	data	edited	
+efc874bb	・近づくと聖人の遺体を盗んでくるぞ。	・가까이 가면 성인의 유해를 훔친다.	- Steals the Saint's Corpse at close range.	50	data	edited	en: 'relics' replaced by Saint's Corpse (遺体)
+877a185d	並行世界の大統領	평행세계의 대통령	Parallel President	20	data	edited	
+7e9806ff	・隣にいても拳銃を撃ってくるぞ。	・바로 옆에서도 권총을 쏜다.	- Shoots even at point-blank range.	50	data	edited	
+ad4f50ee	・もう入れ替わることはできないぞ。	・더 이상 교대할 수 없다.	- Cannot switch again.	50	data	edited	
+32978e05	ﾃﾞｨｴｺﾞ	디에고	Diego	20	data	edited	
+65103e41	・射撃を２回に１回はかわすぞ。	・사격을 두 번에 한 번꼴로 피한다.	- Dodges half of all shots.	50	data	edited	
+414c2b36	ノミの恐竜が目に飛び込んだ！	벼룩 공룡이 눈으로 뛰어들었다!	A flea dinosaur jumped into your eyes!		data	edited	
+7d4cded0	・射撃にノミの恐竜で反撃してくるぞ。	・사격을 받으면 벼룩 공룡으로 반격한다.	- Counters shots with flea dinosaurs.	50	data	edited	
+921a6955	・傷を負うと少しずつ恐竜になっていくぞ。	・상처를 입으면 조금씩 공룡으로 변해 간다.	- Turns into a dinosaur bit by bit when wounded.	50	data	edited	Opus review
+2f31d66f	・他の敵を攻撃して恐竜に変えるぞ。	・다른 적을 공격해 공룡으로 바꾼다.	- Turns other enemies he hits into dinosaurs.	50	data	edited	
+104be0a6	ｼﾞｮﾆｨACT4	죠니 ACT4	Johnny ACT4	20	data	edited	name first, as in ACT1 (order of the Japanese)
+5e6dca54	・２マス以内だと時々無限の回転をくらうぞ。	・두 칸 이내에선 가끔 무한의 회전에 당한다.	- May inflict Infinite Spin within 2 tiles.	50	data	edited	
+2c4f65f1	・あたると５ターンごとに体力が減るぞ。	・맞으면 5턴마다 체력이 줄어든다.	- A hit drains HP every five turns.	50	data	edited	
+fc6b6887	・次の階に行くまで回転は止まらないぞ。	・다음 층에 갈 때까지 회전이 멎지 않는다.	- The spin lasts until the next floor.	50	data	edited	
+62dfa9e9	大統領ﾗﾌﾞﾄﾚｲﾝ	대통령 러브 트레인	Pres. Love Train	20	data	edited	names rule: 大統領 = President (not Valentine); limit 20: President Love Train is 21 bytes; abbreviated; Opus review
+ee3582d5	・飛び道具を反射し攻撃をかわすこともあるぞ。	・투사체를 반사하고 때때로 공격을 피한다.	- Reflects projectiles and may dodge attacks.	50	data	edited	
+d7d88efa	・別の自分と入れ替わり状態異常を治すぞ。	・다른 자신과 교대해 상태 이상을 푼다.	- Swaps with another self to cure ailments.	50	data	edited	en: 'all ailments' added the word all
+2490666d	・体力が少なくなると一度だけ全回復するぞ。	・체력이 적어지면 한 번만 완전히 회복한다.	- At low HP, fully heals once.	50	data	edited	ko: 전회복 replaced by 완전히 회복 (our wording)
+dd23d299	１１人の男	11명의 남자	Eleven Men	20	data	edited	
+82b31cdf	・２、３人で現れ拳銃を撃ってくるぞ。	・두세 명씩 나타나 권총을 쏜다.	- Appears in groups of 2 or 3 and shoots.	50	data	edited	
+695a355c	・倒すと足元にTATOO YOU!の罠を残すぞ。	・쓰러뜨리면 발밑에 TATOO YOU!의 함정을 남긴다.	- Leaves a TATOO YOU! trap where he falls.	50	data	edited	trap word 罠 = 함정 (our strings: 〜의 함정); Opus review
+aec8953f	・敵が踏んでも仲間が飛び出してくるぞ。	・적이 밟아도 동료가 튀어나온다.	- Even if a foe steps on it, a comrade pops out.	50	data	edited	en: 'Even enemies can trigger the trap' dropped the ally popping out
+27baae41	・同じ階に１１人までしか現れないぞ。	・한 층에 11명까지만 나타난다.	- At most eleven appear per floor.	50	data	edited	
+bf9e8028	並行世界のﾃﾞｨｴｺﾞ	평행세계의 디에고	Parallel Diego	20	data	edited	Opus review
+bd2be103	・近くでは「世界」、遠くからは拳銃だぞ。	・근접 시 「더 월드」, 멀리선 권총을 쓴다.	- Uses The World up close, a gun from afar.	50	data	edited	ko: 「」 kept as in the Japanese; name from glossary (더 월드 / The World)
+8d2f2c38	・時を止めてナイフかガソリンを投げるぞ。	・시간을 멈추고 나이프나 가솔린을 던진다.	- Stops time to throw knives or gasoline.	50	data	edited	
+c6ac62d8	・一度だけ脚を切り離し回転を逃がすぞ。	・한 번만 다리를 잘라 회전에서 벗어난다.	- Sheds the Spin once by cutting off a leg.	50	data	edited	
+451474bc	・基本世界の自分と出会うと消滅するぞ。	・기본 세계의 자신과 만나면 소멸한다.	- Vanishes when meeting his base-world self.	50	data	edited	ko: 出会う = meet (not touch); en: base world kept
+7cc13fd5	異世界のﾃﾞｨｴｺﾞ	이세계의 디에고	Otherworld Diego	20	data	edited	異世界 = other world (not dismounted; 'Dismounted' is not in the Japanese)
+c325557c	・馬から落ちても拳銃を撃ってくるぞ。	・낙마해도 권총을 쏜다.	- Fires his gun even after falling off.	50	data	edited	
+ba12d311	・マッチで荷物を消し炭にしてしまうぞ。	・성냥으로 소지품을 숯덩이로 만들어 버린다.	- Turns your belongings to charcoal with matches.	50	data	edited	ko: してしまう (unintended result) kept as 버린다
+b717fac5	・殴るとワイヤーを仕掛けて逃げるぞ。	・때리면 와이어를 설치하고 도망친다.	- Sets a wire and runs away when struck.	50	data	edited	Opus review
+861f2a7c	落馬したﾎｯﾄ･ﾊﾟﾝﾂ	낙마한 핫 팬츠	Unhorsed Hot Pants	20	data	edited	limit 20: Dismounted is one word too long; Unhorsed
+146df132	・時々ﾛｰｽﾄﾋﾞｰﾌｻﾝﾄﾞｲｯﾁを落とすぞ。	・가끔 로스트비프 샌드위치를 떨어뜨린다.	- Sometimes drops a roast beef sandwich.	50	data	edited	
+8db210fc	支配された恐竜	지배당한 공룡	Controlled Dinosaur	20	data	edited	
+314e0fa3	・ﾃﾞｨｴｺﾞのそばを離れないぞ。	・디에고의 곁을 떠나지 않는다.	- Stays at Diego's side.	50	data	edited	
+42e7bb9b	・隣にいるとﾃﾞｨｴｺﾞの身代わりになるぞ。	・디에고 옆에 있으면 대신 공격을 받는다.	- Takes hits for an adjacent Diego.	50	data	edited	
+7b3a9d5a	・ﾃﾞｨｴｺﾞを倒すと元の姿に戻るぞ。	・디에고를 쓰러뜨리면 원래 모습으로 돌아온다.	- Reverts when Diego is defeated.	50	data	edited	
+1c068208	半恐竜のﾃﾞｨｴｺﾞ	반공룡 디에고	Half-dinosaur Diego	20	data	edited	
+03fa92ee	・体力が少なくなると恐竜に変身するぞ。	・체력이 적어지면 공룡으로 변신한다.	- Turns into a dinosaur at low HP.	50	data	edited	
+88710ce1	ﾃﾞｨｴｺﾞ「俺だけの『時間』だぜ」	디에고「나만의 『시간』이다.」	Diego: "This 'time' is mine alone."		text	edited	ko: だぜ casual emphasis kept (이야!); en: 'This time' changed the noun 時間; Opus review
+54023d09	ナイフを投げつけられた！	나이프가 날아왔다!	Knives flew at you!	40	text	edited	
+50925755	ガソリンを浴びせられた！	가솔린을 뒤집어썼다!	You're soaked in gasoline!	40	text	edited	
+9e4a7fcd	火のついたマッチが飛んできた！	불붙은 성냥이 날아왔다!	A lit match flew at you!	40	text	edited	
+0d4b88ec	持ち物が消し炭になった！	소지품이 숯덩이가 됐다!	Your belongings burned to cinders!	40	text	edited	en: 持ち物 is belongings, not an item
+9a5f4630	「世界」で回転を押しつけた！	「더 월드」로 회전을 떠넘겼다!	The World forced the Spin on the foe!	40	text	edited	en: shortened to the message box
+1af73dcb	最大体力の半分を失った！	최대 체력의 절반을 잃었다!	You lost half your max HP!	40	text	edited	ko: 失った = lost (피해를 받았다 changed the meaning)
+0d823d3c	ACT4の爪弾！無限の回転だ！	ACT4의 손톱탄! 무한의 회전이다!	ACT4's nail! Infinite Spin!		text	edited	
+af7d22c0	鉄球だ！痛恨の一撃！	철구다! 통한의 일격!	Steel Ball! A critical hit!		text	edited	
+4fd27565	肉スプレーで目と口をふさがれた！	살점 스프레이에 눈과 입이 막혔다!	Flesh spray shut your eyes and mouth!	40	text	edited	en: Meat (肉), shortened to the message box
+8cdb7e90	大統領に聖人の遺体を奪われた！	대통령에게 성인의 유해를 빼앗겼다!	The President stole the Saint's Corpse!	40	text	edited	en: 'relic' changed to Saint's Corpse; 奪う = take
+7c43246e	敵が恐竜に変わった！	적이 공룡으로 변했다!	The enemy turned into a dinosaur!	40	text	edited	
+00545d19	ﾏｳﾝﾃﾝ･ﾃｨﾑは爆風で吹っ飛んだ！	폭발로 마운틴 팀이 날아갔다!	The blast sent Mountain Tim flying!	40	text	edited	
+4b7184f8	２人のﾃﾞｨｴｺﾞが引き合って消滅した！	두 디에고가 서로 끌어당겨 소멸했다!	Two Diegos drew together and vanished!	40	text	edited	en: 'collided' is not 引き合う (drawn toward each other)
+0ed682be	ワイヤーに引っかかった！	와이어에 걸렸다!	You tripped a wire!	40	text	edited	
+ac6ebc95	２０のダメージをうけた！	20의 피해를 받았다!	You took 20 damage!	40	text	edited	term: ダメージ = 피해 (ours)
+3789e3e6	口をふさいでいた肉が取れた。	입을 막고 있던 살점이 떨어졌다.	The flesh fell off your mouth.	40	text	edited	
+016f2656	無限の回転で体力が削られる！	무한의 회전으로 체력이 깎인다!	Infinite Spin drains your HP!	40	text	edited	
+6c3107fb	ｼﾞｮﾆｨは穴に飛び込んだ！	죠니가 구멍으로 뛰어들었다!	Johnny dove into a hole!	40	text	edited	
+85e6ce19	並行世界の大統領が現れた！	평행세계의 대통령이 나타났다!	A Parallel President appeared!	40	text	edited	
+38b6e1e4	階段が現れた！	계단이 나타났다!	Stairs appeared!	40	text	edited	
+679e47c6	[発動]目の前の敵が3ターンで死ぬぞ	[발동] 눈앞의 적은 3턴 뒤에 죽는다.	[Invoke] The foe ahead dies in 3 turns	50	data	edited	style as ours: period at end, [Invoke]; en: no final period (ours style)
+f4efb921	[★発動]目の前の敵が3ターンで死ぬぞ	[★발동] 눈앞의 적은 3턴 뒤에 죽는다.	[★Invoke] The foe ahead dies in 3 turns	50	data	edited	style as ours: period at end, [★Invoke]; en: no final period (ours style)
+5a4731ca	体力満タンで爪弾が撃てるぞ	체력이 가득 차면 손톱탄을 쏠 수 있다.	Can fire nails at full HP	50	data	edited	style: item note ends with a period as ours; Japanese has no period; en: no final period (ours style); Opus review
+aebeda5d	黄金の回転	황금의 회전	Golden Spin	30	data	edited	
+0ab2d616	大統領から受け取ったチョコレートだ。	대통령에게서 받은 초콜릿이다.	Chocolate from the President	50	data	edited	names rule: 大統領 has no Valentine; 受け取った = received; en: no final period (ours style)
+f52df1c7	満腹度が１４回復するぞ。	포만도를 14 회복한다.	Restores 14 fullness	50	data	edited	満腹度 = 포만도 / fullness as in our strings; en: no final period (ours style)
+52ec2d99	口の中でチョコがとろけた。	입안에서 초콜릿이 녹았다.	The chocolate melted in your mouth.	50	data	edited	ko: 사르르 added (not in the Japanese)
+56ca3d5b	口がふさがっていて食べられない！	입이 막혀서 먹을 수 없다!	Your mouth is sealed; you can't eat!	40	text	edited	en: 'can't eat' (食べられない) was missing
+26481844	『Lesson 5』はこのために…	『Lesson 5』는 이걸 위해서...	"Lesson 5" was for this...	40	text	edited	en: ASCII only, quotes instead of 『』
+804fd650	本当に本当に なんて遠い廻り道…	정말로 정말로 얼마나 먼 우회로였던가…	Really, really, what a long detour...	40	text	edited	廻り道 = detour (ko 길 and en road were wrong)
+deeb9182	完全なる黄金の回転エネルギー！	완전한 황금의 회전 에너지!	The energy of the perfect Golden Spin!	40	text	edited	
+10980b4e	恐竜がﾃﾞｨｴｺﾞをかばった！	공룡이 디에고를 감쌌다!	A dinosaur protected Diego!	40	text	edited	
+62227d35	Ｄ４Ｃ・ラブトレイン！	D4C 러브 트레인!	D4C Love Train!		text	edited	
+53e577ce	投射物が跳ね返ってきた！	투사체가 튕겨 돌아왔다!	The projectile bounced back!		text	edited	
+17434775	ﾃﾞｨｴｺﾞは「世界」の脚を切り離した！	디에고가 「더 월드」의 다리를 잘랐다!	Diego severed The World's leg!	40	text	edited	ko: 「」 kept (brackets as in the Japanese); name from glossary (더 월드 / The World)
+94ef7cbc	無限の回転は脚ごと吹っ飛んだ！	무한의 회전이 다리와 함께 날아갔다!	Infinite Spin blew off with the leg!	40	text	edited	en: 吹っ飛ぶ = blown off, not 'left'
+52b37840	鉄球の回転でﾀｽｸが進化した！	철구의 회전으로 터스크가 진화했다!	The Steel Ball's spin evolved Tusk!	40	text	edited	
+c1f35c38	ﾃﾞｨｴｺﾞは弾丸をかわした！	디에고가 총탄을 피했다!	Diego dodged the bullet!	40	text	edited	en: 弾丸 = bullet
+82e4fc4a	３発目！無限の回転！	세 발째! 무한의 회전!	Third shot! Infinite Spin!	40	text	edited	ko: 発目 is the shot count, not a hit (명중 removed)
+eaec8cb3	ACT4の爪弾 １／３	ACT4 손톱탄 1/3	ACT4 nail 1/3	40	text	edited	
+a2430768	ACT4の爪弾 ２／３	ACT4 손톱탄 2/3	ACT4 nail 2/3	40	text	edited	
+ba8b613f	ｽﾃｨｰﾙ･ﾎﾞｰﾙ･ﾗﾝ	스틸 볼 런	Steel Ball Run		text	edited	
+b531550e	ｳﾞｧﾚﾝﾀｲﾝ大統領「よくやった。	밸런타인 대통령「잘했네.	President Valentine: "Well done.	40	text	edited	speaker: ヴァレンタイン大統領 = President Valentine (ours); Opus review
+ed6f43f3	『聖なる遺体』を全て集めたな」	『성인의 유해』를 전부 모았군.」	You gathered the whole Saint's Corpse."	40	text	edited	ko: 集めたな = gathered (왔군 added a coming back); limit 40: whole for entire
+e3d62177	大統領「荷物をひとつ空けたまえ。	대통령「짐을 한 칸 비워 두게.	President: "Free up a slot, would you.	40	text	edited	names rule: 大統領 = President; たまえ = polite from above kept; Opus review
+7b1be0d0	約束の品を渡そう」	약속한 물건을 건네줄 테니.」	I'll hand over the promised item."	40	text	edited	en: 'I have something I promised you' changed the action (渡そう)
+dfaccf06	大統領「約束どおりだ。	대통령「약속대로일세.	President: "As promised,	40	text	edited	speaker: President; Opus review
+63e7f6de	このチョコレートを受け取りたまえ」	이 초콜릿을 받게.」	take this chocolate."	40	text	edited	ko: 자, (not in the Japanese) removed
+075aaf28	ﾁｮｺﾚｰﾄを手に入れた！	초콜릿을 손에 넣었다!	You got Chocolate!	40	text	edited	
+42df71c5	大統領「『聖なる遺体』を	대통령「『성인의 유해』를	President: "The Saint's Corpse...	40	text	edited	speaker: President; en: ASCII quotes and dots; Opus review
+0489e22a	わたしの代わりに君が回収しろ」	날 대신해 자네가 회수하게.」	Retrieve it in my stead."	40	text	edited	
+d9a00ee9	「『遺体』を手にした者は	「『유해』를 손에 넣은 자는	"Whoever holds the Corpse	40	text	edited	
+2c493a38	この世の幸福を支配できるのだ」	온 세상의 행복을 지배할 수 있는 거다.」	can rule this world's happiness."	40	text	edited	ko: のだ (explanation, sure) kept; 있지 added a question tone
+d3165a80	「このレースの勝者となりたまえ。	「이 레이스의 승자가 되게.	"Become the winner of this race.	40	text	edited	en: 勝者となる = become the winner (not 'Win')
+19844857	君が支配者になれ……」	자네가 지배자가 되게……」	You, become the ruler..."	40	text	edited	en: command kept (なれ); 'must be' was softer; en: ASCII quotes and dots
+19974dcd	大統領「規則は規則だよ、君」	대통령「규칙은 규칙이야, 자네.」	President: "Rules are rules, you know."	40	text	edited	names rule: 大統領 = President; 君 = you (자네); Opus review
+2a7c5451	大統領「君もレースに参加するかね？」	대통령「자네도 레이스에 참가할 텐가?」	President: "Will you race as well?"	40	text	edited	speaker: President; Opus review
+0f3d421b	ＳＢＲ全５０階　持ち込み禁止	SBR 전 50층  반입 금지	SBR / 50 floors / No carry-in	40	text	edited	en: ASCII only (middle dot replaced by slash); Opus review
+419672ca	TATOO YOU!の罠だ！	TATOO YOU!의 함정이다!	It's a TATOO YOU! trap!	40	text	edited	trap word 罠 = 함정 (ours: 〜의 함정); だ = it's
+7d70e00c	背中から男が飛び出してきた！	등에서 남자가 튀어나왔다!	A man burst from someone's back!	40	text	edited	en: 'out of a back' was wrong
+9918639b	別の大統領に入れ替わり全回復！	다른 대통령과 교대해 완전히 회복했다!	Another President swaps in! All healed!		text	edited	en: shortened to the message box
+3a6ecd45	大統領が入れ替わり状態異常が消えた！	대통령이 교대해 상태 이상이 사라졌다!	The President switched! Ailments gone!		text	edited	Opus review
+2261bb30	大統領「こちら側へ来たまえ」	대통령「이쪽으로 오게.」	President: "Come over to this side."	40	text	edited	ko: 세계 added; en: 'my side' was wrong (こちら側 = this side); Opus review
+2195df82	並行世界から敵が現れた！	평행세계에서 적이 나타났다!	A foe appeared from a parallel world!	40	text	edited	en: 現れた = appeared (past verb)
+019c195a	「大統領ﾗﾌﾞﾄﾚｲﾝ」によって守られている！	「대통령 러브 트레인」의 보호를 받고 있다!	Protected by "President Love Train"!		text	edited	ko: によって守られている = is protected by (not 'guarding'); names rule; Opus review
+d2141739	ＳＢＲ完走！	SBR 완주!	SBR complete!	40	text	edited	Opus review
+ee0f565e	戦利品を持ってホテルに戻りますか？	전리품을 챙겨 호텔로 돌아갑니까?	Return to the hotel with your loot?	40	text	edited	en: ホテルに戻る (back to the hotel) was missing
+98f27156	ＳＢＲから帰還	SBR에서 귀환	Returned from SBR	40	text	edited	Opus review
+3bdc3332	聖人の遺体をそろえてＳＢＲ完走！	성인의 유해를 모두 모아 SBR 완주!	SBR cleared with the whole Saint's Corpse!		text	edited	en: shortened to the result line
+eb879c45	S･C･ﾚｸｲｴﾑのDISC	실버 채리엇 레퀴엠 DISC	Silver Chariot Requiem DISC	30	data	edited	DISC rule: 〜 DISC without 의 (ours: 「…のDISC」 -> 「… DISC」); Opus review
+68692e04	[発動]部屋中の生物の精神を入れ替えるぞ	[발동] 방 안의 모든 생물의 정신을 뒤바꾼다.	[Invoke] Swaps the minds of all in the room		data	edited	ko: 재우고 하나에 빙의한다 was not in the Japanese; 生物 = all creatures; en: no final period (ours style)
+407fc0e6	背面の敵に大ダメージを与えるぞ	등 뒤의 적에게 큰 피해를 준다.	Deals heavy damage to foes behind you	50	data	edited	en: 'Extra damage' understated 大ダメージ (heavy damage); en: no final period (ours style); term: ダメージ = 피해 (ours)
+1732b9f3	鎮魂歌の暴走	진혼곡의 폭주	Requiem Runs Wild	30	data	edited	Opus review
+0fcb5d9e	ｵｼﾘｽ神のDISC	오시리스 신 DISC	Osiris DISC	30	data	edited	DISC rule (no 의); 오시리스신 as in terms-official; Opus review
+9c0e619d	[発動]敵を倒してコインにするぞ	[발동] 적을 쓰러뜨려 동전으로 만든다.	[Invoke] Defeat a foe and turn it into a coin		data	edited	ko: 눈앞의 (ahead of you) was not in the Japanese; style: period; en: no final period (ours style); ko: 동전 for コイン (ours)
+1930dc2a	敵がコインを落とすようになるぞ	적이 동전을 떨어뜨리게 된다.	Foes start to drop coins	50	data	edited	ko: 가끔 and 쓰러뜨린 were not in the Japanese; 〜ようになる = comes to; en: no final period (ours style); ko: 동전 for コイン (ours); Opus review
+cbab1efd	コイン化	동전화	Coinify	30	data	edited	en: 'Cash In' was not the meaning (コイン化 = coinify); ko: 동전 for コイン (ours); Opus review
+c354c2bd	ﾁｹｯﾄ･ｩ･ﾗｲﾄﾞのDISC	티켓 투 라이드 DISC	Ticket to Ride DISC	30	data	edited	DISC rule (no 의)
+de71e76d	[発動]7ﾀｰﾝの間攻撃が致命的になるぞ	[발동] 7턴 동안 공격이 치명적으로 변한다.	[Invoke] Attacks are fatal for 7 turns		data	edited	ko: 일격에 적을 쓰러뜨린다 was not the Japanese (攻撃が致命的 = attacks become fatal)
+7c0ec94c	攻撃が必ず命中するぞ	공격이 반드시 명중한다.	Attacks always hit	50	data	edited	ko: period (ours item note style)
+ad3b36d4	涙の乗車券	눈물의 승차권	Ticket of Tears	30	data	edited	en: literal; Ticket to Ride is not in the Japanese
+c3320d49	[発動]並行世界の自分を10ターン呼ぶぞ	[발동] 평행세계의 자신을 10턴 동안 부른다.	[Invoke] Call parallel-world self for 10 turns		data	edited	style: period in ko, [Invoke] in en
+77a78d69	並行世界のﾃﾞｨｱﾎﾞﾛ	평행세계의 디아볼로	Parallel Diavolo	20	data	edited	
+1aa8dc10	・ｷﾝｸﾞ･ｸﾘﾑｿﾞﾝで敵を攻撃するぞ。	・킹 크림슨으로 적을 공격한다.	- Attacks with King Crimson.	50	data	edited	en: no ・ prefix in our en
+bce1b7b0	・10ターンで元の世界へ帰るぞ。	・10턴이 지나면 원래 세계로 돌아간다.	- Returns to his world after 10 turns.	50	data	edited	en: no ・ prefix in our en
+3ba8377b	Ｄ４Ｃ！	D4C!	D4C!	40	text	edited	
+4447867e	並行世界からもう一人の自分が現れた！	평행세계에서 또 하나의 내가 나타났다!	Another you came from a parallel world!	40	text	edited	en: 'from a parallel world' was dropped
+ff938bf4	魂のコイン	영혼 동전	Soul Coin	30	data	edited	ko: 동전 for コイン (ours)
+13544288	罠の記憶	함정의 기억	Trap Memory	30	data	edited	
+a28f25fe	使うと敵の姿になれるぞ。	사용하면 적의 모습이 된다.	Lets you take the foe's form	50	data	edited	ko: 코인에 깃든 added (not in the Japanese); en: 'Take the form of its owner' changed the meaning; en: no final period (ours style)
+5f6745b3	投げつけるとその敵に変わるぞ。	던져서 맞히면 그 적으로 변한다.	Turns a foe it hits into that enemy	50	data	edited	en: shortened to the item line
+14edd538	足元に罠を仕掛けるぞ。	발밑에 함정을 설치한다.	Set the trap at your feet	50	data	edited	en: no final period (ours style)
+47a1ea86	投げて敵の足元に仕掛けられるぞ。	던지면 적의 발밑에 설치한다.	Throw to set it under a foe	50	data	edited	en: no final period (ours style)
+f5ca4996	ﾍﾞｲﾋﾞｨ･ﾌｪｲｽが誕生した！	베이비 페이스가 태어났다!	Baby Face was born!	40	text	edited	
+cc2d2be8	涙の乗車券！	눈물의 승차권!	Ticket of Tears!	40	text	edited	en literal; Ticket to Ride is not in the Japanese
+802c7fb0	７ターンの間、攻撃が致命的になるぞ！	7턴 동안 공격이 치명적으로 변한다!	Attacks are fatal for 7 turns!	40	text	edited	ko: 적을 일격에 쓰러뜨린다 was not the Japanese
+da41de41	地面の記憶を掘り起こした！	땅의 기억을 파냈다!	You unearthed the ground's memory!	40	text	edited	ko: 땅에 묻힌 was added; en: singular (記憶)
+a54dd7f1	鎮魂歌の暴走！	진혼곡의 폭주!	Requiem Runs Wild!	40	text	edited	Opus review
+b55707b8	部屋中の生物が眠りについた！	방 안의 모든 생물이 잠들었다!	All creatures in the room fell asleep!	40	text	edited	生物 = creatures (모두 / Everyone was not in the Japanese); Opus review
+1d08fb01	魂が体に宿った！	몸에 영혼이 깃들었다!	A soul now dwells in your body!	40	text	edited	宿った = dwelt (en 'entered')
+eb0b12db	Ｆ８で特技　Ｆ９で解放	F8 특기   F9 해방	F8 Skill   F9 Release	40	text	edited	ko: 解放 = 해방 as in the next two rows (ko 해제 was a different word)
+4505e7f4	魂を解放した。	영혼을 해방했다.	You released the soul.	40	text	edited	
+e0e0d812	魂を解放しないと使えないぞ。	영혼을 해방하지 않으면 쓸 수 없다.	Can't use without releasing the soul.	40	text	edited	使えない dropped in draft; limit 40
+b0e25a9d	魂の力を引き出した！	영혼의 힘을 끌어냈다!	You drew on the soul's power!	40	text	edited	
+aa8f65ab	魂が入れ替わった！	영혼이 뒤바뀌었다!	The souls changed places!	40	text	edited	
+073a0d33	部屋の敵を凍らせた！	방 안의 적을 얼렸다!	Froze the foes in the room!	40	text	edited	active verb: we froze them (凍らせた), not 'foes froze'
+b14d8efa	部屋の敵を眠らせた！	방 안의 적들을 재웠다!	Put the foes in the room to sleep!	40	text	edited	causative 眠らせた; draft said they fell asleep
+060fa9fb	罠の位置がわかった！	함정의 위치를 알아냈다!	You found where the traps are!	40	text	edited	en: you can see the traps changed the meaning
+0619ae5e	罠の記憶を掘り出した！	함정의 기억을 파냈다!	You dug up a Trap Memory!	40	text	edited	
+6c2a81b1	敵が罠にかかった！	적이 함정에 걸렸다!	The enemy fell into the trap!	40	text	edited	
+d327267e	罠の記憶を呼び起こした！	함정의 기억을 되살렸다!	You recalled a Trap Memory!	40	text	edited	en: 記憶 became the trap; Trap Memory as row 212
+74258adb	罠を仕掛けた！	함정을 설치했다!	You set a trap!	50	text	edited	
+43ef7c55	ここでは使えないぞ。	여기서는 쓸 수 없다.	You can't use it here.	40	text	edited	
+dba9625a	持ち物がいっぱいだ。	소지품이 가득 찼다.	Your bag is full.	40	text	edited	ko: 더는 들 수 없다 changed the meaning; ours 持ち物がいっぱいで出せない uses 소지품이 가득 차
+2e1055cd	しかし、何も起こらなかった。	하지만 아무 일도 일어나지 않았다.	But nothing happened.	40	text	edited	
+65867f28	魂	영혼	Soul	5	data	edited	Opus review
+f50e37a2	涙	눈물	Tear	5	data	edited	limit 5: Tears is 6 bytes
+7a84fc22	賭	내기	Bet	5	data	edited	
+277555b9	罠の記憶(ｾﾄ神)	함정의 기억(세트 신)	Trap Memory (Sethan)		data	edited	ours ｾﾄ神の罠 = 세트 신의 함정 / Sethan's Trap
+a60289e8	罠の記憶(ｼﾞｪｲﾙ)	함정의 기억(제일 하우스 록)	Trap Memory (Jail House Lock)		data	edited	ours ｼﾞｪｲﾙﾊｳｽﾛｯｸの罠 = 제일 하우스 록의 함정 / Jail House Lock Trap
+37060d5c	罠の記憶(ﾀﾞｲﾊﾞｰ)	함정의 기억(다이버 다운)	Trap Memory (Diver Down)		data	edited	
+35c5b550	罠の記憶(ｱﾝﾀﾞｰﾜｰﾙﾄﾞ)	함정의 기억(언더 월드)	Trap Memory (Underworld)		data	edited	ours ｱﾝﾀﾞｰﾜｰﾙﾄﾞの罠 = 언더 월드의 함정 / Underworld Trap
+de76f40f	罠の記憶(猫袋)	함정의 기억(고양이 자루)	Trap Memory (Cat in a Bag)		data	edited	ours 猫袋 = 고양이 자루 / Cat in a Bag
+b2c11bab	罠の記憶(落とし穴)	함정의 기억(구멍 함정)	Trap Memory (Pitfall)		data	edited	ours 落とし穴 = 구멍 함정 (落とし穴に落ちないぞ)
+e959775f	罠の記憶(ﾛｰﾘﾝｸﾞｽﾄｰﾝｽﾞ)	함정의 기억(롤링 스톤즈)	Trap Memory (Rolling Stones)		data	edited	
+ae2ed576	罠の記憶(ﾎﾜｲﾄｱﾙﾊﾞﾑ)	함정의 기억(화이트 앨범)	Trap Memory (White Album)		data	edited	
+61368756	罠の記憶(ﾎﾞﾖﾖﾝ)	함정의 기억(디요용)	Trap Memory (BOING!)		data	edited	ours ボヨヨン = 디요용 / BOING!; no 뿅
+34abfb6a	罠の記憶(ｸﾗﾌﾄﾜｰｸ)	함정의 기억(크라프트 워크)	Trap Memory (Kraft Work)		data	edited	ours and glossary: 크라프트 워크 (not 크래프트)
+e55479ac	罠の記憶(ﾜﾑｳ)	함정의 기억(와무우)	Trap Memory (Wamuu)		data	edited	
+fb474d28	罠の記憶(DIO)	함정의 기억(DIO)	Trap Memory (DIO)		data	edited	
+cbee45f8	罠の記憶(ｽｶｲ･ﾊｲ)	함정의 기억(스카이 하이)	Trap Memory (Sky High)		data	edited	
+ac686647	罠の記憶(ﾄﾞｼﾞｭｳ)	함정의 기억(치이익)	Trap Memory (SIZZLE)		data	edited	ours ドジュウ = 치이익 / SIZZLE
+616d122d	罠の記憶(ﾍﾌﾞﾝｽﾞ･ﾄﾞｱｰ)	함정의 기억(헤븐즈 도어)	Trap Memory (Heaven's Door)		data	edited	
+4ee4cc67	罠の記憶(ﾄｰｷﾝｸﾞ･ﾍｯﾄﾞ)	함정의 기억(토킹 헤드)	Trap Memory (Talking Head)		data	edited	
+8ff8a099	罠の記憶(地雷)	함정의 기억(지뢰)	Trap Memory (Landmine)		data	edited	ours spelling Landmine
+847da46d	罠の記憶(ﾊﾞｽﾃﾄ)	함정의 기억(바스테트)	Trap Memory (Bastet)		data	edited	Opus review
+0497dc6c	罠の記憶(ﾗｸｶﾞｷ)	함정의 기억(낙서)	Trap Memory (Graffiti)		data	edited	ours ラクガキの罠 = 낙서 함정 / Graffiti Trap; Opus review
+22e1f0b0	罠の記憶(ﾄﾞﾋｭｳ)	함정의 기억(휘오오)	Trap Memory (FWOOSH!)		data	edited	ours ドヒュウ = 휘오오 / FWOOSH!; 휘이잉 was not ours
+ea32d52a	罠の記憶(ｴﾝﾌﾟﾚｽ)	함정의 기억(엠프리스)	Trap Memory (Empress)		data	edited	
+00497d32	罠の記憶(ﾊｲｳｪｲ･ｽﾀｰ)	함정의 기억(하이웨이 스타)	Trap Memory (Highway Star)		data	edited	
+8f1c7879	罠の記憶(ﾜｲｱｰﾄﾞ)	함정의 기억(와이어드)	Trap Memory (Wired)		data	edited	
+9ddd995b	罠の記憶(ﾘﾝﾌﾟ)	함정의 기억(림프 비즈킷)	Trap Memory (Limp Bizkit)		data	edited	
+edb8dbef	罠の記憶(ﾈｽﾞﾐ捕り)	함정의 기억(쥐덫)	Trap Memory (Rat Trap)		data	edited	ours ネズミ捕りの罠 = 쥐덫 함정 / Rat Trap; Opus review
+1e75ba21	罠の記憶(ﾎﾜｲﾄｽﾈｲｸ)	함정의 기억(화이트스네이크)	Trap Memory (Whitesnake)		data	edited	
+a29e68d4	罠の記憶(ﾏﾘﾘﾝﾏﾝｿﾝ)	함정의 기억(마릴린 맨슨)	Trap Memory (Marilyn Manson)		data	edited	ko spelling 메릴린 -> 마릴린 (ours)
+2b8faae0	罠の記憶(ｵｴｺﾓﾊﾞ)	함정의 기억(오예코모바)	Trap Memory (Oyecomova)		data	edited	ko spelling 오예코모바 -> 오예코모바 (ours, glossary)
+d0a459c6	罠の記憶(ｶﾞﾗｽ)	함정의 기억(유리)	Trap Memory (Glass)		data	edited	draft 유리 조각 added shards; ours ｶﾞﾗｽの破片 = 유리 파편 is another text
+e25392e8	罠の記憶(血の槍)	함정의 기억(피의 창)	Trap Memory (Blood Spear)		data	edited	
+360598d7	罠の記憶(黒い絵)	함정의 기억(검은 그림)	Trap Memory (Black Picture)		data	edited	ours 黒い絵の罠 = 검은 그림 함정 / Black Picture Trap
+13ca28bb	罠の記憶(鉄球)	함정의 기억(철구)	Trap Memory (Steel Ball)		data	edited	
+1e847407	罠の記憶(ﾊﾟｲﾌﾟ)	함정의 기억(파이프)	Trap Memory (Pipe)		data	edited	
+10bd2146	罠の記憶(ｸﾚｰﾝ)	함정의 기억(크레인)	Trap Memory (Crane)		data	edited	
+3cef2a12	学んだｼﾞｮﾆｨ	배운 죠니	Johnny Who Learned	20	data	edited	not ACT2 (brief); draft said ACT2; limit 20: Johnny who has learned is too long; Opus review
+390889c9	・爪弾を撃ち、ＡＣＴ２の穴を残すぞ。	・손톱탄을 쏘고 ACT2의 구멍을 남긴다.	- Fires nail shots that leave ACT2 holes.	50	data	edited	
+527c4de1	ｱｸｾﾙRO	액셀 RO	Axl RO	20	data	edited	
+a0756826	・同じ部屋では物を置けないぞ。	・같은 방에서는 물건을 내려놓을 수 없다.	- Can't put items down in the same room.	50	data	edited	en his room / You not in Japanese
+621801d8	・倒した敵を呼び戻し、距離を取るぞ。	・쓰러뜨린 적을 다시 불러내고 거리를 벌린다.	- Keeps away and recalls fallen foes.	50	data	edited	
+56296daa	ｳｪｶﾋﾟﾎﾟの妹の夫	웨카피포의 매제	Wekapipo's In-law	20	data	edited	limit 20: 매제 = sister's husband
+ccccc7b3	・ｳｪｶﾋﾟﾎﾟと決闘し、鉄球を投げるぞ。	・웨카피포와 결투하며 철구를 던진다.	- Duels Wekapipo and throws steel balls.	50	data	edited	
+3879d1fb	・傷や道具の使用に怒るぞ。	・상처를 입거나 도구를 쓰면 화를 낸다.	- Enraged by wounds and item use.	50	data	edited	Opus review
+1d9aa184	ｻｳﾝﾄﾞﾏﾝ	사운드맨	Soundman	20	data	edited	
+29f95c08	・遠くから音を刻み、水上にも届くぞ。	・멀리서 소리를 새기고 물 위에도 닿는다.	- Carves sound from afar and reaches over water.	50	data	edited	draft 소리 함정을 깔고 added traps; 刻む = carve
+7949db23	ｼﾞｬｲﾛ(ｽｷｬﾝ)	자이로(스캔)	Gyro (Scan)	20	data	edited	
+fb9f4d4b	・鉄球で精神力を下げるぞ。	・철구로 정신력을 떨어뜨린다.	- Steel balls lower spirit.	50	data	edited	en His added; term: 精神力 = spirit (ours)
+303fcd02	・床の物を投げ、投げた物を返すぞ。	・바닥의 물건을 던지고 투척물을 되받아친다.	- Hurls floor items and returns throws.	50	data	edited	
+519f47be	・持ち物を爆弾に変えるぞ。	・소지품을 폭탄으로 바꾼다.	- Turns your items into bombs.	50	data	edited	
+da8664fb	・足元に時限爆弾を残すぞ。	・발밑에 시한폭탄을 남긴다.	- Leaves a time bomb at your feet.	50	data	edited	ko 설치 -> 남긴다 (残す)
+e8d7ec3d	ﾌﾞﾝﾌﾞｰﾝ一家	붐붐 일가	Boomboom Family	20	data	edited	jojowiki H1 Boomboom Family (not Boom Boom)
+3c611b12	・３人で囲み、磁力を強めるぞ。	・세 명이 에워싸며 자력을 높인다.	- Three surround you and strengthen magnetism.	50	data	edited	強める = strengthen
+78d0e5e0	・鉄の弾丸を砂鉄ではじくぞ。	・사철로 철제 탄환을 튕겨 낸다.	- Iron sand deflects iron bullets.	50	data	edited	鉄の弾丸 = iron bullets
+5075e5e1	冬のﾅﾏｽﾞ	겨울 메기	Winter Catfish	20	data	edited	
+5317f802	・攻撃せず、大声で敵を呼ぶぞ。	・공격하지 않고 큰 소리로 적을 부른다.	- Calls enemies with a cry. Never attacks.	50	data	edited	
+a728b3e9	ｸｰｶﾞｰ	쿠거	Cougar	20	data	edited	
+f78d0478	・直線上から飛びかかるぞ。	・직선상에서 덮쳐 온다.	- Pounces in a straight line.	50	data	edited	ko 뛰어든다 -> 덮쳐 온다 (飛びかかる = pounce)
+33a7ecda	ｽｶｰﾚｯﾄ	스칼렛	Scarlet	20	text	edited	same English as 緋色 (a colour); never listed together
+76d82011	・肉の変装は攻撃を受けると解けるぞ。	・살점 변장은 공격을 받으면 풀린다.	- Being attacked breaks the flesh disguise.	50	data	edited	draft 한 대 / a hit: not in Japanese; Opus review
+4544baf1	ﾍｲ･ﾔｰ!のDISC	헤이 야! DISC	Hey Ya! DISC	30	data	edited	brief: 〜 DISC without 의 / Hey Ya possessive removed
+a472a520	[発動]この階でポコロコの幸運を得るぞ	[발동] 이 층에서 포코로코의 행운을 얻는다.	[Invoke] Gain Pocoloco's luck on this floor		data	edited	ours style: [Invoke] no period; ko period
+f7af5aad	励まされて精神力が下がらないぞ	격려를 받아 정신력이 떨어지지 않는다.	Encouraged, so your spirit won't drop	50	data	edited	draft 막는다 (guard) was not in Japanese; 励まされて = when encouraged; en: no final period (ours style); term: 精神力 = spirit (ours); Opus review
+1777b9b2	励	격려	Spur	5	data	edited	draft 응 / Go not in Japanese; Sino reading like 魂 -> 혼; doubtful; limit 5: Cheer is 6 bytes; Opus review
+f3cf476e	いいぞ！その調子だ！	좋아! 바로 그 기세야!	That's it! Keep it up!	30	data	edited	
+8070c556	ｵｴｺﾓﾊﾞのDISC	오예코모바 DISC	Oyecomova DISC	30	data	edited	spelling 오예코모바 (ours); no 의; brief
+9cc1bef8	[発動]次に投げる道具を爆弾にするぞ	[발동] 다음에 던지는 물건을 폭탄으로 만든다.	[Invoke] Makes your next thrown item a bomb		data	edited	ours style: [Invoke], no period in en
+ad7968f7	殴った敵を時限爆弾にするぞ	때린 적을 시한폭탄으로 만든다.	Turns punched enemies into time bombs	50	data	edited	draft 때때로 and May not in Japanese; en: no final period (ours style); Opus review
+fa652017	針	바늘	Pin	5	data	edited	Opus review
+838bb3ab	時計のピン	시계 핀	Watch pin	30	data	edited	
+41bc11c6	「LESSON５だ」	「LESSON 5다」	"It's LESSON 5."		text	edited	だ (is) dropped in en; LESSON 5 Korean form doubtful; en: ASCII quotes and dots
+a95beb7c	「誰がｼﾞｮﾆｨを撃ったか？」	「누가 죠니를 쐈나?」	"Who Shot Johnny?"		text	edited	en: ASCII quotes and dots
+2046d046	「ヴァレンタインが近付いて」	「밸런타인이 다가와서」	"As Valentine Draws Near"		text	edited	en: ASCII quotes and dots
+a3c2a8dd	「喋るだけの能力」	「말만 하는 능력」	"An Ability That Only Talks"		text	edited	en All They Do Is Talk changed the meaning (能力 dropped); en: ASCII quotes and dots
+d1f66e05	「ネアポリス王国」	「네아폴리스 왕국」	"Kingdom of Naples"		text	edited	en: ASCII quotes and dots; term: Naples (glossary)
+65bab50a	「ようこそ『男の世界』へ」	「어서 와라, 『남자의 세계』에」	"Welcome to 'A Man's World'"		text	edited	en True added; en: ASCII quotes and dots; Opus review
+47f94790	「ハイ・ヴォルテージ」	「하이 볼티지」	"High Voltage"		text	edited	en: ASCII quotes and dots
+b5d57272	「漆黒の意志」	「칠흑의 의지」	"Dark Determination"		text	edited	jojowiki page title Dark Determination (漆黒の意志)
+42854bf6	「ア メ リ カ！！！」	「아 메 리 카!!!」	"A ME RI CA!!!"		text	edited	en: ASCII quotes and dots
+a850876c	ｼﾋﾞﾙ･ｳｫｰ！	시빌 워!	Civil War!	40	text	edited	
+4ca2bc89	この部屋では何も捨てられない！	이 방에서는 아무것도 버릴 수 없다!	You cannot drop anything in this room!	40	text	edited	
+7bc32326	鉄球の回転で精神力が下がった！	철구의 회전으로 정신력이 떨어졌다!	Steel Ball's spin sapped your spirit!	40	text	edited	term: 精神力 = spirit (ours)
+5d21f860	敵に時計のピンが付いた！	적에게 시계 핀이 붙었다!	A watch pin stuck to the foe!	40	text	edited	draft 공격해 온 / your attacker not in Japanese
+6e7ba45c	ｼﾞｮﾆｨは鉄球の回転を学んだ！	죠니가 철구의 회전을 익혔다!	Johnny learned the Steel Ball Spin!	40	text	edited	
+2275f525	肉の変装が解けた！	살점 변장이 풀렸다!	The flesh disguise came undone!	40	text	edited	en peeled off changed the meaning (解けた); Opus review
+3cefde70	ﾀｽｸの穴に足を取られた！	터스크의 구멍에 발이 걸렸다!	Your foot got caught in Tusk's hole!	40	text	edited	
+5556caac	足元の音が炸裂した！	발밑의 소리가 터졌다!	The sound erupted underfoot!	40	text	edited	
+736d646c	時計のピンが抜けた！	시계 핀이 빠졌다!	The watch pin popped out!	40	text	edited	
+1dad8a18	足元の爆弾が爆発した！	발밑의 폭탄이 터졌다!	The bomb at your feet exploded!	40	text	edited	
+05e394a8	吊られた牛が落ちてきた！	매달린 소가 떨어졌다!	A hanging cow fell on you!	40	text	edited	
+1b65c4c0	ｳｪｶﾋﾟﾎﾟの妹の夫が激怒した！	웨카피포의 매제가 격분했다!	Wekapipo's brother-in-law is furious!	40	text	edited	Opus review
+859f3023	ｵｴｺﾓﾊﾞが時計のピンを刺した！	오예코모바가 시계 핀을 꽂았다!	Oyecomova stuck a watch pin in!	40	text	edited	en set -> 刺した (stuck in); term: オエコモバ = 오예코모바 (glossary)
+88b9f612	持ち物が爆弾に変わった！	소지품이 폭탄으로 변했다!	Your items turned into bombs!	40	text	edited	en One of your items added
+26c5608c	ｼﾞｬｲﾛは床の道具を投げつけた！	자이로가 바닥의 물건을 던졌다!	Gyro hurled an item off the floor!	40	text	edited	
+2c83d305	ﾌﾞﾝﾌﾞｰﾝ一家が集まった！	붐붐 일가가 모여들었다!	The Boomboom Family gathered!	40	text	edited	jojowiki Boomboom Family
+d1e85d6f	磁力を打ち消した！	자력을 상쇄했다!	The magnetism was canceled!	40	text	edited	
+277dc18d	ﾌﾞﾝﾌﾞｰﾝ一家の磁力が強くなった！	붐붐 일가의 자력이 강해졌다!	Boombooms' magnetism grew stronger!	40	text	edited	en magnetic pull: pull added; limit 40: Boomboom Family's is too long
+33d4c12a	肉スプレーで敵が変装した！	살점 스프레이로 적이 변장했다!	Flesh spray disguised an enemy!	40	text	edited	Opus review
+fe7653a8	スキャン！	스캔!	Scan!	40	text	edited	
+e45f4097	ｼﾞｬｲﾛが鉄球の軌道を読んだ！	자이로가 철구의 궤도를 읽었다!	Gyro read the steel ball's trajectory!	40	text	edited	軌道 = trajectory (path)
+92e92fff	倒したはずの敵が戻ってきた！	쓰러뜨린 줄 알았던 적이 돌아왔다!	The foe you thought beaten is back!	40	text	edited	はず (should have) dropped in draft; limit 40: should have shortened to should've; Opus review
+0c1ddcc7	冬のﾅﾏｽﾞが大声を上げた！	겨울 메기가 큰 소리로 울었다!	The winter catfish cried out!	40	text	edited	
+a57d5bf8	水面を音が走った！	수면 위로 소리가 내달렸다!	Sound raced across the water!	40	text	edited	
+02b3f292	ｻｳﾝﾄﾞﾏﾝが地面に音を刻んだ！	사운드맨이 땅에 소리를 새겼다!	Soundman carved sounds in the ground!	40	text	edited	en: shortened to the message box
+6d0a2f03	足元で時計の音がする…	발밑에서 시계 소리가 난다…	A clock is ticking at your feet...	40	text	edited	
+a36e6824	敵が爆発した！	적이 폭발했다!	The enemy exploded!	40	text	edited	
+0d20196a	この階でポコロコの幸運を得た！	이 층에서 포코로코의 행운을 얻었다!	You gained Pocoloco's luck this floor!	40	text	edited	
+9007afb2	次に投げる道具が爆弾になるぞ！	다음에 던지는 물건이 폭탄이 된다!	Your next thrown item will be a bomb!	40	text	edited	
+42df3305	ﾍｲ･ﾔｰ！足元に気をつけろ！	헤이 야! 발밑 조심해!	Hey Ya! Watch your step!	40	text	edited	
+18bf8fff	ﾍｲ･ﾔｰ！すぐそこに敵がいるぞ！	헤이 야! 바로 근처에 적이 있어!	Hey Ya! There's an enemy nearby!	40	text	edited	
+e8f38d91	ﾍｲ･ﾔｰ！	헤이 야!	Hey Ya!	40	text	edited	
+0b1fd327	ｼﾞｬｲﾛの回転！	자이로의 회전!	Gyro's Spin!		text	edited	
+a2baa162	砂鉄の壁！	사철의 벽!	A wall of iron sand!		text	edited	
+d468c8ba	バックルから黄金比を学んだ！	버클에서 황금비를 배웠다!	Learned golden ratio from the buckle!	40	text	edited	draft Johnny subject not in Japanese; message = You as ours; limit 40
+b0e8ac2d	ﾃﾞｨｴｺﾞの攻撃で混乱した！	디에고의 공격으로 혼란에 빠졌다!	Diego's attack confused you!	40	text	edited	
+eff1ed7d	ワイヤーで足を固定された！	와이어에 발이 묶였다!	The wire pinned your feet!	40	text	edited	
+664a8979	大統領は星条旗に隠れて逃げ出した！	대통령이 성조기 속에 숨어 도망쳤다!	The president hid in the flag and fled!	40	text	edited	en dropped 隠れて (hid)
+f233b525	星条旗から別の大統領が現れた！	성조기에서 다른 대통령이 나타났다!	Another president came from the flag!	40	text	edited	limit 40
+88cf6f3d	隣の大統領と入れ替わった！	옆의 대통령과 뒤바뀌었다!	Swapped with the adjacent President!	40	text	edited	en subject; 隣 = next door; limit 40; Opus review
+82461c57	共鳴で固定・睡眠中の敵が見えるぞ	공명으로 고정되거나 잠든 적이 보인다.	Resonance: See immobilized and sleeping foes	70	text	edited	en still -> immobilized (固定); ko period
+5acd59a2	共鳴で敵がチョコを落とすぞ	공명으로 적이 초콜릿을 떨어뜨린다.	Resonance: Enemies drop chocolate	70	text	edited	ko 가끔 and en may not in Japanese; ko period
+a1801a64	共鳴で精神力＋４、背中のダメージ無効	공명으로 정신력 +4, 등에 받는 피해 무효.	Resonance: spirit +4, negates back damage	70	text	edited	en back protected -> negates (無効); ko period; term: 精神力 = spirit (ours); Opus review
+f0a940ec	共鳴で時を止めても分身が動けるぞ	공명으로 시간 정지 중에도 분신이 움직인다.	Resonance: Double can move in stopped time	70	text	edited	en moves in stopped time -> can move; ko period
+0a1ac280	共鳴で攻撃＋１、防御－１、波紋をまとうぞ	공명으로 공격 +1, 방어 -1, 파문을 두른다.	Resonance: Atk +1, Def -1, wears Hamon	70	text	edited	en まとう (wears) dropped; ko period
+311935a3	「新たな世界」	「새로운 세계」	"A New World"		text	edited	en: ASCII quotes and dots
+cc8fdeaf	「大統領と取引」	「대통령과의 거래」	"A Deal with the President"		text	edited	en: ASCII quotes and dots; Opus review
+a9d6179e	「糸を集めたロープ」	「실을 모아 만든 로프」	"A Rope Made of Gathered Threads"		text	edited	en gathered dropped; en: ASCII quotes and dots
+38946958	「ズキュゥウゥン」	「즈큐우우웅」	"Smoooch"		text	edited	en: ASCII quotes and dots
+b910687e	「音！」	「소리!」	"Sound!"		text	edited	en: ASCII quotes and dots
+842f34b7	「疑問文に質問文」	「의문문에 질문문」	"A Question for a Question"		text	edited	en: ASCII quotes and dots
+0d557055	「磁力！」	「자력!」	"Magnetism!"		text	edited	en: ASCII quotes and dots
+960e8561	「雨！」	「비!」	"Rain!"		text	edited	en: ASCII quotes and dots
+f02fe5ba	「肉！」	「살점!」	"Flesh!"		text	edited	en: ASCII quotes and dots; Opus review
+a95f8730	ｵｴｺﾓﾊﾞ	오예코모바	Oyecomova	20	data	edited	ko spelling 오예코모바 (ours, glossary); draft 오예코모바
+2fef6d05	目の前の女性をﾍﾞｲﾋﾞｨﾌｪｲｽに変えるぞ	눈앞의 여성을 베이비 페이스로 바꾼다.	Turns the woman before you into Baby Face	43	data	edited	no draft; limit 43
+f856a9d3	ダメージを受けるとお金が増えるぞ	피해를 입으면 돈이 늘어난다.	Increases money when you take damage	43	data	edited	no draft
+a6b531b7	部屋中の生物の精神を入れ替えるぞ	방 안 생물들의 정신을 뒤바꾼다.	Swaps minds of all creatures in the room	43	data	edited	no draft; limit 43
+0db383e0	敵を倒してコインにするぞ	적을 쓰러뜨려 동전으로 만든다.	Defeat a foe and turn it into a coin	43	data	edited	no draft; ours コイン = 동전
+fd33bbbf	7ﾀｰﾝの間攻撃が致命的になるぞ	7턴 동안 공격이 치명적으로 변한다.	Attacks are fatal for 7 turns	43	data	edited	no draft
+e0a82d22	並行世界の自分を10ターン呼ぶぞ	평행세계의 자신을 10턴 동안 부른다.	Calls a parallel-world self for 10 turns	43	data	edited	no draft; Opus review
+61069550	この階でポコロコの幸運を得るぞ	이 층에서 포코로코의 행운을 얻는다.	Gain Pocoloco's luck on this floor	43	data	edited	no draft
+f0b68513	次に投げる道具を爆弾にするぞ	다음에 던지는 물건을 폭탄으로 만든다.	Your next thrown item becomes a bomb	43	data	edited	no draft
+53d11bb8	攻撃:%d　防御:%d	공격:%d　방어:%d	Atk:%d   Def:%d		data	edited	format; full-width space as ja; Atk/Def as ours; en: ASCII spaces (ideographic space not allowed in en)
+bf2d58cd	[発動]%s	[발동] %s	[Invoke] %s		data	edited	format; ours spacing after [발동]
+8127059d	ｾﾄ神	세트 신	Sethan	30	data	edited	trap name; jojowiki Sethan; same in strings.tsv
+d996308f	ｼﾞｪｲﾙ	제일 하우스 록	Jail House Lock	30	data	edited	trap name; ours ｼﾞｪｲﾙﾊｳｽﾛｯｸの罠 = 제일 하우스 록의 함정
+662aa87f	ﾀﾞｲﾊﾞｰ	다이버 다운	Diver Down	30	data	edited	trap name; ours ﾀﾞｲﾊﾞｰﾀﾞｳﾝの罠 = 다이버 다운의 함정
+bdb124ad	ｱﾝﾀﾞｰﾜｰﾙﾄﾞ	언더 월드	Underworld	30	data	edited	draft 언더월드 / Under World; ours 언더 월드 / Underworld
+f43e1e63	落とし穴	구멍 함정	Pitfall	30	data	edited	trap name; ours 落とし穴に落ちないぞ = 구멍 함정
+7987ebbb	ﾛｰﾘﾝｸﾞｽﾄｰﾝｽﾞ	롤링 스톤즈	Rolling Stones	30	data	edited	
+061fda6a	ﾎﾜｲﾄｱﾙﾊﾞﾑ	화이트 앨범	White Album	30	data	edited	
+a069513e	ﾎﾞﾖﾖﾝ	디요용	BOING!	30	data	edited	trap name; ours ボヨヨン = 디요용 / BOING!
+ffdbfcdd	ｸﾗﾌﾄﾜｰｸ	크라프트 워크	Kraft Work	30	data	edited	draft 크래프트; ours and glossary 크라프트 워크
+6e607962	ﾜﾑｳ	와무우	Wamuu	30	data	edited	
+ec8f68e8	ｽｶｲ･ﾊｲ	스카이 하이	Sky High	30	data	edited	
+95ce9e0b	ﾄﾞｼﾞｭｳ	치이익	SIZZLE	30	data	edited	trap name; ours ドジュウ = 치이익 / SIZZLE
+e2d4bdc2	ﾍﾌﾞﾝｽﾞ･ﾄﾞｱｰ	헤븐즈 도어	Heaven's Door	30	data	edited	
+64c414e5	ﾄｰｷﾝｸﾞ･ﾍｯﾄﾞ	토킹 헤드	Talking Head	30	data	edited	
+65f398a3	地雷	지뢰	Landmine	30	data	edited	trap name; ours 지뢰 / Landmine
+135bb39a	ﾊﾞｽﾃﾄ	바스테트	Bastet	30	data	edited	trap name; ours ﾊﾞｽﾃﾄ女神の罠 = 바스테트 여신의 함정; Opus review
+fdc5a0c5	ﾗｸｶﾞｷ	낙서	Graffiti	30	data	edited	trap name; ours ラクガキの罠 = 낙서 함정 / Graffiti Trap; Opus review
+782dd408	ﾄﾞﾋｭｳ	휘오오	FWOOSH!	30	data	edited	trap name; ours ドヒュウ = 휘오오 / FWOOSH!
+7d27d220	ｴﾝﾌﾟﾚｽ	엠프리스	Empress	30	data	edited	
+e191a06b	ﾊｲｳｪｲ･ｽﾀｰ	하이웨이 스타	Highway Star	30	data	edited	
+ccbb83a0	ﾜｲｱｰﾄﾞ	와이어드	Wired	30	data	edited	
+00aa0d0b	ﾘﾝﾌﾟ	림프 비즈킷	Limp Bizkit	30	data	edited	trap name; ours ﾘﾝﾌﾟ･ﾋﾞｽﾞｷｯﾄの罠 = 림프 비즈킷의 함정
+29ffdbca	ﾈｽﾞﾐ捕り	쥐덫	Rat Trap	30	data	edited	en Mousetrap -> Rat Trap (ours ネズミ捕りの罠)
+aba7a7ca	ｶﾞﾗｽ	유리	Glass	30	data	edited	
+7d2e2c07	血の槍	피의 창	Blood Spear	30	data	edited	trap name; ours 血の槍の罠 = 피의 창 함정 / Blood Spear Trap
+d6fa4b8e	黒い絵	검은 그림	Black Picture	30	data	edited	trap name; ours 黒い絵の罠 = 검은 그림 함정 / Black Picture Trap
+13008ab6	ﾊﾟｲﾌﾟ	파이프	Pipe	30	data	edited	trap name; ours パイプの罠 = 파이프 함정
+63b221bc	ｸﾚｰﾝ	크레인	Crane	30	data	edited	trap name; ours クレーンの罠 = 크레인 함정
+6995f2c9	罠の記憶(%s)	함정의 기억(%s)	Trap Memory (%s)		data	edited	format
+5d451db8	%sに倒された	%s에게 쓰러졌다	Defeated by %s		text	edited	en Fell to -> Defeated by (倒された)
+bed378e1	スティール・ボール・ラン	스틸 볼 런	Steel Ball Run		text	edited	
+1326bf70	Ｆ８ 特技 %d　Ｆ９ 解放	F8 특기 %d   F9 해방	F8 Skill %d   F9 Release		text	edited	ko 회 not in ja; 解放 = 해방 as row 204
+9f41204f	%sの魂のコイン	%s의 영혼 동전	%s's Soul Coin		text	edited	en order (%s before のコイン); ko コイン -> 동전 (ours)
+2d9ecb78	サンディエゴ海岸	샌디에이고 해변	San Diego Beach		text	edited	
+61868b18	モニュメント・バレー	모뉴먼트 밸리	Monument Valley		text	edited	
+cb6a0b3e	キャノン・シティ峡谷	캐니언 시티 협곡	Canon City Gorge		text	edited	ñ not in CP932: Canon City (brief); ko 캐니언 unverified
+e112e409	カンザスの草原	캔자스 초원	Kansas Prairie		text	edited	
+3ae4c190	シカゴの工場街	시카고 공장가	Chicago Factory District		text	edited	brief: 시카고 공장가 / Chicago Factory District (terms-official had 공장 지대 / Foundry)
+f6a935db	マキノー湖岸	매키노 호숫가	Mackinaw Shore		text	edited	
+1100df75	フィラデルフィア旧市街	필라델피아 구시가지	Philadelphia Old City		text	edited	
+36636cc9	ニュージャージー埠頭	뉴저지 부두	New Jersey Pier		text	edited	
+bf590cde	ニューヨークの街路	뉴욕 거리	New York Streets		text	edited	brief: 뉴욕 거리 (terms-official had 뉴욕 시가지)
+9ed08512	攻撃:1　防御:3	공격:1　방어:3	Attack:1  Defense:3	40	data	edited	module composes it from the disc table
+cb949769	攻撃:3　防御:0	공격:3　방어:0	Attack:3  Defense:0	40	data	edited	module composes it from the disc table
+130a56a7	鉄球を砂鉄ではじいた！	사철로 철구를 튕겨 냈다!	Iron sand deflected the steel ball!	40	text	edited	second source
+ae5223e6	ナイフを砂鉄ではじいた！	사철로 나이프를 튕겨 냈다!	Iron sand deflected the knives!	40	text	edited	second source
+ee4801d6	シャッターを砂鉄で止めた！	사철로 셔터를 막았다!	Iron sand stopped the shutter!	40	text	edited	second source

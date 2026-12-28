@@ -20,6 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import server
+from harness import SHOTS
 from harness import (
     ADDR, Check, Game, ROOT, SOURCES, VK, available, new_job, sha256,
     k32, u32, STARTUPINFO, PROCESS_INFORMATION,
@@ -59,8 +60,8 @@ def make_cp932_zip(src_dir, top_name, out_zip):
     Path(out_zip).write_bytes(b''.join(parts) + cd_bytes + eocd)
 
 
-def run_starter(input_path, target_dir, desktop_dir, expect_error=False, make_shortcut=False, timeout=60):
-    """숨긴 데스크톱에서 실제 Diavolo-Starter.exe를 실행하고 끝날 때까지 조작한다"""
+def run_starter(input_path, target_dir, desktop_dir, expect_error=False, make_shortcut=False, timeout=60, shot=None):
+    """숨긴 데스크톱에서 실제 Diavolo-Starter.exe를 실행하고 끝날 때까지 조작한다. shot이 있으면 확인 창을 build/shots/<shot>.png로 찍는다"""
     desk_name = f'diavo-starter-e2e-{os.getpid()}-{int(time.time() * 1000) % 100000}'
     desktop = u32.CreateDesktopW(desk_name, None, None, 0, 0x10000000, None)
     if not desktop:
@@ -102,6 +103,11 @@ def run_starter(input_path, target_dir, desktop_dir, expect_error=False, make_sh
             u32.PostMessageW(w, 0x10, 0, 0)
             k32.WaitForSingleObject(pi.process, 10000)
             return st, 0
+        if shot and st == UI_CONFIRM:
+            from PIL import ImageGrab
+            time.sleep(0.5)
+            SHOTS.mkdir(parents=True, exist_ok=True)
+            ImageGrab.grab(window=w).convert('RGB').save(SHOTS / f'{shot}.png')
         u32.PostMessageW(w, 0x100, VK['ENTER'], 0)
         while time.time() < end:
             st = u32.SendMessageW(w, MSG_GET_STATE, 0, None)
@@ -127,10 +133,12 @@ def run_starter(input_path, target_dir, desktop_dir, expect_error=False, make_sh
 
 
 @contextlib.contextmanager
-def open_installed_game(folder, build_key, exe_rel='diavo.exe'):
-    """Starter가 설치한 폴더를 복사·삭제 없이 harness.Game으로 연다"""
+def open_installed_game(folder, build_key, exe_rel='diavo.exe', keys=True):
+    """Starter가 설치한 폴더를 복사·삭제 없이 harness.Game으로 연다.
+    keys=False면 켠 뒤 install_keys_late를 불러야 한다: 키 주입이 게임의 호출을 바꾸면 스틸 볼 런 모듈이 자리를 못 찾고 올라오지 않는다"""
     g = Game.__new__(Game)
     g.build, g.addr, g.music, g.loader, g.first = build_key, ADDR[build_key], False, True, False
+    g.keys, g.inj = keys, None              # Game.__init__과 같은 기본값. 빠뜨리면 start()의 _attach가 실패한다
     g.dir = Path(folder)
     g.exe = g.dir / exe_rel
     g.original = {n: sha256(g.dir / n) for n in ('diavo.exe', 'data.dat')}

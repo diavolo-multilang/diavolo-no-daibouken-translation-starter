@@ -1281,6 +1281,451 @@ static void ui_interactive_flow_installs_zip(void) {
     free(pkg); wipe(dir);
 }
 
+/* ---- 스틸 볼 런(0.17): The Run의 diavo.exe에 diavo_lang\sbr\sbr.dll이 함께 있어야 0.17이다 ---- */
+/* 모듈 목록(diavo_lang\sbr\version.txt): version 한 줄과 파일마다 SHA-256. 묶음의 목록과 폴더의 목록이 같은 꼴이다 */
+static char *sum_line(char *p, const char *body, const char *name) {
+    unsigned char sum[32]; CHECK(crypt_sha256(body, strlen(body), sum));
+    for (int i = 0; i < 32; i++) p += sprintf(p, "%02x", sum[i]);
+    return p + sprintf(p, "  %s\n", name);
+}
+static const char *module_record(const char *ver, const char *dll) {
+    static char out[4][512]; static int turn;
+    char *p = out[turn = (turn + 1) % 4];
+    p += sprintf(p, "version: %s\n", ver);
+    p = sum_line(p, dll, "diavo_lang/sbr/sbr.dll");
+    p = sum_line(p, "MID146", "diavo_lang/sbr/146.mid");
+    sum_line(p, "PNG", "diavo_lang/sbr/lc/sbr.png");
+    return out[turn];
+}
+static unsigned char *make_sbr_zip(const char *sbr_dll, const char *ver, size_t *out_size) {     /* sbr_dll이 NULL이면 모듈이 없는 The Run 묶음, ver이 NULL이면 목록이 없다 */
+    RawZipEntry e[12]; int n = 0;
+    e[n++] = (RawZipEntry){"g/diavo.exe", 0, FAKE_EXE_12, strlen(FAKE_EXE_12), 0, 0, 0, 0};
+    e[n++] = (RawZipEntry){"g/data.dat", 0, "D12", 3, 0, 0, 0, 0};
+    e[n++] = (RawZipEntry){"g/data/0.mid", 0, "M12", 3, 0, 0, 0, 0};
+    if (sbr_dll) {
+        e[n++] = (RawZipEntry){"g/diavo_lang/sbr/sbr.dll", 0, sbr_dll, strlen(sbr_dll), 0, 0, 0, 0};
+        e[n++] = (RawZipEntry){"g/diavo_lang/sbr/146.mid", 0, "MID146", 6, 0, 0, 0, 0};
+        e[n++] = (RawZipEntry){"g/diavo_lang/sbr/lc/sbr.png", 0, "PNG", 3, 0, 0, 0, 0};
+        e[n++] = (RawZipEntry){"g/diavo_lang/sbr/saves/00.dat", 0, "SAVE", 4, 0, 0, 0, 0};
+        e[n++] = (RawZipEntry){"g/diavo_lang/sbr/state.ini", 0, "STATE", 5, 0, 0, 0, 0};
+        e[n++] = (RawZipEntry){"g/diavo_lang/sbr/copied", 0, "C", 1, 0, 0, 0, 0};
+        if (ver) e[n++] = (RawZipEntry){"g/diavo_lang/sbr/version.txt", 0, module_record(ver, sbr_dll), strlen(module_record(ver, sbr_dll)), 0, 0, 0, 0};
+    }
+    e[n++] = (RawZipEntry){"g/diavo_lang/ko.txt", 0, "KO", 2, 0, 0, 0, 0};
+    return build_zip(e, n, out_size);
+}
+static void mkdirs_to(const wchar_t *path) {                                    /* 경로의 폴더를 앞에서부터 만든다 */
+    wchar_t p[STARTER_PATH_MAX]; wcscpy(p, path);
+    for (wchar_t *s = p + 3; *s; s++) if (*s == L'\\') { *s = 0; CreateDirectoryW(p, NULL); *s = L'\\'; }
+}
+static void put_under(const wchar_t *dir, const wchar_t *rel, const void *data, size_t n) {
+    wchar_t p[STARTER_PATH_MAX]; swprintf(p, STARTER_PATH_MAX, L"%ls\\%ls", dir, rel);
+    mkdirs_to(p); CHECK(write_all(p, data, n));
+}
+/* 그림이 많은 모듈: 목록에 listed개를 적는다. 0번은 sbr.dll, 나머지는 lc\p<번호>.png. tag는 sbr.dll과 앞의 그림 두 장에만 붙는다 */
+static char big_name[MODULE_FILES][64], big_body[MODULE_FILES][24], big_list[40000];
+static void big_module(const char *ver, int listed, const char *tag) {
+    char *p = big_list + sprintf(big_list, "version: %s\n", ver);
+    for (int i = 0; i < listed; i++) {
+        if (i) snprintf(big_name[i], 64, "g/diavo_lang/sbr/lc/p%04d.png", i); else strcpy(big_name[0], "g/diavo_lang/sbr/sbr.dll");
+        snprintf(big_body[i], 24, "%d %s", i, i <= 2 ? tag : "");
+        p = sum_line(p, big_body[i], big_name[i] + 2);
+    }
+}
+static unsigned char *make_big_sbr_zip(int listed, size_t *out_size) {                /* 먼저 big_module */
+    static RawZipEntry e[MODULE_FILES + 4]; int n = 0;
+    e[n++] = (RawZipEntry){"g/diavo.exe", 0, FAKE_EXE_12, strlen(FAKE_EXE_12), 0, 0, 0, 0};
+    e[n++] = (RawZipEntry){"g/data.dat", 0, "D12", 3, 0, 0, 0, 0};
+    for (int i = 0; i < listed; i++) e[n++] = (RawZipEntry){big_name[i], 0, big_body[i], strlen(big_body[i]), 0, 0, 0, 0};
+    e[n++] = (RawZipEntry){"g/diavo_lang/sbr/version.txt", 0, big_list, strlen(big_list), 0, 0, 0, 0};
+    return build_zip(e, n, out_size);
+}
+static void under_name(const wchar_t *home, const char *name, wchar_t out[STARTER_PATH_MAX]) {   /* zip 안의 이름(g/…)이 home에서 놓이는 곳 */
+    swprintf(out, STARTER_PATH_MAX, L"%ls\\%hs", home, name + 2);
+    for (wchar_t *p = out; *p; p++) if (*p == L'/') *p = L'\\';
+}
+static int has_rel(const StarterSource *s, const wchar_t *rel) {
+    for (int i = 0; i < s->file_count; i++) if (!_wcsicmp(s->files[i].rel, rel)) return 1;
+    return 0;
+}
+static void sbr_zip_is_0_17_and_keeps_only_the_module(void) {
+    setup_fake_builds();
+    wchar_t dir[STARTER_PATH_MAX], zp[STARTER_PATH_MAX];
+    next_dir(dir);
+    size_t zsz = 0; unsigned char *zb = make_sbr_zip("SBR17", "0.17.1", &zsz);
+    swprintf(zp, STARTER_PATH_MAX, L"%ls\\sbr17.zip", dir); CHECK(write_all(zp, zb, zsz)); free(zb);
+
+    StarterSource s = {0};
+    CHECK_INT(starter_inspect(zp, &s, NULL), INPUT_OK);
+    CHECK_INT(s.has_sbr, 1);
+    CHECK_INT(s.sbr_listed, 1); CHECK(!wcscmp(s.sbr_record.version, L"0.17.1"));
+    CHECK(has_rel(&s, L"diavo_lang\\sbr\\version.txt"));
+    unsigned char want[16]; CHECK(crypt_md5("SBR17", 5, want)); CHECK(!memcmp(s.sbr_md5, want, 16));
+    CHECK(has_rel(&s, L"diavo.exe")); CHECK(has_rel(&s, L"data.dat")); CHECK(has_rel(&s, L"data\\0.mid"));
+    CHECK(has_rel(&s, L"diavo_lang\\sbr\\sbr.dll")); CHECK(has_rel(&s, L"diavo_lang\\sbr\\146.mid")); CHECK(has_rel(&s, L"diavo_lang\\sbr\\lc\\sbr.png"));
+    CHECK(!has_rel(&s, L"diavo_lang\\sbr\\saves\\00.dat")); CHECK(!has_rel(&s, L"diavo_lang\\sbr\\state.ini"));
+    CHECK(!has_rel(&s, L"diavo_lang\\sbr\\copied")); CHECK(!has_rel(&s, L"diavo_lang\\ko.txt"));
+    CHECK(!s.has_saves);
+    starter_source_close(&s);
+
+    /* 같은 The Run 묶음이라도 모듈이 없으면 0.17이 아니고, diavo_lang은 여전히 버린다 */
+    size_t psz = 0; unsigned char *pb = make_sbr_zip(NULL, NULL, &psz);
+    swprintf(zp, STARTER_PATH_MAX, L"%ls\\run.zip", dir); CHECK(write_all(zp, pb, psz)); free(pb);
+    StarterSource r = {0};
+    CHECK_INT(starter_inspect(zp, &r, NULL), INPUT_OK);
+    CHECK_INT(r.has_sbr, 0);
+    CHECK(!has_rel(&r, L"diavo_lang\\sbr\\sbr.dll")); CHECK(!has_rel(&r, L"diavo_lang\\sbr\\146.mid"));
+    starter_source_close(&r);
+
+    /* 풀어 둔 0.17 폴더는 세이브와 state.ini도 가져온다 (이미 한 판을 한 폴더) */
+    next_dir(dir);
+    put_under(dir, L"diavo.exe", FAKE_EXE_12, strlen(FAKE_EXE_12));
+    put_under(dir, L"data.dat", "D12", 3); put_under(dir, L"data\\0.mid", "M12", 3);
+    put_under(dir, L"diavo_lang\\sbr\\sbr.dll", "SBR17", 5);
+    put_under(dir, L"diavo_lang\\sbr\\saves\\00.dat", "SAVE", 4); put_under(dir, L"diavo_lang\\sbr\\state.ini", "STATE", 5);
+    StarterSource f = {0};
+    CHECK_INT(starter_inspect(dir, &f, NULL), INPUT_OK);
+    CHECK_INT(f.has_sbr, 1);
+    CHECK(has_rel(&f, L"diavo_lang\\sbr\\saves\\00.dat")); CHECK(has_rel(&f, L"diavo_lang\\sbr\\state.ini"));
+    starter_source_close(&f);
+}
+static void sbr_is_its_own_version_in_the_plan(void) {
+    setup_fake_builds();
+    wchar_t dir[STARTER_PATH_MAX], zp[STARTER_PATH_MAX], home[STARTER_PATH_MAX], p[STARTER_PATH_MAX];
+    next_dir(dir);
+    StarterEnv env = {0}; starter_env_default(&env);
+    size_t pkg_sz = 0; unsigned char *pkg = make_pkg_zip("2026.12.7", "ko v7", &pkg_sz);
+    size_t zsz = 0; unsigned char *zb;
+    zb = make_sbr_zip("SBR17", "0.17.1", &zsz); swprintf(zp, STARTER_PATH_MAX, L"%ls\\a17.zip", dir); CHECK(write_all(zp, zb, zsz)); free(zb);
+    StarterSource s17 = {0}; CHECK_INT(starter_inspect(zp, &s17, NULL), INPUT_OK);
+    zb = make_sbr_zip("SBR17-NEWER", "0.17.2", &zsz); swprintf(zp, STARTER_PATH_MAX, L"%ls\\b17.zip", dir); CHECK(write_all(zp, zb, zsz)); free(zb);
+    StarterSource s17b = {0}; CHECK_INT(starter_inspect(zp, &s17b, NULL), INPUT_OK);
+    zb = make_sbr_zip(NULL, NULL, &zsz); swprintf(zp, STARTER_PATH_MAX, L"%ls\\r.zip", dir); CHECK(write_all(zp, zb, zsz)); free(zb);
+    StarterSource sr = {0}; CHECK_INT(starter_inspect(zp, &sr, NULL), INPUT_OK);
+
+    StarterPlan plan = {0};
+    /* 1. 빈 자리 → 0.17 묶음이 주 게임이다 */
+    swprintf(home, STARTER_PATH_MAX, L"%ls\\new", dir);
+    starter_plan(&env, &s17, home, pkg, pkg_sz, &plan);
+    CHECK_INT(plan.status, PLAN_NEW_MAIN);
+
+    /* 2. 모듈이 없는 원본 The Run 폴더 → 0.17은 versions에 새 폴더로 들어간다. 이름은 한 곳에서 정한다 */
+    swprintf(home, STARTER_PATH_MAX, L"%ls\\run", dir);
+    put_under(home, L"diavo.exe", FAKE_EXE_12, strlen(FAKE_EXE_12)); put_under(home, L"data.dat", "D12", 3);
+    starter_plan(&env, &s17, home, pkg, pkg_sz, &plan);
+    CHECK_INT(plan.status, PLAN_ADD_VERSION);
+    CHECK(!wcscmp(plan.version_folder, L"0.17.1 Steel Ball Run"));
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\versions\\0.17.1 Steel Ball Run", home);
+    CHECK(!wcscmp(plan.install_dir, p));
+    /* 원본 The Run 묶음은 같은 원본 폴더에 번역만 붙인다 (모듈 없는 판은 그대로) */
+    starter_plan(&env, &sr, home, pkg, pkg_sz, &plan);
+    CHECK_INT(plan.status, PLAN_UPDATE_TRANS);
+
+    /* 3. 같은 0.17.1을 다시 넣는다(모듈 바이트도 같다): 같은 판이므로 고치기 */
+    swprintf(home, STARTER_PATH_MAX, L"%ls\\same", dir);
+    put_under(home, L"diavo.exe", FAKE_EXE_12, strlen(FAKE_EXE_12)); put_under(home, L"data.dat", "D12", 3);
+    put_under(home, L"diavo_lang\\sbr\\sbr.dll", "SBR17", 5);
+    put_under(home, L"diavo_lang\\sbr\\version.txt", module_record("0.17.1", "SBR17"), strlen(module_record("0.17.1", "SBR17")));
+    starter_plan(&env, &s17, home, pkg, pkg_sz, &plan);
+    CHECK_INT(plan.status, PLAN_UPDATE_MODULE);
+    CHECK(!wcscmp(plan.launch_exe, plan.main_exe));
+
+    /* 4. 같은 게임의 0.17 폴더에 더 새 0.17(0.17.2)이 온다: 그 자리에서 모듈을 바꾼다. 옆에 새 폴더를 만들지 않는다 */
+    starter_plan(&env, &s17b, home, pkg, pkg_sz, &plan);
+    CHECK_INT(plan.status, PLAN_UPDATE_MODULE);
+    CHECK(!wcscmp(plan.install_dir, home)); CHECK(plan.version_folder[0] == 0);
+
+    /* 5. 0.17 폴더에 원본 The Run 묶음: 모듈이 없는 쪽은 다른 판이다 */
+    starter_plan(&env, &sr, home, pkg, pkg_sz, &plan);
+    CHECK_INT(plan.status, PLAN_ADD_VERSION);
+    CHECK(!wcscmp(plan.version_folder, L"0.16-12 The Run"));
+
+    /* 6. versions에 이미 같은 0.17이 있으면 그 폴더로 간다 */
+    swprintf(home, STARTER_PATH_MAX, L"%ls\\vers", dir);
+    put_under(home, L"diavo.exe", FAKE_EXE_12, strlen(FAKE_EXE_12));
+    put_under(home, L"versions\\0.17 Steel Ball Run\\diavo.exe", FAKE_EXE_12, strlen(FAKE_EXE_12));
+    put_under(home, L"versions\\0.17 Steel Ball Run\\diavo_lang\\sbr\\sbr.dll", "SBR17", 5);
+    put_under(home, L"versions\\0.17 Steel Ball Run\\diavo_lang\\sbr\\version.txt", module_record("0.17.1", "SBR17"), strlen(module_record("0.17.1", "SBR17")));
+    starter_plan(&env, &s17, home, pkg, pkg_sz, &plan);
+    CHECK_INT(plan.status, PLAN_UPDATE_MODULE);
+    CHECK(!wcscmp(plan.version_folder, L"0.17 Steel Ball Run"));
+
+    /* 7. 번호가 같은 옛 로더(모듈을 모름)가 있는 원본 폴더: 0.17의 새 폴더에 그 로더를 복사하지 않는다 */
+    swprintf(home, STARTER_PATH_MAX, L"%ls\\oldloader", dir);
+    put_under(home, L"diavo.exe", FAKE_EXE_12, strlen(FAKE_EXE_12)); put_under(home, L"data.dat", "D12", 3);
+    static const wchar_t mark[] = L"Diavolo multi-language loader";
+    unsigned char ours[160] = {0}; memcpy(ours, "MZ old loader", 13); memcpy(ours + 32, mark, sizeof mark - sizeof *mark);
+    put_under(home, L"winmm.dll", ours, 32 + sizeof mark - sizeof *mark);
+    static const char old_txt[] = "version: 2026.12.7\n0000000000000000000000000000000000000000000000000000000000000000  winmm.dll\n";
+    put_under(home, L"diavo_lang\\version.txt", old_txt, sizeof old_txt - 1);
+    starter_plan(&env, &s17, home, pkg, pkg_sz, &plan);
+    CHECK_INT(plan.status, PLAN_ADD_VERSION);
+    CHECK_INT(plan.skip_translation, 0);
+
+    free(pkg);
+    starter_source_close(&s17); starter_source_close(&s17b); starter_source_close(&sr);
+}
+
+/* 같은 게임 안의 모듈 판: 목록의 version이 어느 것이 새것인지 정한다. 더 옛것은 바꾸지 않고, 번호만 같고 파일이 다르면 바꾸지 않는다 */
+static void module_version_decides_the_update(void) {
+    setup_fake_builds();
+    wchar_t dir[STARTER_PATH_MAX], zp[STARTER_PATH_MAX], home[STARTER_PATH_MAX], p[STARTER_PATH_MAX];
+    next_dir(dir);
+    StarterEnv env = {0}; starter_env_default(&env);
+    size_t pkg_sz = 0; unsigned char *pkg = make_pkg_zip("2026.12.7", "ko v7", &pkg_sz);
+    size_t zsz = 0; unsigned char *zb;
+    zb = make_sbr_zip("SBR17", "0.17.1", &zsz); swprintf(zp, STARTER_PATH_MAX, L"%ls\\v1.zip", dir); CHECK(write_all(zp, zb, zsz)); free(zb);
+    StarterSource v1 = {0}; CHECK_INT(starter_inspect(zp, &v1, NULL), INPUT_OK);
+    zb = make_sbr_zip("SBR17-NEWER", "0.17.2", &zsz); swprintf(zp, STARTER_PATH_MAX, L"%ls\\v2.zip", dir); CHECK(write_all(zp, zb, zsz)); free(zb);
+    StarterSource v2 = {0}; CHECK_INT(starter_inspect(zp, &v2, NULL), INPUT_OK);
+    zb = make_sbr_zip("SBR17-OTHER", "0.17.1", &zsz); swprintf(zp, STARTER_PATH_MAX, L"%ls\\same.zip", dir); CHECK(write_all(zp, zb, zsz)); free(zb);
+    StarterSource vsame = {0}; CHECK_INT(starter_inspect(zp, &vsame, NULL), INPUT_OK);
+    zb = make_sbr_zip("SBR17", NULL, &zsz); swprintf(zp, STARTER_PATH_MAX, L"%ls\\nolist.zip", dir); CHECK(write_all(zp, zb, zsz)); free(zb);
+    StarterSource vnolist = {0}; CHECK_INT(starter_inspect(zp, &vnolist, NULL), INPUT_OK);
+    CHECK_INT(vnolist.sbr_listed, 0);
+    unsigned char *pkg_ok = pkg;
+    StarterPlan plan = {0};
+
+    /* 1. 0.17.1 폴더에 0.17.2: 그 자리에서 바꾼다 (새 폴더 없음, 세이브는 그대로) */
+    swprintf(home, STARTER_PATH_MAX, L"%ls\\up", dir);
+    put_under(home, L"diavo.exe", FAKE_EXE_12, strlen(FAKE_EXE_12)); put_under(home, L"data.dat", "D12", 3);
+    put_under(home, L"diavo_lang\\sbr\\sbr.dll", "SBR17", 5);
+    put_under(home, L"diavo_lang\\sbr\\version.txt", module_record("0.17.1", "SBR17"), strlen(module_record("0.17.1", "SBR17")));
+    starter_plan(&env, &v2, home, pkg_ok, pkg_sz, &plan);
+    CHECK_INT(plan.status, PLAN_UPDATE_MODULE);
+    CHECK(!wcscmp(plan.install_dir, home)); CHECK(plan.version_folder[0] == 0);
+    CHECK_INT(plan.skip_translation, 0);
+
+    /* 2. 0.17.1 폴더에 0.17.1을 다시 넣는다: 같은 판은 고치기다 (세이브 그대로, 모듈 파일은 묶음의 것) */
+    starter_plan(&env, &v1, home, pkg_ok, pkg_sz, &plan);
+    CHECK_INT(plan.status, PLAN_UPDATE_MODULE);
+
+    /* 3. 0.17.1 폴더에 번호는 같은 다른 파일: 같은 판이므로 고치기 */
+    starter_plan(&env, &vsame, home, pkg_ok, pkg_sz, &plan);
+    CHECK_INT(plan.status, PLAN_UPDATE_MODULE);
+
+    /* 4. 0.17.2 폴더에 0.17.1: 더 옛것은 바꾸지 않는다 */
+    swprintf(home, STARTER_PATH_MAX, L"%ls\\newer", dir);
+    put_under(home, L"diavo.exe", FAKE_EXE_12, strlen(FAKE_EXE_12)); put_under(home, L"data.dat", "D12", 3);
+    put_under(home, L"diavo_lang\\sbr\\sbr.dll", "SBR17-NEWER", 11);
+    put_under(home, L"diavo_lang\\sbr\\version.txt", module_record("0.17.2", "SBR17-NEWER"), strlen(module_record("0.17.2", "SBR17-NEWER")));
+    starter_plan(&env, &v1, home, pkg_ok, pkg_sz, &plan);
+    CHECK_INT(plan.status, PLAN_MODULE_KEPT);
+
+    /* 5. 목록이 없는 옛 0.17 폴더는 더 옛것으로 본다: 새 묶음으로 바꾼다 */
+    swprintf(home, STARTER_PATH_MAX, L"%ls\\unlisted", dir);
+    put_under(home, L"diavo.exe", FAKE_EXE_12, strlen(FAKE_EXE_12)); put_under(home, L"data.dat", "D12", 3);
+    put_under(home, L"diavo_lang\\sbr\\sbr.dll", "SBR17", 5);
+    starter_plan(&env, &v2, home, pkg_ok, pkg_sz, &plan);
+    CHECK_INT(plan.status, PLAN_UPDATE_MODULE);
+
+    /* 6. 묶음에 목록이 없으면 같은 줄의 폴더와 견줄 수 없다: 깨진 묶음 */
+    swprintf(home, STARTER_PATH_MAX, L"%ls\\up", dir);
+    starter_plan(&env, &vnolist, home, pkg_ok, pkg_sz, &plan);
+    CHECK_INT(plan.status, PLAN_BAD_PACKAGE);
+
+    /* 7. 원본 폴더에 0.17.1이 versions 아래 있고 묶음이 0.17.2: versions\0.17 Steel Ball Run을 바꾼다 */
+    swprintf(home, STARTER_PATH_MAX, L"%ls\\vers", dir);
+    put_under(home, L"diavo.exe", FAKE_EXE_12, strlen(FAKE_EXE_12)); put_under(home, L"data.dat", "D12", 3);
+    put_under(home, L"versions\\0.17 Steel Ball Run\\diavo.exe", FAKE_EXE_12, strlen(FAKE_EXE_12));
+    put_under(home, L"versions\\0.17 Steel Ball Run\\diavo_lang\\sbr\\sbr.dll", "SBR17", 5);
+    put_under(home, L"versions\\0.17 Steel Ball Run\\diavo_lang\\sbr\\version.txt", module_record("0.17.1", "SBR17"), strlen(module_record("0.17.1", "SBR17")));
+    starter_plan(&env, &v2, home, pkg_ok, pkg_sz, &plan);
+    CHECK_INT(plan.status, PLAN_UPDATE_MODULE);
+    CHECK(!wcscmp(plan.version_folder, L"0.17 Steel Ball Run"));
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\versions\\0.17 Steel Ball Run", home);
+    CHECK(!wcscmp(plan.install_dir, p));
+
+    free(pkg);
+    starter_source_close(&v1); starter_source_close(&v2); starter_source_close(&vsame); starter_source_close(&vnolist);
+}
+
+/* 0.17.1 폴더에 0.17.2 묶음을 적용한다: 모듈 파일만 묶음의 것이 되고, 세이브·설정·state.ini·게임 파일은 그대로다 */
+static void module_update_applies_in_place(void) {
+    setup_fake_builds();
+    wchar_t dir[STARTER_PATH_MAX], zp[STARTER_PATH_MAX], home[STARTER_PATH_MAX], p[STARTER_PATH_MAX];
+    next_dir(dir);
+    StarterEnv env = {0}; starter_env_default(&env);
+    size_t pkg_sz = 0; unsigned char *pkg = make_pkg_zip("2026.12.7", "ko v7", &pkg_sz);
+    size_t zsz = 0; unsigned char *zb = make_sbr_zip("SBR17-NEWER", "0.17.2", &zsz);
+    swprintf(zp, STARTER_PATH_MAX, L"%ls\\v2.zip", dir); CHECK(write_all(zp, zb, zsz)); free(zb);
+    StarterSource v2 = {0}; CHECK_INT(starter_inspect(zp, &v2, NULL), INPUT_OK);
+
+    swprintf(home, STARTER_PATH_MAX, L"%ls\\app", dir);
+    const char *old_rec = module_record("0.17.1", "SBR17");
+    put_under(home, L"diavo.exe", FAKE_EXE_12, strlen(FAKE_EXE_12)); put_under(home, L"data.dat", "D12", 3);
+    put_under(home, L"diavo_lang\\sbr\\sbr.dll", "SBR17", 5);
+    put_under(home, L"diavo_lang\\sbr\\version.txt", old_rec, strlen(old_rec));
+    put_under(home, L"diavo_lang\\sbr\\146.mid", "MID146", 6);
+    put_under(home, L"diavo_lang\\sbr\\saves\\01.dat", "SAVE1", 5);
+    put_under(home, L"diavo_lang\\sbr\\state.ini", "STATE", 5);
+    put_under(home, L"diavo_lang\\settings.ini", "lang=ko", 7);
+
+    StarterPlan plan = {0};
+    starter_plan(&env, &v2, home, pkg, pkg_sz, &plan);
+    CHECK_INT(plan.status, PLAN_UPDATE_MODULE);
+    StarterProgress prog = {0}; ApplyResult res = {0};
+    CHECK_INT(starter_apply(&env, &v2, &plan, pkg, pkg_sz, &prog, &res), APPLY_OK);
+
+    const char *new_rec = module_record("0.17.2", "SBR17-NEWER");
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\diavo_lang\\sbr\\sbr.dll", home); CHECK(file_eq(p, "SBR17-NEWER", 11));
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\diavo_lang\\sbr\\version.txt", home); CHECK(file_eq(p, new_rec, strlen(new_rec)));
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\diavo_lang\\sbr\\lc\\sbr.png", home); CHECK(file_eq(p, "PNG", 3));
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\diavo_lang\\sbr\\146.mid", home); CHECK(file_eq(p, "MID146", 6));
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\diavo_lang\\sbr\\saves\\01.dat", home); CHECK(file_eq(p, "SAVE1", 5));
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\diavo_lang\\sbr\\state.ini", home); CHECK(file_eq(p, "STATE", 5));
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\diavo_lang\\settings.ini", home); CHECK(file_eq(p, "lang=ko", 7));
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\diavo.exe", home); CHECK(file_eq(p, FAKE_EXE_12, strlen(FAKE_EXE_12)));
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\diavo_lang\\update-sbr", home); CHECK(!path_exists(p));
+
+    free(pkg);
+    starter_source_close(&v2);
+}
+
+/* 진짜 묶음의 모듈은 목록까지 69개다. 목록까지 MODULE_FILES개까지는 바뀌고, 하나라도 넘으면 모듈은 그대로다 */
+static void module_update_with_many_files(void) {
+    setup_fake_builds();
+    static const int counts[] = {68, MODULE_FILES - 1, MODULE_FILES};
+    for (int c = 0; c < 3; c++) {
+        int listed = counts[c], fits = listed < MODULE_FILES;
+        wchar_t dir[STARTER_PATH_MAX], zp[STARTER_PATH_MAX], home[STARTER_PATH_MAX], p[STARTER_PATH_MAX];
+        next_dir(dir);
+        StarterEnv env = {0}; starter_env_default(&env);
+        size_t pkg_sz = 0; unsigned char *pkg = make_pkg_zip("2026.12.7", "ko v7", &pkg_sz);
+        big_module("0.17.2", listed, "new");
+        size_t zsz = 0; unsigned char *zb = make_big_sbr_zip(listed, &zsz);
+        swprintf(zp, STARTER_PATH_MAX, L"%ls\\v2.zip", dir); CHECK(write_all(zp, zb, zsz)); free(zb);
+        StarterSource v2 = {0}; CHECK_INT(starter_inspect(zp, &v2, NULL), INPUT_OK);
+
+        swprintf(home, STARTER_PATH_MAX, L"%ls\\app", dir);
+        big_module("0.17.1", listed, "old");
+        put_under(home, L"diavo.exe", FAKE_EXE_12, strlen(FAKE_EXE_12)); put_under(home, L"data.dat", "D12", 3);
+        for (int i = 0; i < listed; i++) { under_name(home, big_name[i], p); mkdirs_to(p); CHECK(write_all(p, big_body[i], strlen(big_body[i]))); }
+        put_under(home, L"diavo_lang\\sbr\\version.txt", big_list, strlen(big_list));
+        put_under(home, L"diavo_lang\\sbr\\saves\\01.dat", "SAVE1", 5); put_under(home, L"diavo_lang\\sbr\\state.ini", "STATE", 5);
+
+        StarterPlan plan = {0};
+        starter_plan(&env, &v2, home, pkg, pkg_sz, &plan);
+        CHECK_INT(plan.status, PLAN_UPDATE_MODULE);
+        StarterProgress prog = {0}; ApplyResult res = {0};
+        CHECK_INT(starter_apply(&env, &v2, &plan, pkg, pkg_sz, &prog, &res), fits ? APPLY_OK : APPLY_BAD_PACKAGE);
+
+        big_module(fits ? "0.17.2" : "0.17.1", listed, fits ? "new" : "old");
+        int wrong = 0;
+        for (int i = 0; i < listed; i++) { under_name(home, big_name[i], p); wrong += !file_eq(p, big_body[i], strlen(big_body[i])); }
+        CHECK_INT(wrong, 0);
+        swprintf(p, STARTER_PATH_MAX, L"%ls\\diavo_lang\\sbr\\version.txt", home); CHECK(file_eq(p, big_list, strlen(big_list)));
+        swprintf(p, STARTER_PATH_MAX, L"%ls\\diavo_lang\\sbr\\saves\\01.dat", home); CHECK(file_eq(p, "SAVE1", 5));
+        swprintf(p, STARTER_PATH_MAX, L"%ls\\diavo_lang\\sbr\\state.ini", home); CHECK(file_eq(p, "STATE", 5));
+        swprintf(p, STARTER_PATH_MAX, L"%ls\\diavo_lang\\update-sbr", home); CHECK(!path_exists(p));
+        free(pkg); starter_source_close(&v2);
+    }
+}
+
+/* 판은 숫자 마디마다 견준다: 0.17 < 0.17.1 < 0.17.2 < 0.17.10 < 0.18. 같은 판은 고치기, 더 새 것을 가진 폴더는 바꾸지 않는다 */
+static void module_versions_compare_by_number(void) {
+    setup_fake_builds();
+    wchar_t dir[STARTER_PATH_MAX], zp[STARTER_PATH_MAX], home[STARTER_PATH_MAX];
+    next_dir(dir);
+    StarterEnv env = {0}; starter_env_default(&env);
+    size_t pkg_sz = 0; unsigned char *pkg = make_pkg_zip("2026.12.7", "ko v7", &pkg_sz);
+    static const struct { const char *inst, *pkg; PlanStatus want; } cases[] = {
+        {"0.17", "0.17.1", PLAN_UPDATE_MODULE}, {"0.17.1", "0.17", PLAN_MODULE_KEPT}, {"0.17.2", "0.17.10", PLAN_UPDATE_MODULE},
+        {"0.17.10", "0.17.2", PLAN_MODULE_KEPT}, {"0.17.10", "0.18", PLAN_UPDATE_MODULE}, {"0.18", "0.17.10", PLAN_MODULE_KEPT},
+        {"0.17.2", "0.17.2", PLAN_UPDATE_MODULE}};
+    for (int i = 0; i < (int)(sizeof cases / sizeof *cases); i++) {
+        size_t zsz = 0; unsigned char *zb = make_sbr_zip("SBR17", cases[i].pkg, &zsz);
+        swprintf(zp, STARTER_PATH_MAX, L"%ls\\n%d.zip", dir, i); CHECK(write_all(zp, zb, zsz)); free(zb);
+        StarterSource src = {0}; CHECK_INT(starter_inspect(zp, &src, NULL), INPUT_OK);
+        char want_label[48]; snprintf(want_label, sizeof want_label, "%s Steel Ball Run", cases[i].pkg);
+        CHECK(!strcmp(starter_version_label(&src), want_label));
+        swprintf(home, STARTER_PATH_MAX, L"%ls\\c%d", dir, i);
+        put_under(home, L"diavo.exe", FAKE_EXE_12, strlen(FAKE_EXE_12)); put_under(home, L"data.dat", "D12", 3);
+        put_under(home, L"diavo_lang\\sbr\\sbr.dll", "SBR17", 5);
+        const char *rec = module_record(cases[i].inst, "SBR17");
+        put_under(home, L"diavo_lang\\sbr\\version.txt", rec, strlen(rec));
+        StarterPlan plan = {0};
+        starter_plan(&env, &src, home, pkg, pkg_sz, &plan);
+        CHECK_INT(plan.status, cases[i].want);
+        starter_source_close(&src);
+    }
+    free(pkg);
+}
+
+/* 0.17 → 0.17.1 → 0.17.2 → 0.17.10 → 0.18을 한 폴더에 차례로 넣는다. 매번 세이브·state.ini·copied·설정은 그대로이고 모듈은 묶음의 것이다 */
+static void module_chain_keeps_the_player_files(void) {
+    setup_fake_builds();
+    wchar_t dir[STARTER_PATH_MAX], home[STARTER_PATH_MAX], p[STARTER_PATH_MAX], zp[STARTER_PATH_MAX];
+    next_dir(dir);
+    StarterEnv env = {0}; starter_env_default(&env);
+    size_t pkg_sz = 0; unsigned char *pkg = make_pkg_zip("2026.12.7", "ko v7", &pkg_sz);
+    swprintf(home, STARTER_PATH_MAX, L"%ls\\played", dir);
+    put_under(home, L"diavo.exe", FAKE_EXE_12, strlen(FAKE_EXE_12)); put_under(home, L"data.dat", "D12", 3);
+    put_under(home, L"diavo_lang\\sbr\\sbr.dll", "SBR17", 5);
+    put_under(home, L"diavo_lang\\sbr\\146.mid", "MID146", 6);
+    const char *first = module_record("0.17", "SBR17");
+    put_under(home, L"diavo_lang\\sbr\\version.txt", first, strlen(first));
+    put_under(home, L"diavo_lang\\sbr\\saves\\01.dat", "SAVE1", 5);
+    put_under(home, L"diavo_lang\\sbr\\state.ini", "STATE", 5);
+    put_under(home, L"diavo_lang\\sbr\\copied", "C", 1);
+    put_under(home, L"diavo_lang\\settings.ini", "lang=ko", 7);
+
+    static const char *const vers[] = {"0.17.1", "0.17.2", "0.17.10", "0.18"};
+    static char dll[4][32];
+    for (int i = 0; i < 4; i++) {
+        snprintf(dll[i], sizeof dll[i], "SBR-%s", vers[i]);
+        size_t zsz = 0; unsigned char *zb = make_sbr_zip(dll[i], vers[i], &zsz);
+        swprintf(zp, STARTER_PATH_MAX, L"%ls\\p%d.zip", dir, i); CHECK(write_all(zp, zb, zsz)); free(zb);
+        StarterSource src = {0}; CHECK_INT(starter_inspect(zp, &src, NULL), INPUT_OK);
+        StarterPlan plan = {0};
+        starter_plan(&env, &src, home, pkg, pkg_sz, &plan);
+        CHECK_INT(plan.status, PLAN_UPDATE_MODULE);
+        StarterProgress prog = {0}; ApplyResult res = {0};
+        CHECK_INT(starter_apply(&env, &src, &plan, pkg, pkg_sz, &prog, &res), APPLY_OK);
+        const char *rec = module_record(vers[i], dll[i]);
+        swprintf(p, STARTER_PATH_MAX, L"%ls\\diavo_lang\\sbr\\sbr.dll", home); CHECK(file_eq(p, dll[i], strlen(dll[i])));
+        swprintf(p, STARTER_PATH_MAX, L"%ls\\diavo_lang\\sbr\\version.txt", home); CHECK(file_eq(p, rec, strlen(rec)));
+        swprintf(p, STARTER_PATH_MAX, L"%ls\\diavo_lang\\sbr\\saves\\01.dat", home); CHECK(file_eq(p, "SAVE1", 5));
+        swprintf(p, STARTER_PATH_MAX, L"%ls\\diavo_lang\\sbr\\state.ini", home); CHECK(file_eq(p, "STATE", 5));
+        swprintf(p, STARTER_PATH_MAX, L"%ls\\diavo_lang\\sbr\\copied", home); CHECK(file_eq(p, "C", 1));
+        swprintf(p, STARTER_PATH_MAX, L"%ls\\diavo_lang\\settings.ini", home); CHECK(file_eq(p, "lang=ko", 7));
+        swprintf(p, STARTER_PATH_MAX, L"%ls\\diavo.exe", home); CHECK(file_eq(p, FAKE_EXE_12, strlen(FAKE_EXE_12)));
+        starter_source_close(&src);
+    }
+    free(pkg);
+}
+
+/* 0.17은 원본 The Run(0.16-12)에만 붙는다. 0.16-10 묶음의 diavo_lang\sbr\sbr.dll은 0.17이 아니므로 모듈로 치지 않는다 */
+static void other_versions_module_is_not_0_17(void) {
+    setup_fake_builds();
+    wchar_t dir[STARTER_PATH_MAX], zp[STARTER_PATH_MAX];
+    next_dir(dir);
+    RawZipEntry e[4] = {{"g/diavo.exe", 0, FAKE_EXE_10, strlen(FAKE_EXE_10), 0, 0, 0, 0}, {"g/data.dat", 0, "D10", 3, 0, 0, 0, 0},
+                        {"g/data/0.mid", 0, "M10", 3, 0, 0, 0, 0}, {"g/diavo_lang/sbr/sbr.dll", 0, "SBR17", 5, 0, 0, 0, 0}};
+    size_t zsz = 0; unsigned char *zb = build_zip(e, 4, &zsz);
+    swprintf(zp, STARTER_PATH_MAX, L"%ls\\ten.zip", dir); CHECK(write_all(zp, zb, zsz)); free(zb);
+    StarterSource s = {0};
+    CHECK_INT(starter_inspect(zp, &s, NULL), INPUT_OK);
+    CHECK_INT(s.has_sbr, 0);
+    CHECK(!has_rel(&s, L"diavo_lang\\sbr\\sbr.dll"));
+    starter_source_close(&s);
+}
+
+/* 원본 The Run 폴더의 sbr.dll을 읽지 못하면(다른 프로그램이 잡고 있음) 0.17로도 원본으로도 조용히 넘어가지 않는다: 실패한다 */
+static void unreadable_module_is_an_error_not_plain_run(void) {
+    setup_fake_builds();
+    wchar_t dir[STARTER_PATH_MAX], p[STARTER_PATH_MAX];
+    next_dir(dir);
+    put_under(dir, L"diavo.exe", FAKE_EXE_12, strlen(FAKE_EXE_12)); put_under(dir, L"data.dat", "D12", 3); put_under(dir, L"data\\0.mid", "M12", 3);
+    put_under(dir, L"diavo_lang\\sbr\\sbr.dll", "SBR17", 5);
+    swprintf(p, STARTER_PATH_MAX, L"%ls\\diavo_lang\\sbr\\sbr.dll", dir);
+    HANDLE lock = CreateFileW(p, GENERIC_READ, 0, NULL, OPEN_EXISTING, 0, NULL);
+    CHECK(lock != INVALID_HANDLE_VALUE);
+    StarterSource s = {0};
+    CHECK_INT(starter_inspect(dir, &s, NULL), INPUT_BAD_ARCHIVE);
+    if (lock != INVALID_HANDLE_VALUE) CloseHandle(lock);
+}
+
 int main(void) {
     setvbuf(stdout, NULL, _IONBF, 0);
     wchar_t child[8], chooser_out[STARTER_PATH_MAX];
@@ -1317,6 +1762,10 @@ int main(void) {
     RUN(versions_folder_ignored_when_top_exe_exists)
     RUN(confirm_saves_note_fonts_and_spaced_version_chooser)
     RUN(target_rules_versions_saves_and_running)
+    RUN(sbr_zip_is_0_17_and_keeps_only_the_module)
+    RUN(sbr_is_its_own_version_in_the_plan) RUN(module_version_decides_the_update) RUN(module_update_applies_in_place) RUN(module_update_with_many_files)
+    RUN(module_versions_compare_by_number) RUN(module_chain_keeps_the_player_files)
+    RUN(other_versions_module_is_not_0_17) RUN(unreadable_module_is_an_error_not_plain_run)
     RUN(long_unicode_folder_cancel_and_rollback)
     RUN(shortcut_creation_and_foreign_protection)
     RUN(ui_previews_in_three_languages)

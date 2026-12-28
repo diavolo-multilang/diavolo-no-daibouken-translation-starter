@@ -80,6 +80,7 @@ A quotation that continues on the next row is closed on its last row only.
 Use the names in `translations/glossary.tsv`. The `source` column says where they come from.
 
 - `ASBR`: the English version of JoJo's Bizarre Adventure: All-Star Battle R. It comes first. Stands keep the names of the original work (`Killer Queen`, `Sticky Fingers`), not the changed names of some English versions.
+- `나무위키`: not in ASBR; the Korean spelling follows the character pages of Namuwiki.
 - `관례`: not in ASBR; the spelling most readers use. For names, that is usually the title of the page in the [JoJo wiki](https://jojowiki.com/).
 - `게임`: only in this game.
 

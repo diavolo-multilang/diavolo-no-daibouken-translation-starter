@@ -27,13 +27,18 @@ int relaunch(const wchar_t *exe) {
     return 1;
 }
 
+static int by_copy;                                                                        /* 다른 프로세스가 다시 켠 것이면 1 */
+int relaunched_by_copy(void) { return by_copy; }
 void relaunch_wait(void) {
     wchar_t text[16], *end;
     DWORD length = GetEnvironmentVariableW(AFTER, text, 16);
     SetEnvironmentVariableW(AFTER, NULL);
+    by_copy = 0;
     if (!length || length >= 16 || !iswdigit(text[0])) return;
     DWORD id = wcstoul(text, &end, 10);
-    if (*end || id == GetCurrentProcessId()) return;
+    if (*end) return;
+    by_copy = 1;                                                                           /* 맡은 프로세스가 이미 끝났어도 다시 켜진 것은 그대로 기억한다 */
+    if (id == GetCurrentProcessId()) return;
     HANDLE before = OpenProcess(SYNCHRONIZE, FALSE, id);                                   /* 이미 끝났으면 열리지 않는다 */
     if (!before) return;
     WaitForSingleObject(before, relaunch_limit);                                           /* 번호가 다른 프로세스에 다시 쓰였어도 여기서 풀린다 */

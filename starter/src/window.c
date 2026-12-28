@@ -207,10 +207,12 @@ void starter_format_confirm_body(StarterLang lang, PlanStatus ps, int translated
     wchar_t note[384] = L"", dst_line[512] = L"";
     if (ps == PLAN_NEWER_INSTALLED) _snwprintf(note, 383, starter_text(lang, STR_CONFIRM_NOTE_NEWER), inst_ver ? inst_ver : L"");
     else if (ps == PLAN_UPDATE_TRANS) wcsncpy(note, starter_text(lang, STR_CONFIRM_NOTE_UPDATE), 383);
+    else if (ps == PLAN_UPDATE_MODULE) wcsncpy(note, starter_text(lang, STR_CONFIRM_NOTE_MODULE), 383);
+    else if (ps == PLAN_MODULE_KEPT) wcsncpy(note, starter_text(lang, STR_CONFIRM_NOTE_MODULE_KEPT), 383);
     else if (ps == PLAN_ADD_VERSION) _snwprintf(note, 383, starter_text(lang, translated ? STR_CONFIRM_NOTE_VERSIONS : STR_CONFIRM_NOTE_VERSIONS_JA), ver_folder ? ver_folder : L"");
     else wcsncpy(note, starter_text(lang, translated ? STR_CONFIRM_NOTE_TRANS : STR_CONFIRM_NOTE_JA_ONLY), 383);
     _snwprintf(dst_line, 511, starter_text(lang, STR_CONFIRM_TARGET), target ? target : L"");
-    if (has_saves && (ps == PLAN_UPDATE_TRANS || ps == PLAN_NEWER_INSTALLED)) {
+    if (has_saves && (ps == PLAN_UPDATE_TRANS || ps == PLAN_NEWER_INSTALLED || ps == PLAN_UPDATE_MODULE || ps == PLAN_MODULE_KEPT)) {
         _snwprintf(out, cap - 1, L"%ls\n%ls\n\n%ls", note, starter_text(lang, STR_CONFIRM_SAVES_KEPT), dst_line);
     } else {
         _snwprintf(out, cap - 1, L"%ls\n\n%ls", note, dst_line);
@@ -244,7 +246,7 @@ static void compose_view(Ui *u, const wchar_t *ver, int translated, int has_save
         if (emb_ver && *emb_ver) _snwprintf(u->subtitle, 255, L"v%ls", emb_ver);
         starter_format_confirm_body(u->env.lang, ps, translated, has_saves, target, ver_folder, inst_ver, u->body, 1024);
         wcsncpy(u->foot, T(u, STR_CONFIRM_SAFE), 255);
-        if (ps == PLAN_NEWER_INSTALLED) {
+        if (ps == PLAN_NEWER_INSTALLED || ps == PLAN_MODULE_KEPT) {
             add_row(u, STR_START_NOW, ACT_START_NOW);
             add_row(u, STR_CHOOSE_OTHER_FOLDER, ACT_PICK_TARGET);
             add_row(u, STR_CHOOSE_OTHER_FILE, ACT_BACK_DROP);
@@ -264,7 +266,7 @@ static void compose_view(Ui *u, const wchar_t *ver, int translated, int has_save
         add_row(u, InterlockedCompareExchange(&u->prog.cancel, 0, 0) ? STR_CANCELLING : STR_CANCEL, ACT_CANCEL_WORK);
         break;
     case UI_DONE: {
-        int newer = (ps == PLAN_NEWER_INSTALLED);
+        int newer = (ps == PLAN_NEWER_INSTALLED || ps == PLAN_MODULE_KEPT);
         wcsncpy(u->title, T(u, newer ? STR_DONE_NEWER_TITLE : STR_DONE_TITLE), 255);
         if (u->has_shortcut_note) {
             StarterStr ss = u->shortcut_note == SHORTCUT_OK ? STR_SHORTCUT_MADE
@@ -272,7 +274,9 @@ static void compose_view(Ui *u, const wchar_t *ver, int translated, int has_save
             wcsncpy(u->subtitle, T(u, ss), 255);
         }
         int n = 0;
-        if (newer) n = _snwprintf(u->body, 1023, T(u, STR_DONE_BODY_NEWER), inst_ver ? inst_ver : L"", target ? target : L"");
+        if (ps == PLAN_MODULE_KEPT) n = _snwprintf(u->body, 1023, T(u, STR_DONE_BODY_MODULE_KEPT), target ? target : L"");
+        else if (ps == PLAN_UPDATE_MODULE) n = _snwprintf(u->body, 1023, T(u, STR_DONE_BODY_MODULE), target ? target : L"");
+        else if (newer) n = _snwprintf(u->body, 1023, T(u, STR_DONE_BODY_NEWER), inst_ver ? inst_ver : L"", target ? target : L"");
         else if (ps == PLAN_ADD_VERSION) n = _snwprintf(u->body, 1023, T(u, STR_DONE_BODY_VERSIONS), ver ? ver : L"", ver_folder ? ver_folder : L"", target ? target : L"");
         else if (ps == PLAN_UPDATE_TRANS) n = _snwprintf(u->body, 1023, T(u, STR_DONE_BODY_UPDATE), ver ? ver : L"", target ? target : L"");
         else n = _snwprintf(u->body, 1023, T(u, STR_DONE_BODY_MAIN), ver ? ver : L"", target ? target : L"");
@@ -309,7 +313,7 @@ static void compose_live(Ui *u) {
     wchar_t ver[64] = L"";
     int translated = 1;
     if (u->has_src && u->src.build) {
-        _snwprintf(ver, 63, L"%hs", u->src.build->version);
+        _snwprintf(ver, 63, L"%hs", starter_version_label(&u->src));
         translated = u->src.build->translated;
     }
     LONG64 done = InterlockedCompareExchange64(&u->prog.done_bytes, 0, 0);
@@ -483,7 +487,8 @@ static void show_error(HWND w, Ui *u, StarterStr err, int is_target_err) {
 static void evaluate_plan(HWND w, Ui *u) {
     starter_plan(&u->env, &u->src, u->target, u->pkg, u->pkg_size, &u->plan);
     if (u->plan.status == PLAN_NEW_MAIN || u->plan.status == PLAN_ADD_VERSION
-        || u->plan.status == PLAN_UPDATE_TRANS || u->plan.status == PLAN_NEWER_INSTALLED) {
+        || u->plan.status == PLAN_UPDATE_TRANS || u->plan.status == PLAN_NEWER_INSTALLED
+        || u->plan.status == PLAN_UPDATE_MODULE || u->plan.status == PLAN_MODULE_KEPT) {
         u->target_error = 0;
         refresh_state(w, u, UI_CONFIRM);
     } else {

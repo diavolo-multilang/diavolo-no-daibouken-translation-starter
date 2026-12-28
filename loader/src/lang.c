@@ -65,6 +65,18 @@ int lang_load_all(const wchar_t *where) {
     return count;
 }
 
+void lang_extend(const wchar_t *where) {
+    for (int i = 1; i < count; i++) {
+        wchar_t path[1100]; size_t size;
+        swprintf(path, 1100, L"%ls%hs.txt", where, langs[i].file->code);
+        void *bytes = file_read(path, &size);
+        const TextFile *f = bytes ? textfile_parse(bytes, size) : NULL;       /* 문장이 이 안을 가리키므로 풀지 않는다 */
+        free(bytes);
+        if (!f) continue;
+        log_line("module texts %hs: %d lines, %d added, %d bad", f->code, f->count, strings_extend(i, f), f->error_count);
+    }
+}
+
 int lang_pick_default(unsigned short windows_language, const char *const *codes, int n) {
     char iso[16] = "";
     GetLocaleInfoA(MAKELCID(windows_language, SORT_DEFAULT), LOCALE_SISO639LANGNAME, iso, sizeof iso);
@@ -151,23 +163,30 @@ const char *lang_code(int i) { return i ? langs[i].file->code : "ja"; }
 const wchar_t *lang_label(int i, int label) {
     static const wchar_t *const ENGLISH[LABELS] = {L"↑↓   Enter   Esc", L"original", L"Name", L"Up to 10 wide or 20 narrow letters", L"Enter: OK   Esc: letter grid", L"Cannot be used: ", L"Language", L"Font", L"SFX text",
         L"On", L"Off", L"OK", L"Later", L"Cancel",
-        L"Check for updates", L"Check now", L"A new translation is available", L"Update now", L"Open the GitHub page",
-        L"Your save files are not touched", L"Checking…", L"Downloading…", L"You have the latest translation", L"Could not connect to GitHub",
+        L"Check for updates", L"A new translation is available", L"Update now", L"Open the GitHub page",
+        L"Your save files are not touched", L"Downloading…", L"You have the latest translation", L"Could not connect to GitHub",
         L"The downloaded file is not valid, so it was not installed", L"The files could not be replaced. Nothing was changed", L"This update has to be installed by hand", L"Updated", L"Restart the game",
         L"Restart the game to use the new translation", L"Files you edited were kept in diavo_lang\\mine", L"Saves from another version were converted for this one", L"The original files are in diavo_lang\\saves", L"Saves from another version were moved aside", L"Saves from another version could not be handled", L"Loading that slot may destroy the original save", L"Choose a version",
-        L"Each version keeps its own saves"};
+        L"Each version keeps its own saves",
+        L"Steel Ball Run", L"Your earlier saves could not be copied. They are untouched.", L"This time the game starts without them. The copy is tried again next time.",
+        L"Steel Ball Run could not start. The original game starts with its own saves.", L"The Steel Ball Run version does not match, so the game closes. Your saves are untouched.", L"Try updating both the translation and 0.17 to the newest version."};
     static const wchar_t *const JAPANESE[LABELS] = {[LABEL_HELP] = L"↑↓ 選ぶ   Enter 決定   Esc 閉じる", [LABEL_MENU] = L"言語",
         [LABEL_ON] = L"オン", [LABEL_OFF] = L"オフ", [LABEL_OK] = L"OK",
         [LABEL_LATER] = L"あとで", [LABEL_CANCEL] = L"キャンセル", [LABEL_UPDATE_CHECK] = L"更新の確認",
-        [LABEL_UPDATE_ASK] = L"今すぐ確認", [LABEL_UPDATE_FOUND] = L"新しい翻訳があります", [LABEL_UPDATE_DO] = L"今すぐ更新",
-        [LABEL_UPDATE_PAGE] = L"GitHubのページを開く", [LABEL_UPDATE_SAFE] = L"セーブデータには触れません", [LABEL_UPDATE_ASKING] = L"確認中…",
+        [LABEL_UPDATE_FOUND] = L"新しい翻訳があります", [LABEL_UPDATE_DO] = L"今すぐ更新",
+        [LABEL_UPDATE_PAGE] = L"GitHubのページを開く", [LABEL_UPDATE_SAFE] = L"セーブデータには触れません",
         [LABEL_UPDATE_GETTING] = L"ダウンロード中…", [LABEL_UPDATE_LATEST] = L"最新の翻訳です", [LABEL_UPDATE_NO_LINE] = L"GitHubに接続できませんでした",
         [LABEL_UPDATE_BAD] = L"ダウンロードしたファイルが正しくないため、更新しませんでした", [LABEL_UPDATE_BLOCKED] = L"ファイルを置き換えられませんでした。何も変わっていません", [LABEL_UPDATE_BY_HAND] = L"今回の更新は手動で入れる必要があります",
         [LABEL_UPDATE_DONE] = L"更新しました", [LABEL_UPDATE_RESTART] = L"ゲームを再起動", [LABEL_UPDATE_NEXT] = L"ゲームを再起動すると新しい翻訳になります",
         [LABEL_UPDATE_MINE] = L"自分で直したファイルは diavo_lang\\mine に残しました", [LABEL_SAVES_DONE] = L"別のバージョンのセーブをこのバージョン用に変換しました", [LABEL_SAVES_KEPT] = L"元のファイルは diavo_lang\\saves にあります",
         [LABEL_SAVES_ASIDE] = L"別のバージョンのセーブを別の場所に移しました", [LABEL_SAVES_STUCK] = L"別のバージョンのセーブを処理できませんでした",
         [LABEL_SAVES_RISK] = L"その枠をロードすると元のセーブが消えることがあります",
-        [LABEL_SHELF_TITLE] = L"バージョンを選ぶ", [LABEL_SHELF_NOTE] = L"セーブはバージョンごとに別々です"};
+        [LABEL_SHELF_TITLE] = L"バージョンを選ぶ", [LABEL_SHELF_NOTE] = L"セーブはバージョンごとに別々です",
+        [LABEL_SBR_TITLE] = L"スティール・ボール・ラン", [LABEL_SBR_COPY] = L"以前のセーブをコピーできませんでした。元のセーブはそのままです。",
+        [LABEL_SBR_COPY_NEXT] = L"今回はセーブなしで始まります。次に起動したときに、もう一度コピーします。",
+        [LABEL_SBR_NOT_INSTALLED] = L"スティール・ボール・ランを起動できませんでした。元のゲームを、元のセーブで始めます。",
+        [LABEL_SBR_BROKEN] = L"スティール・ボール・ランのバージョンが合わないため、ゲームを終了します。セーブはそのままです。",
+        [LABEL_SBR_TRY_NEW] = L"翻訳と 0.17 を、どちらも新しいバージョンにしてみてください。"};
     const wchar_t *own = i ? langs[i].file->labels[label] : JAPANESE[label];
     return own && *own ? own : ENGLISH[label];
 }

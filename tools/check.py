@@ -102,7 +102,7 @@ def run(rows, terms=None, places=None):
 
 
 def main():
-    rows = tsv.load()
+    rows = tsv.load() + tsv.load(tsv.SBR)
     errors, warnings = run(rows)
     try:
         import pictures                                     # Pillow를 쓴다. 표만 고치는 사람은 파이썬만 있어도 되게 여기서 불러온다

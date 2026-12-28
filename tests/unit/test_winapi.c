@@ -91,7 +91,6 @@ static void message_boxes_are_readable(void) {
     KillTimer(NULL, timer);
 }
 
-#define HINT "  [F9: 언어 / Language]"
 typedef HWND (WINAPI *CreateFn)(DWORD, LPCWSTR, LPCWSTR, DWORD, int, int, int, int, HWND, HMENU, HINSTANCE, LPVOID);
 static HWND open_game_window(const char *title) {
     return ((CreateFn)dxlib("CreateWindowExW"))(0, L"STATIC", as_dxlib(title), WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 90, 90, NULL, NULL, NULL, NULL);
@@ -100,20 +99,20 @@ static void the_title_follows_the_language(void) {
     strings_add(parse("# language: ko\n大冒険 ver1\t대모험 ver1\n他\t딴것\n"));
     strings_add(parse("# language: en\n大冒険 ver1\tAdventure ver1\n"));
     HWND h = open_game_window(T(L"대모험 ver1"));
-    CHECK_STR(text_of(h), "대모험 ver1" HINT);
-    winapi_switch(0);  CHECK_STR(text_of(h), "大冒険 ver1" HINT);
-    winapi_switch(2);  CHECK_STR(text_of(h), "Adventure ver1" HINT);
-    winapi_switch(1);  CHECK_STR(text_of(h), "대모험 ver1" HINT);
+    CHECK_STR(text_of(h), "대모험 ver1");
+    winapi_switch(0);  CHECK_STR(text_of(h), "大冒険 ver1");
+    winapi_switch(2);  CHECK_STR(text_of(h), "Adventure ver1");
+    winapi_switch(1);  CHECK_STR(text_of(h), "대모험 ver1");
     BOOL (WINAPI *set)(HWND, LPCWSTR) = dxlib("SetWindowTextW");
-    set(h, as_dxlib(T(L"딴것")));   CHECK_STR(text_of(h), "딴것" HINT);
-    winapi_switch(0);         CHECK_STR(text_of(h), "他" HINT);
+    set(h, as_dxlib(T(L"딴것")));   CHECK_STR(text_of(h), "딴것");
+    winapi_switch(0);         CHECK_STR(text_of(h), "他");
     HWND other = make("");          set(other, as_dxlib(T(L"딴것")));  CHECK_STR(text_of(other), "딴것");    /* 게임 창에만 안내를 붙인다 */
     DestroyWindow(other); DestroyWindow(h);
     winapi_switch(1);         CHECK(1);                          /* 창이 없어도 괜찮다 */
 }
 static void an_unknown_title_stays(void) {
     HWND h = open_game_window(T(L"모르는 題"));
-    CHECK_STR(text_of(h), "모르는 題" HINT);  winapi_switch(0);  CHECK_STR(text_of(h), "모르는 題" HINT);
+    CHECK_STR(text_of(h), "모르는 題");  winapi_switch(0);  CHECK_STR(text_of(h), "모르는 題");
     DestroyWindow(h);
 }
 

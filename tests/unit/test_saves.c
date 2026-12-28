@@ -248,6 +248,7 @@ static void two_starts_at_staggered_times(void) {
         s[0].save = s[1].save = save; s[0].kept = keep1; s[1].kept = keep2; s[1].delay = delays[k];
         for (int i = 0; i < 2; i++) t[i] = CreateThread(NULL, 0, start_fix, &s[i], 0, NULL);
         for (int i = 0; i < 2; i++) { CHECK(t[i] != NULL); if (t[i]) { WaitForSingleObject(t[i], 20000); CloseHandle(t[i]); } }
+        if (s[0].result + s[1].result != 2) printf("  %dms 뒤: 결과 %d, %d\n", delays[k], s[0].result, s[1].result);   /* 드물게 틀릴 때 어느 쪽인지 본다 */
         CHECK_INT(s[0].result + s[1].result, 2);
         widen_file(a, want); widen_file(c, back);
         CHECK(same(save, L"01.dat", want, SAVE_BIG) || same(save, L"01.dat", a, SAVE_SMALL));   /* 바뀌었거나 원래 그대로다. 망가지면 안 된다 */
@@ -255,6 +256,47 @@ static void two_starts_at_staggered_times(void) {
         CHECK(same(save, L"02.dat", b, SAVE_BIG)); CHECK(!exists(save, L"01.dat.tmp")); CHECK(!exists(save, L"03.dat.tmp"));
         if (same(save, L"01.dat", want, SAVE_BIG)) CHECK(same(keep1, L"01.dat", a, SAVE_SMALL) || same(keep2, L"01.dat", a, SAVE_SMALL));   /* 바뀌었으면 원래 것이 어딘가 남아 있다 */
     }
+}
+
+/* 백신이나 검색 색인처럼 남이 바꾸는 순간의 세이브를 열어 본다. 모두 함께 쓰게 열어도 그동안은 덮어 옮기지 못한다. hold_ms 뒤에 닫는다 */
+static HANDLE peeked, peeker, peek_done;
+static wchar_t peek_path[MAX_PATH];
+static DWORD peek_ms;
+static DWORD WINAPI stop_peeking(void *p) { (void)p; WaitForSingleObject(peek_done, peek_ms); CloseHandle(peeked); return 0; }
+static int write_then_peek(const wchar_t *path, const unsigned char *data, size_t size, int temp) {
+    int ok = saves_real_io.write(path, data, size, temp);
+    if (ok && temp && !peeker && wcsstr(path, L"01.dat.tmp")) {                             /* 열 수 있는지 본 뒤, 옮기기 전이다 */
+        peeked = CreateFileW(peek_path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL);
+        CHECK(peeked != INVALID_HANDLE_VALUE);
+        peeker = CreateThread(NULL, 0, stop_peeking, NULL, 0, NULL);
+    }
+    return ok;
+}
+static int fix_while_peeked(wchar_t *save, const wchar_t *kept, DWORD hold_ms) {
+    SavesIo io = saves_real_io; int result;
+    path_of(peek_path, save, L"01.dat"); peek_ms = hold_ms; peeker = NULL; peek_done = CreateEventW(NULL, TRUE, FALSE, NULL);
+    io.write = write_then_peek;
+    result = saves_fix_with(save, kept, 80, &io);
+    CHECK(peeker != NULL);
+    SetEvent(peek_done);
+    if (peeker) { WaitForSingleObject(peeker, 5000); CloseHandle(peeker); }
+    CloseHandle(peek_done);
+    return result;
+}
+static void a_brief_look_at_the_moment_of_replacing_does_not_stop_it(void) {
+    wchar_t save[MAX_PATH], kept[MAX_PATH];
+    scene(save, kept);
+    CHECK_INT(fix_while_peeked(save, kept, 200), 2);
+    widen_file(a, want); CHECK(same(save, L"01.dat", want, SAVE_BIG)); CHECK(!exists(save, L"01.dat.tmp"));
+}
+/* 계속 열고 있으면 그만두고 원래대로 둔다. 게임이 켜지기를 오래 붙잡지 않는다 */
+static void a_file_held_at_the_moment_of_replacing_is_given_up(void) {
+    wchar_t save[MAX_PATH], kept[MAX_PATH]; DWORD began;
+    scene(save, kept); began = GetTickCount();
+    CHECK_INT(fix_while_peeked(save, kept, 30000), -1);
+    CHECK(GetTickCount() - began < 6000);
+    CHECK(same(save, L"01.dat", a, SAVE_SMALL)); CHECK(same(save, L"03.dat", c, SAVE_SMALL));
+    CHECK(!exists(save, L"01.dat.tmp")); CHECK(!exists(save, L"03.dat.tmp")); CHECK(!exists(base, L"kept"));
 }
 
 /* 다른 프로그램이 세이브를 열고 있으면 mutex를 얻은 뒤에도 아무것도 바꾸지 않는다. 기다림이 다 되면 -1 */
@@ -619,6 +661,26 @@ static void a_file_already_in_the_kept_folder_is_not_overwritten(void) {
     CHECK(whole(kept, 2, old10, SAVE_BIG));
 }
 
+/* 모듈의 세이브 폴더는 …\diavo_lang\sbr\saves로 끝나는 곳뿐이다. D:\sbr\saves\game 같은 곳에 둔 게임의 세이브는 지킨다 */
+static void only_the_modules_own_folder_is_left_alone(void) {
+    static const struct { const wchar_t *tree; int module; } cases[] = {
+        {L"sbr\\saves\\game", 0}, {L"sbr\\saves", 0}, {L"diavo_lang\\sbr\\saves\\game", 0}, {L"diavo_lang\\sbr\\saves2", 0},
+        {L"diavo_lang\\sbr\\saves", 1}, {L"Diavo_Lang\\SBR\\Saves", 1}};
+    for (int i = 0; i < 6; i++) {
+        wchar_t save[MAX_PATH], kept[MAX_PATH], step[MAX_PATH];
+        table_scene(save, kept);
+        for (const wchar_t *p = cases[i].tree; ; p++) {
+            if (*p && *p != L'\\') continue;
+            swprintf(step, MAX_PATH, L"%ls%.*ls", base, (int)(p - cases[i].tree), cases[i].tree); CreateDirectoryW(step, NULL);
+            if (!*p) break;
+        }
+        swprintf(save, MAX_PATH, L"%ls%ls\\", base, cases[i].tree);
+        put_slot(save, 1, old10, SAVE_BIG);
+        SavesDone done = saves_settle(save, kept, BUILD12, &saves_real_io);
+        CHECK_INT(done.moved, !cases[i].module); CHECK_INT(whole(save, 1, old10, SAVE_BIG), cases[i].module);
+    }
+}
+
 static void a_kept_folder_that_cannot_be_made_moves_nothing(void) {
     wchar_t save[MAX_PATH], kept[MAX_PATH], longkept[600];
     table_scene(save, kept); put_slot(save, 1, old10, SAVE_BIG); put(base, L"blocker", tag, 4);
@@ -653,11 +715,37 @@ static void setting_aside_waits_for_the_same_lock(void) {
     if (t) { WaitForSingleObject(t, 30000); CloseHandle(t); }
     CHECK_INT(s.result, -1); CHECK_INT(s.stuck, 1);                                           /* 차례가 없어도 다른 칸이 있으면 센다 */
     CHECK(whole(save, 1, old10, SAVE_BIG)); CHECK(!exists(base, L"kept"));
-    table_scene(save, kept); put_slot(save, 1, run, SAVE_BIG);                                /* 제 버전 칸만 있으면 셀 것이 없다 */
+    table_scene(save, kept); put_slot(save, 1, run, SAVE_BIG);                                /* 차례가 없으면 읽지 않으므로 제 버전의 칸도 센다 */
     t = CreateThread(NULL, 0, start_aside, &s, 0, NULL); CHECK(t != NULL);
     if (t) { WaitForSingleObject(t, 30000); CloseHandle(t); }
-    CHECK_INT(s.result, -1); CHECK_INT(s.stuck, 0);
+    CHECK_INT(s.result, -1); CHECK_INT(s.stuck, 1);
     if (m) { ReleaseMutex(m); CloseHandle(m); }
+}
+
+/* 바꾸기와 옮기기 사이에 다른 실행이 끼어들면 방금 바꾼 것을 옮기거나 서로의 열기를 막는다. 뒤에서 차례를 기다리던 쪽은 모두 끝난 뒤에야 받는다 */
+static HANDLE queued, next_thread;
+static wchar_t other_slot[MAX_PATH];
+static int still_there;
+static DWORD WINAPI next_in_line(void *p) {
+    HANDLE m = CreateMutexW(NULL, FALSE, L"Local\\diavo-saves");
+    (void)p; SetEvent(queued);
+    if (m && WaitForSingleObject(m, 20000) == WAIT_OBJECT_0) { still_there = GetFileAttributesW(other_slot) != INVALID_FILE_ATTRIBUTES; ReleaseMutex(m); }
+    if (m) CloseHandle(m);
+    return 0;
+}
+static int write_and_queue(const wchar_t *path, const unsigned char *data, size_t size, int temp) {
+    if (temp && !next_thread) { next_thread = CreateThread(NULL, 0, next_in_line, NULL, 0, NULL); WaitForSingleObject(queued, 5000); Sleep(100); }
+    return saves_real_io.write(path, data, size, temp);
+}
+static void nothing_gets_in_between_converting_and_setting_aside(void) {
+    wchar_t save[MAX_PATH], kept[MAX_PATH]; SavesIo io = saves_real_io; SavesDone done;
+    table_scene(save, kept); put_slot(save, 1, old03, SAVE_SMALL); put_slot(save, 2, run, SAVE_BIG); path_of(other_slot, save, L"02.dat");
+    queued = CreateEventW(NULL, TRUE, FALSE, NULL); next_thread = NULL; still_there = -1; io.write = write_and_queue;
+    done = saves_settle(save, kept, BUILD10, &io);
+    CHECK_INT(done.converted, 1); CHECK_INT(done.moved, 1); CHECK(next_thread != NULL);
+    if (next_thread) { WaitForSingleObject(next_thread, 30000); CloseHandle(next_thread); }
+    CHECK_INT(still_there, 0);
+    CloseHandle(queued);
 }
 
 static void two_starts_set_each_slot_aside_once(void) {
@@ -695,7 +783,8 @@ TEST_MAIN(RUN(knows_the_two_builds) RUN(widens_the_way_the_table_says) RUN(narro
     RUN(round_trip_gives_the_same_bytes) RUN(refuses_other_sizes_and_the_same_version) RUN(record_zero_does_nothing)
     RUN(converts_the_slots_that_need_it) RUN(flips_back_with_the_other_record) RUN(refuses_a_locked_save_and_changes_nothing)
     RUN(a_copy_that_fails_undoes_the_others) RUN(kept_that_cannot_be_made) RUN(a_temp_that_cannot_be_written)
-    RUN(a_leftover_temp_is_cleared_before_writing) RUN(two_starts_at_staggered_times) RUN(a_start_that_cannot_get_the_lock_gives_up)
+    RUN(a_leftover_temp_is_cleared_before_writing) RUN(two_starts_at_staggered_times) RUN(a_brief_look_at_the_moment_of_replacing_does_not_stop_it)
+    RUN(a_file_held_at_the_moment_of_replacing_is_given_up) RUN(a_start_that_cannot_get_the_lock_gives_up)
     RUN(an_abandoned_lock_is_taken_over) RUN(a_kept_path_that_is_too_long_changes_nothing) RUN(record_zero_does_not_touch_any_path)
     RUN(a_save_of_the_other_size_that_cannot_be_read_changes_nothing) RUN(a_reader_that_shares_everything_still_stops_the_save)
     RUN(a_missing_slot_is_skipped) RUN(a_late_replacement_failure_puts_the_replaced_slots_back)
@@ -705,5 +794,5 @@ TEST_MAIN(RUN(knows_the_two_builds) RUN(widens_the_way_the_table_says) RUN(narro
     RUN(tells_the_versions_apart_by_the_first_piece) RUN(does_what_the_table_says) RUN(a_foreign_slot_leaves_the_others_alone)
     RUN(the_save_itself_moves_last) RUN(a_move_that_fails_puts_the_whole_slot_back) RUN(a_put_back_that_fails_loses_nothing)
     RUN(a_file_that_cannot_move_keeps_its_whole_slot) RUN(a_file_already_in_the_kept_folder_is_not_overwritten)
-    RUN(a_kept_folder_that_cannot_be_made_moves_nothing) RUN(setting_aside_waits_for_the_same_lock) RUN(two_starts_set_each_slot_aside_once)
+    RUN(a_kept_folder_that_cannot_be_made_moves_nothing) RUN(only_the_modules_own_folder_is_left_alone) RUN(setting_aside_waits_for_the_same_lock) RUN(nothing_gets_in_between_converting_and_setting_aside) RUN(two_starts_set_each_slot_aside_once)
     RUN(a_failed_conversion_never_touches_what_was_set_aside))
