@@ -73,7 +73,7 @@ def upgrade(tag, zip_path, update, key, folder):
     with zipfile.ZipFile(zip_path) as z:
         wrong = [n for n in z.namelist() if not (home / n).is_file() or (home / n).read_bytes() != z.read(n)]
         left = [n for n in old if n not in z.namelist() and (home / n).exists()]
-    touched = [n for n, data in PLAYERS.items() if (home / n).read_bytes() != data]
+    touched = [n for n, data in PLAYERS.items() if not (home / n).is_file() or (home / n).read_bytes() != data]
     extra = [n for n in ('diavo_lang/mine', 'diavo_lang/update') if (home / n).exists()]
     problems = {'묶음과 다르다': wrong, '옛 파일이 남았다': left, '플레이어의 것이 바뀌었다': touched, '남은 폴더': extra}
     return '; '.join(f'{what}: {names}' for what, names in problems.items() if names)
@@ -82,7 +82,9 @@ def upgrade(tag, zip_path, update, key, folder):
 def check(zip_path, update=None, key=None):
     """{태그: 잘못된 것}. update는 같이 낼 update.txt, key는 그것을 서명한 시험 열쇠의 공개 열쇠(없으면 그 판의 진짜 열쇠)"""
     found = {}
-    for tag in releases():
+    with zipfile.ZipFile(zip_path) as z:
+        this = order(z.read('diavo_lang/version.txt').decode().split('\n')[0].strip().removeprefix('version: '))
+    for tag in (t for t in releases() if order(t) < this):       # 같은 판을 다시 묶을 때 그 판의 태그는 옛 로더가 아니다
         with tempfile.TemporaryDirectory(prefix='diavo-old-') as folder:
             found[tag] = upgrade(tag, zip_path, update, key and key.hex(), Path(folder))
     return found
@@ -97,7 +99,11 @@ def guard(zip_path, release):
         if not release:
             return print('알림:', why)
     else:
-        found = check(zip_path, update if update.exists() else None)
+        try:
+            found = check(zip_path, update if update.exists() else None)
+        except BaseException:                             # 시험하지 못한 묶음도 남기지 않는다
+            zip_path.unlink(missing_ok=True); update.unlink(missing_ok=True)
+            raise
         for tag, problem in found.items():
             print(f'옛 로더 {tag}:', problem or '받는다')
         if not any(found.values()):

@@ -73,6 +73,21 @@ class OldLoaders(unittest.TestCase):
         stopped, left, said = self.guarded(good, release=False, tags=False)              # 배포가 아니면(CI의 얕은 복제) 알리기만 한다
         self.assertEqual((stopped, left, '알림' in said), (False, [self.zip.name], True), said)
 
+    def test_own_tag_is_not_an_old_loader(self):
+        """배포해서 태그가 생긴 판을 다시 묶어도 멈추지 않는다"""
+        with zipfile.ZipFile(self.zip) as z:
+            this = z.read('diavo_lang/version.txt').decode().split('\n')[0].removeprefix('version: ')
+        with mock.patch.object(old_loader, 'releases', lambda: ['2026.12.7', this, '2099.1.1']), \
+             mock.patch.object(old_loader, 'upgrade', lambda *a: ''):
+            self.assertEqual(list(old_loader.check(self.zip)), ['2026.12.7'])
+
+    def test_a_check_that_breaks_leaves_nothing_behind(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(old_loader, 'upgrade', side_effect=OSError('x')):
+            path = Path(tmp) / self.zip.name; path.write_bytes(self.zip.read_bytes())
+            (Path(tmp) / 'update.txt').write_bytes(b'x')
+            self.assertRaises(OSError, old_loader.guard, path, True)
+            self.assertEqual(list(Path(tmp).iterdir()), [])
+
 
 if __name__ == '__main__':
     unittest.main()
