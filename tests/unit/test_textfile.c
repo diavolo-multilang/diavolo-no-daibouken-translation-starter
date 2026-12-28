@@ -29,6 +29,11 @@ static void keeps_no_more_fonts_than_it_can(void) {
     CHECK(f && f->font_count == FONTS && font_is(f, FONTS - 1, L"7.ttf", L"7", 100, 100, 0));                                /* 버린 글꼴의 폭이 앞 글꼴로 가지 않는다 */
     f = parse("# language: ko\n# font:\n# font: | 이름만\nあ\t가\n"); CHECK(f && f->font_count == 0);
 }
+static void reads_module_texts(void) {                       /* 모듈 문장은 language 대신 module을 적는다: 옛 로더는 번역 파일로 보지 않는다 */
+    TextFile *f = parse("# module: ko\nあ\t가\n"), *l = parse("# language: ko\nあ\t가\n");
+    CHECK(f && f->module && !strcmp(f->code, "ko") && f->count == 1);
+    CHECK(l && !l->module);
+}
 static void leaves_out_what_the_header_does_not_say(void) {
     TextFile *f = parse("# language: en\nあ\ta");
     CHECK(f != NULL); if (!f) return;
@@ -87,5 +92,5 @@ static void rejects_files_that_are_not_translations(void) {
     CHECK(textfile_parse(binary, sizeof binary) == NULL);
 }
 TEST_MAIN(RUN(reads_the_header_and_the_rows) RUN(reads_several_fonts_with_their_own_metrics) RUN(keeps_no_more_fonts_than_it_can)
-          RUN(leaves_out_what_the_header_does_not_say) RUN(reports_bad_rows_and_keeps_the_rest)
+          RUN(reads_module_texts) RUN(leaves_out_what_the_header_does_not_say) RUN(reports_bad_rows_and_keeps_the_rest)
           RUN(counts_errors_beyond_the_list) RUN(understands_escapes) RUN(refuses_rows_whose_placeholders_differ) RUN(reads_every_encoding_notepad_offers) RUN(rejects_files_that_are_not_translations))

@@ -56,6 +56,7 @@ static void loads_only_translation_files(void) {
                "# font: hangul.otf | 본고딕\n# font: gone.ttf | 없는 것\n# font: NanumSquareB.ttf | 나눔스퀘어\n# menu_font: 글꼴\n# menu_effects: 효과음 글자\n# saves_aside: 따로 옮김\n# saves_stuck: 못 옮김\n# saves_risk: 사라질 수 있음\nあ\t가\n나쁜 줄\nい\t뷁\n");
     write_file(L"en.txt", "# language: en\n# name: English\nあ\ta\n"); write_file(L"README.txt", "번역 안내\n일본어\t한국어\n");
     write_file(L"ko - 복사본.txt", "# language: ko\n# name: 한국어\n# version: 옛것\nあ\t나\n"); write_file(L"empty.txt", ""); write_picture_texts(); copy_font(L"hangul.otf"); copy_font(L"NanumSquareB.ttf");
+    write_file(L"sbr-ko.txt", "# module: ko\nあ\t모\n");                              /* 모듈 문장은 언어가 아니다 */
     wchar_t log[MAX_PATH]; swprintf(log, MAX_PATH, L"%lslog.txt", folder); log_open(log);
     CHECK_INT(lang_load_all(folder), ALL); CHECK_INT(lang_count(), ALL); CHECK_INT(lang_current(), 0);
     CHECK(!wcscmp(lang_name(JA), L"日本語")); CHECK(!wcscmp(lang_name(EN), L"English")); CHECK(!wcscmp(lang_name(KO), L"한국어"));

@@ -10,6 +10,8 @@ jobs:
     runs-on: windows-latest        # 로더가 Windows 프로그램이다. 게임이 없는 곳이라 게임을 켜는 시험은 하지 않는다
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0             # 태그까지 받는다: 이미 배포한 판의 코드로 새 묶음을 깔아 본다(tools/old_loader.py)
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'

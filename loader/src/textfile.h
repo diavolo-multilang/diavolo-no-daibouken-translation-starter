@@ -20,6 +20,7 @@ enum { FONTS = 8 };
 typedef struct { wchar_t file[64], name[32]; int size, width, shift; } TextFont;     /* "font: 파일 | 보일 이름"과 바로 아래의 size, width(%), shift(위로 올릴 픽셀) */
 typedef struct {
     char code[16];
+    int module;                                               /* "# module: 코드"로 적은 모듈 문장. 언어 목록에는 넣지 않고 그 언어에 더한다 */
     wchar_t name[64], version[32];                            /* 머리말의 name, version */
     wchar_t labels[LABELS][96];
     TextFont fonts[FONTS]; int font_count;                    /* 고를 수 있는 한글 글꼴. 첫 번째가 기본이고, 다른 글꼴도 그 글꼴의 폭에 맞춘다 */

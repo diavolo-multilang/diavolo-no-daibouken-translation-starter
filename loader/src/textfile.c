@@ -61,7 +61,8 @@ static TextFont *header(TextFile *f, TextFont *font, TextFont *spare, wchar_t *l
     while (*value == L' ') value++;
     line++;
     while (*line == L' ') line++;
-    if (!wcscmp(line, L"language")) WideCharToMultiByte(CP_ACP, 0, value, -1, f->code, sizeof f->code - 1, NULL, NULL);
+    int module = !wcscmp(line, L"module");
+    if (module || !wcscmp(line, L"language")) { f->module |= module; WideCharToMultiByte(CP_ACP, 0, value, -1, f->code, sizeof f->code - 1, NULL, NULL); }
     else if (!wcscmp(line, L"name")) copy(f->name, value, 64);
     else if (!wcscmp(line, L"version")) copy(f->version, value, 32);
     else if (!wcscmp(line, L"font")) return add_font(f, spare, value);

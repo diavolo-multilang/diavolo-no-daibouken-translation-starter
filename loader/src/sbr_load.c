@@ -95,7 +95,7 @@ SbrState sbr_load(unsigned built) {
     if (!module) { log_line("sbr: module not installed (%lu)", error); if (dll) FreeLibrary(dll); return SBR_NOT_INSTALLED; }
     /* 게임에 이미 손댔을 수 있어 내리지는 않는다. 모양을 모르는 것은 부르지 않는다 */
     if (!sbr_version_ok(module->version)) { log_line("sbr: module version %d, expected %d to %d", module->version, SBR_API_MIN, SBR_API_VERSION); return SBR_UNKNOWN_SHAPE; }
-    lang_extend(folder_lang(L"sbr\\"));                  /* 모듈의 번역 문장은 번역 폴더에서. 없으면(일본어만) 아무것도 더하지 않는다 */
+    lang_extend(folder_lang(L"sbr-"));                    /* 모듈의 번역 문장은 번역 폴더의 sbr-<코드>.txt. 없으면(일본어만) 아무것도 더하지 않는다 */
     /* folder_here는 같은 자리를 다시 쓰므로 두 폴더를 따로 옮겨 둔다. 올라왔으니 세이브는 모듈 폴더로 간다 */
     wchar_t saves_folder[MAX_PATH], game_folder[MAX_PATH];
     lstrcpynW(saves_folder, folder_here(L"diavo_lang\\sbr\\saves\\"), MAX_PATH);

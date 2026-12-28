@@ -51,7 +51,7 @@ static void reads_its_own_place(void) {
     folder_find(NULL);                                    /* NULL은 이 시험 실행 파일이다 */
     CHECK(GetFileAttributesW(folder_here(L"test_folder.exe")) != INVALID_FILE_ATTRIBUTES);
 }
-/* 일본어 0.17은 모듈(sbr)만 있는 diavo_lang을 가질 수 있다. 번역 집이 되려면 번역 파일(.txt)이 있어야 한다 */
+/* 일본어 0.17은 모듈(sbr)만 있는 diavo_lang을 가질 수 있다. 번역 집이 되려면 번역 파일(.txt)이 있어야 하고, 모듈 문장(sbr-ko.txt)은 번역 파일이 아니다 */
 static void a_folder_with_only_a_module_is_no_home(void) {
     folder_at(under(L"jp\\versions\\kr\\winmm.dll"));                                           /* 위의 jp에는 번역 파일이 없다 */
     CHECK(!folder_shelved()); CHECK(!wcscmp(folder_home(L""), under(L"jp\\versions\\kr\\")));
@@ -66,6 +66,10 @@ static void put_translation(const wchar_t *rel) {                               
     FILE *f = _wfopen(under(rel), L"wb"); CHECK(f != NULL);
     if (f) { fputs("# language: ko\n# name: 한국어\n# version: 2026.12.3\nあ\t나\n", f); fclose(f); }
 }
+static void put_module_text(const wchar_t *rel) {                                                    /* 모듈 문장 한 줄짜리 */
+    FILE *f = _wfopen(under(rel), L"wb"); CHECK(f != NULL);
+    if (f) { fputs("# module: ko\nあ\t나\n", f); fclose(f); }
+}
 static void prepare(void) {
     GetTempPathW(MAX_PATH, base); wcscat(base, L"diavo folder's 시험\\"); CreateDirectoryW(base, NULL);
     static const wchar_t *const ALL[] = {L"game", L"game\\diavo_lang", L"game\\versions", L"game\\versions\\0.15", L"game\\versions\\own", L"game\\versions\\own\\diavo_lang",
@@ -77,6 +81,7 @@ static void prepare(void) {
     put_translation(L"game\\diavo_lang\\ko.txt");                                                  /* 번역이 있는 집 */
     put_translation(L"bare\\versions\\own\\diavo_lang\\ko.txt");                                   /* 혼자 선 번역 있는 0.17 */
     put_translation(L"jp\\versions\\kr\\diavo_lang\\ko.txt");                                      /* jp 집 밑의 번역 버전 */
+    put_module_text(L"jp\\diavo_lang\\sbr-ko.txt");                                                  /* jp에는 모듈 문장만 있다 */
 }
 TEST_MAIN(prepare(); RUN(finds_everything_next_to_the_dll) RUN(uses_the_translations_two_levels_up_from_a_version) RUN(a_diavo_lang_in_a_version_is_no_home_under_a_translation)
           RUN(alone_a_version_with_its_own_translations_is_its_own_home) RUN(a_folder_with_only_a_module_is_no_home) RUN(an_empty_diavo_lang_above_is_no_home)

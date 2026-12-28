@@ -19,7 +19,7 @@ from devenv import BUILD, ROOT
 FILES = {'winmm.dll', 'diavo_lang/ko.txt', 'diavo_lang/en.txt', 'diavo_lang/ko.pic', 'diavo_lang/en.pic',
          'diavo_lang/hangul.otf', 'diavo_lang/NanumSquareB.ttf', 'diavo_lang/GmarketSansTTFMedium.ttf',
          'diavo_lang/README.txt', 'diavo_lang/README-en.txt', 'diavo_lang/LICENSE-font.txt', 'diavo_lang/LICENSE-MinHook.txt',
-         'diavo_lang/sbr/ko.txt', 'diavo_lang/sbr/en.txt', 'diavo_lang/version.txt'}
+         'diavo_lang/sbr-ko.txt', 'diavo_lang/sbr-en.txt', 'diavo_lang/version.txt'}
 NEWS = 'version: {}\nko: 소식\nen: news\nja: お知らせ\n'
 READMES = {'README.txt': ('타이틀 메뉴', '원본', '01.dat', 'winmm.dll', 'ko.txt', 'log.txt', '問題', '통신'),
            'README-en.txt': ('title menu', 'original', '01.dat', 'winmm.dll', 'en.txt', 'log.txt', '問題', 'Network')}
@@ -59,6 +59,14 @@ class Package(unittest.TestCase):
             self.assertEqual((labels[lang]['language'], labels[lang]['version']), (lang, self.zip.stem.split('-')[-1]))
         fitting = {'font', 'size', 'width', 'shift'}              # 글꼴 맞추기. 게임의 글꼴로 나오는 언어에는 없다
         self.assertEqual(set(labels['ko']) - fitting, set(labels['en']) - fitting)
+
+    def test_module_texts_are_not_languages_of_their_own(self):
+        """sbr-ko.txt는 번역 파일 옆에 놓인다. 언어라고 적혀 있으면 versions 폴더에 남은 옛 로더가 한국어를 하나 더 보여 준다"""
+        with zipfile.ZipFile(self.zip) as z:
+            for lang in ('ko', 'en'):
+                lines = z.read(f'diavo_lang/sbr-{lang}.txt').decode('utf-8-sig').splitlines()
+                self.assertEqual(lines[0], f'# module: {lang}')
+                self.assertEqual([line for line in lines if line.startswith('# language')], [])
 
     def test_fonts_a_player_can_choose_are_in_the_package(self):
         with zipfile.ZipFile(self.zip) as z:

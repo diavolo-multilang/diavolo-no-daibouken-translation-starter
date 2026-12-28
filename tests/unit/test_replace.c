@@ -255,10 +255,10 @@ static char dll[2][200]; static size_t dll_size;             /* 옛 로더와 �
 static void names_it_accepts(void) {
     static const char *const good[] = {"winmm.dll", "diavo_lang/ko.txt", "diavo_lang/version.txt", "diavo_lang/GmarketSansTTFMedium.ttf",
         "diavo_lang/LICENSE-MinHook.txt", "diavo_lang/a.b.c", "diavo_lang/console.txt", "diavo_lang/com10", "diavo_lang/my.txt", "diavo_lang/settings.ini.bak",
-        "diavo_lang/sbr/ko.txt", "diavo_lang/sbr/en.txt"};
+        "diavo_lang/sbr-ko.txt", "diavo_lang/sbr-en.txt"};
     static const char *const bad[] = {"", "WINMM.DLL", "winmm.dll/x", "/winmm.dll", "diavo.exe", "data.dat", "01.dat", "C:x", "diavo_lang", "diavo_lang/",
         "diavo_lang/sbr", "diavo_lang/sbr/", "diavo_lang/sbr/sbr.dll", "diavo_lang/sbr/sbr-0.16-10.dll", "diavo_lang/sbr/146.mid", "diavo_lang/sbr/lc.png",
-        "diavo_lang/sbr/KO.txt", "diavo_lang/sbr/ko.txt/x", "diavo_lang/sbr/saves/00.dat", "diavo_lang/sbr/state.ini", "diavo_lang/sbr/copied",
+        "diavo_lang/sbr/ko.txt", "diavo_lang/sbr/en.txt", "diavo_lang/sbr/KO.txt", "diavo_lang/sbr/ko.txt/x", "diavo_lang/sbr/saves/00.dat", "diavo_lang/sbr/state.ini", "diavo_lang/sbr/copied",
         "diavo_lang/sbr/x/ko.txt", "diavo_lang//sbr/ko.txt", "diavo_lang/a/b", "diavo_lang/a\\b", "diavo_lang/a:b", "diavo_lang/a b", "diavo_lang/x.",
         "diavo_lang/.x", "diavo_lang/..", "DIAVO_LANG/settings.INI", "Diavo_Lang/ko.txt", "diavo_lang/settings.ini", "diavo_lang/Settings.INI",
         "diavo_lang/log.txt", "diavo_lang/LOG.TXT", "diavo_lang/versions.ini", "diavo_lang/nul.txt", "diavo_lang/CON", "diavo_lang/prn.x.y",
@@ -270,10 +270,10 @@ static void names_it_accepts(void) {
 }
 
 static FILETIME written(const char *name) { WIN32_FILE_ATTRIBUTE_DATA d = {0}; GetFileAttributesExW(at(name), GetFileExInfoStandard, &d); return d.ftLastWriteTime; }
-/* 스틸 볼 런(0.17): 번역 묶음은 diavo_lang\sbr\ko.txt·en.txt만 들이고 뺀다. 모듈 DLL, 곡, 세이브는 건드리지 않는다 */
+/* 스틸 볼 런(0.17): 번역 묶음은 모듈 문장을 diavo_lang\sbr-ko.txt·sbr-en.txt로 들이고 뺀다. 모듈 폴더(sbr\)는 건드리지 않는다 */
 static const Item SBR_OLD[] = {{"winmm.dll", "old dll"}, {"diavo_lang/ko.txt", "ko old"}, {"diavo_lang/en.txt", "en same"}};
 static const Item SBR_NEW[] = {{"winmm.dll", "new dll"}, {"diavo_lang/ko.txt", "ko new"}, {"diavo_lang/en.txt", "en same"},
-    {"diavo_lang/sbr/ko.txt", "module ko new"}, {"diavo_lang/sbr/en.txt", "module en new"}};
+    {"diavo_lang/sbr-ko.txt", "module ko new"}, {"diavo_lang/sbr-en.txt", "module en new"}};
 static const Item SBR_NONE[] = {{"winmm.dll", "new dll"}, {"diavo_lang/ko.txt", "ko new"}, {"diavo_lang/en.txt", "en same"}};
 static char sbr_old_list[1024], sbr_new_list[1024], sbr_none_list[1024];
 static void module_beside_the_texts(void) {
@@ -289,8 +289,8 @@ static void module_beside_the_texts(void) {
     int mine = -1;
     CHECK_INT(install_zip(home, zip, zip_size, &mine), INSTALL_OK);
     CHECK_STR(body("winmm.dll"), "new dll");
-    CHECK_STR(body("diavo_lang/sbr/ko.txt"), "module ko new");
-    CHECK_STR(body("diavo_lang/sbr/en.txt"), "module en new");
+    CHECK_STR(body("diavo_lang/sbr-ko.txt"), "module ko new");
+    CHECK_STR(body("diavo_lang/sbr-en.txt"), "module en new");
     CHECK_STR(body("diavo_lang/sbr/sbr.dll"), "MODULE");
     CHECK_STR(body("diavo_lang/sbr/146.mid"), "MID");
     CHECK_STR(body("diavo_lang/sbr/saves/00.dat"), "SAVE");
@@ -301,7 +301,7 @@ static void module_beside_the_texts(void) {
     Item gone[4]; memcpy(gone, SBR_NONE, sizeof SBR_NONE); gone[3] = (Item){"diavo_lang/version.txt", sbr_none_list};
     pack(gone, 4);
     CHECK_INT(install_zip(home, zip, zip_size, &mine), INSTALL_OK);
-    CHECK(!there("diavo_lang/sbr/ko.txt")); CHECK(!there("diavo_lang/sbr/en.txt"));
+    CHECK(!there("diavo_lang/sbr-ko.txt")); CHECK(!there("diavo_lang/sbr-en.txt"));
     CHECK_STR(body("diavo_lang/sbr/sbr.dll"), "MODULE");
     CHECK_STR(body("diavo_lang/sbr/146.mid"), "MID");
     CHECK_STR(body("diavo_lang/sbr/saves/00.dat"), "SAVE");
@@ -318,9 +318,41 @@ static void texts_alone_do_not_make_a_0_17_folder(void) {
     pack(items, 6);
     int mine = -1;
     CHECK_INT(install_zip(home, zip, zip_size, &mine), INSTALL_OK);
-    CHECK_STR(body("diavo_lang/sbr/ko.txt"), "module ko new");
+    CHECK_STR(body("diavo_lang/sbr-ko.txt"), "module ko new");
     CHECK(!there("diavo_lang/sbr/sbr.dll"));
     done();
+}
+/* 2026.12.8을 손으로 푼 폴더: 모듈 문장이 sbr\ 밑에 있고 번역 목록에 적혀 있다. 새 묶음은 그것을 빼고 빗금 없는 이름으로 놓는다.
+   고친 것은 그 자리에 남는다. 모듈의 다른 것은 그대로고, 다 바꾸기 전에 막히면 뺀 것도 돌아온다 */
+static const Item SBR_12_8[] = {{"winmm.dll", "old dll"}, {"diavo_lang/ko.txt", "ko old"}, {"diavo_lang/en.txt", "en same"},
+    {"diavo_lang/sbr/ko.txt", "module ko old"}, {"diavo_lang/sbr/en.txt", "module en old"}};
+static const Item SBR_MODULE[] = {{"diavo_lang/sbr/sbr.dll", "MODULE"}, {"diavo_lang/sbr/146.mid", "MID"}, {"diavo_lang/sbr/version.txt", "version: 0.17.1\n"},
+    {"diavo_lang/sbr/saves/00.dat", "SAVE"}, {"diavo_lang/sbr/state.ini", "STATE"}};
+static void lay_out_12_8(void) {
+    fresh_folder(); folder("diavo_lang"); folder("diavo_lang/sbr"); folder("diavo_lang/sbr/saves");
+    for (int i = 0; i < 5; i++) { put_text(SBR_12_8[i].name, SBR_12_8[i].body); put_text(SBR_MODULE[i].name, SBR_MODULE[i].body); }
+    listing(sbr_old_list, "2026.12.8", SBR_12_8, 5); put_text("diavo_lang/version.txt", sbr_old_list);
+    listing(sbr_new_list, "2026.12.9", SBR_NEW, 5);
+    Item items[6]; memcpy(items, SBR_NEW, sizeof SBR_NEW); items[5] = (Item){"diavo_lang/version.txt", sbr_new_list};
+    pack(items, 6);
+}
+static void check_module_untouched(void) { for (int i = 0; i < 5; i++) CHECK_STR(body(SBR_MODULE[i].name), SBR_MODULE[i].body); }
+static void hand_unpacked_module_texts_move(void) {
+    for (int edited = 0; edited < 2; edited++) {
+        lay_out_12_8(); if (edited) put_text("diavo_lang/sbr/en.txt", "player's");
+        int mine = -1;
+        CHECK_INT(install_zip(home, zip, zip_size, &mine), INSTALL_OK); CHECK_INT(mine, 0);
+        CHECK(!there("diavo_lang/sbr/ko.txt")); CHECK_STR(body("diavo_lang/sbr/en.txt"), edited ? "player's" : "<none>");
+        CHECK_STR(body("diavo_lang/sbr-ko.txt"), "module ko new"); CHECK_STR(body("diavo_lang/sbr-en.txt"), "module en new");
+        check_module_untouched(); CHECK(!there("diavo_lang/update"));
+        done();
+    }
+    hurry = 1; lay_out_12_8();                                  /* 마지막에 놓는 목록이 잡혀 있다 */
+    static char before[8192]; strcpy(before, tree(1));
+    HANDLE h = grab("diavo_lang/version.txt"); int mine = -1;
+    CHECK_INT(install_zip(home, zip, zip_size, &mine), INSTALL_CANNOT_WRITE);
+    CHECK_STR(tree(0), before); CHECK_STR(body("diavo_lang/sbr/ko.txt"), "module ko old"); check_module_untouched();
+    CloseHandle(h); hurry = 0; done();
 }
 static void backdate(const char *name) {
     HANDLE f = CreateFileW(at(name), FILE_WRITE_ATTRIBUTES, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL); FILETIME old = {0, 0x01c00000};
@@ -1354,7 +1386,7 @@ static int run_all(void) {
     if (!hook()) { printf("FAIL cannot hook\n"); return 1; }
     RUN(names_it_accepts) RUN(an_ordinary_update) RUN(flushes_every_new_file_before_it_swaps) RUN(installs_into_an_empty_folder) RUN(keeps_what_the_player_edited)
     RUN(leaves_an_edited_file_that_is_gone_from_the_package) RUN(without_a_good_list_every_difference_counts)
-    RUN(module_beside_the_texts) RUN(texts_alone_do_not_make_a_0_17_folder)
+    RUN(module_beside_the_texts) RUN(texts_alone_do_not_make_a_0_17_folder) RUN(hand_unpacked_module_texts_move)
     RUN(never_removes_what_the_list_should_not_name) RUN(a_bad_package_changes_nothing) RUN(a_locked_file_undoes_everything) RUN(finishes_a_restore_it_could_not)
     RUN(the_list_goes_in_last_even_when_it_is_the_same) RUN(winmm_is_never_missing_even_read_only) RUN(a_busy_winmm_is_waited_for_not_moved_away)
     RUN(a_loaded_dll_is_replaced) RUN(a_font_the_game_has_open_is_replaced) RUN(gives_up_when_it_cannot_keep_a_copy) RUN(gives_up_when_a_folder_is_in_the_way)

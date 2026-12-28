@@ -15,7 +15,7 @@ static const wchar_t *join(const wchar_t *folder, const wchar_t *middle, const w
     return p;
 }
 /* folder(끝에 \)의 diavo_lang\ 안에 번역 파일이 있으면 1. lang_load_all과 같은 기준: .txt 가운데 log.txt가 아니고,
-   머리말을 읽고 줄이 하나라도 있는 것. 모듈(sbr)만 있는 diavo_lang은 번역 집이 아니다. 한 번만 부르므로 읽은 결과는 그대로 둔다 */
+   머리말을 읽고 줄이 하나라도 있는 것(모듈 문장은 아니다). 모듈(sbr)만 있는 diavo_lang은 번역 집이 아니다. 한 번만 부르므로 읽은 결과는 그대로 둔다 */
 static int has_translations(const wchar_t *folder) {
     wchar_t dir[1024], pattern[1024];
     swprintf(dir, 1024, L"%lsdiavo_lang\\", folder);
@@ -29,7 +29,7 @@ static int has_translations(const wchar_t *folder) {
         wchar_t path[1100]; swprintf(path, 1100, L"%ls%ls", dir, found.cFileName);
         size_t size = 0; void *bytes = file_read(path, &size);
         TextFile *f = bytes ? textfile_parse(bytes, size) : NULL;
-        any = f && f->count > 0;
+        any = f && f->count > 0 && !f->module;
         free(bytes);
     } while (!any && FindNextFileW(h, &found));
     FindClose(h);

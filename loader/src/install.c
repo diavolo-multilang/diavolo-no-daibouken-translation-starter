@@ -36,14 +36,10 @@ static void join(wchar_t out[ROOM], const wchar_t *folder, const char *name) {
     for (wchar_t *p = out + wcslen(folder); *p; p++) if (*p == L'/') *p = L'\\';
 }
 
-/* diavo_lang/sbr/ 밑의 이름이면 1. 모듈 폴더는 번역 묶음이 문장만 드나드는 곳이다 */
-static int in_sbr(const char *name) { return !strncmp(name, "diavo_lang/sbr/", 15); }
-
 int install_name_ok(const char *name) {
     static const char *const held[] = {"settings.ini", "log.txt", "versions.ini", "mine", "update", "update-sbr", "saves", "sbr"};    /* 플레이어의 것과 우리가 쓰는 폴더. sbr은 모듈 폴더다 */
     static const char *const device[] = {"con", "prn", "aux", "nul"};
     if (!strcmp(name, "winmm.dll")) return 1;
-    if (in_sbr(name)) return !strcmp(name, "diavo_lang/sbr/ko.txt") || !strcmp(name, "diavo_lang/sbr/en.txt");   /* 모듈의 문장만. 모듈 DLL·그림·곡·세이브는 아니다 */
     if (strncmp(name, "diavo_lang/", 11)) return 0;
     const char *leaf = name + 11; size_t n = strlen(leaf), stem = strcspn(leaf, ".");
     if (!n || n > 68 || leaf[0] == '.' || leaf[n - 1] == '.') return 0;
@@ -81,6 +77,12 @@ int install_module_name_ok(const char *name) {
         return 0;
     }
     return n <= 68 && plain_part(leaf, n) && !device_name(leaf);
+}
+/* 2026.12.8은 모듈의 문장을 sbr\ 밑에 뒀다. 그 묶음을 손으로 푼 폴더에는 그 둘이 목록에 남아 있어, 바꿀 때 빼고 되돌릴 수 있어야 한다.
+   새 묶음에는 받지 않는다 */
+static int ours_name(const char *name, const Kind *k) {
+    if (k->module) return install_module_name_ok(name);
+    return install_name_ok(name) || !strcmp(name, "diavo_lang/sbr/ko.txt") || !strcmp(name, "diavo_lang/sbr/en.txt");
 }
 
 /* 0: 없다. 1: data에 읽었다. -1: 있는데 읽지 못한다(폴더이거나 누가 혼자 쓰고 있다) */
@@ -183,7 +185,7 @@ static int walk_ours(const wchar_t *folder, const char *prefix, char out[FILES][
             if (!walk_ours(sub, name, out, n, depth + 1, k)) { ok = 0; break; }
             continue;
         }
-        if (*n < FILES && (k->module ? install_module_name_ok(name) : install_name_ok(name))) strcpy(out[(*n)++], name);
+        if (*n < FILES && ours_name(name, k)) strcpy(out[(*n)++], name);
     } while (FindNextFileW(h, &f));
     FindClose(h);
     return ok;
@@ -245,7 +247,7 @@ static int restore(const wchar_t *home, const wchar_t *run, const Kind *k, char 
     }
     for (char *at = text, *end; m < FILES && (end = strchr(at, '\n')); at = end + 1) {       /* 끝난 줄만 */
         *end = 0;
-        if (k->module ? install_module_name_ok(at) : install_name_ok(at)) added[m++] = at;
+        if (ours_name(at, k)) added[m++] = at;
     }
     for (int list = 1; list >= 0; list--) {
         for (int i = 0; i < n; i++) {
@@ -387,8 +389,7 @@ static int compare(const wchar_t *home, Change *file, const Installed *old, Chan
 static void gone(const wchar_t *home, const Installed *old, const Change *files, int n, Change *out, int *count, const Kind *k) {
     for (int i = 0; i < old->count; i++) {
         const char *name = old->files[i].name; wchar_t path[ROOM]; unsigned char *was; size_t size;
-        int ours = k->module ? install_module_name_ok(name) : install_name_ok(name);
-        if (!ours || !_stricmp(name, k->list) || named(files, n, name) || named(out, *count, name)) continue;
+        if (!ours_name(name, k) || !_stricmp(name, k->list) || named(files, n, name) || named(out, *count, name)) continue;
         join(path, home, name);
         if (look(path, &was, &size) != 1) continue;
         if (as_listed(old, name, was, size)) { Change *c = &out[(*count)++]; strcpy(c->name, name); c->had = 1; }
@@ -398,7 +399,7 @@ static void gone(const wchar_t *home, const Installed *old, const Change *files,
 
 static void copy_path(wchar_t out[ROOM], const wchar_t *home, const char *name, const wchar_t *version, int number) {
     const char *slash = strrchr(name, '/'), *leaf = slash ? slash + 1 : name, *dot, *tag = "";
-    if (in_sbr(name)) tag = "sbr-";                           /* 모듈 파일은 mine\sbr-<이름> (버전).<확장자>로 남는다. 폴더 안의 것도 이름만 */
+    if (!strncmp(name, "diavo_lang/sbr/", 15)) tag = "sbr-";  /* 모듈 파일은 mine\sbr-<이름> (버전).<확장자>로 남는다. 폴더 안의 것도 이름만 */
     dot = strrchr(leaf, '.'); int stem = dot ? (int)(dot - leaf) : (int)strlen(leaf); wchar_t more[16] = L"";
     if (number > 1) swprintf(more, 16, L" %d", number);
     swprintf(out, ROOM, L"%lsdiavo_lang\\mine\\%hs%.*hs (%ls)%ls%hs", home, tag, stem, leaf, version, more, leaf + stem);

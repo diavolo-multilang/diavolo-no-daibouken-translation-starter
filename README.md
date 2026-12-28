@@ -46,7 +46,7 @@
 
 | 版 | 主な変更 |
 |---|---|
-| [2026.12.8](../../releases/tag/2026.12.8) | 次に公開する 0.17「スティール・ボール・ラン」に、翻訳、導入ツール、版を選ぶ画面を対応させました。韓国語の名前 14 個を直し、「ㅋㅋ」のような文字でも名前を付けられるようにしました。F9 の言語画面をなくしました。 |
+| [2026.12.9](../../releases/tag/2026.12.9) | 次に公開する 0.17「スティール・ボール・ラン」に、翻訳、導入ツール、版を選ぶ画面を対応させました。韓国語の名前 14 個を直し、「ㅋㅋ」のような文字でも名前を付けられるようにしました。F9 の言語画面をなくしました。2026.12.8 は以前の版から更新できない不具合があり、公開を取りやめてこの版に直しました。 |
 | [2026.12.7](../../releases/tag/2026.12.7) | The Run のセーブが 0.16-03・0.16-10 と混ざっても失われないようにしました。起動時に見分けて `diavo_lang\saves` に移し、画面で知らせます。変換できなかったときも知らせます。 |
 | [2026.12.6](../../releases/tag/2026.12.6) | 0.16-12「The Run」に対応しました。ゲームのフォルダーか zip をドロップするだけで使える `Diavolo-Starter.exe` を加えました。日本語のご意見フォームを用意し、ライセンスを変更しました。 |
 | [2026.12.5](../../releases/tag/2026.12.5) | ゲームの中から翻訳を更新できるようになりました。初回起動時に言語を選ぶ画面が出ます。0.16-03 と 0.16-10 のセーブを引き継げます。`versions` フォルダーに入れた別の版を選んで起動できます。 |
@@ -177,7 +177,7 @@
 
 | 배포판 | 주요 변경 |
 |---|---|
-| [2026.12.8](../../releases/tag/2026.12.8) | 곧 공개할 0.17 「스틸 볼 런」을 번역, 설치 도우미, 버전 고르기 창이 지원합니다. 한국어 이름 14개를 고치고, `ㅋㅋ`처럼 자음이나 모음만으로도 이름을 지을 수 있게 했습니다. F9 언어 창을 없앴습니다. |
+| [2026.12.9](../../releases/tag/2026.12.9) | 곧 공개할 0.17 「스틸 볼 런」을 번역, 설치 도우미, 버전 고르기 창이 지원합니다. 한국어 이름 14개를 고치고, `ㅋㅋ`처럼 자음이나 모음만으로도 이름을 지을 수 있게 했습니다. F9 언어 창을 없앴습니다. 2026.12.8은 이전 버전에서 업데이트되지 않는 문제가 있어 내리고, 이 버전으로 고쳤습니다. |
 | [2026.12.7](../../releases/tag/2026.12.7) | 더 런의 세이브가 0.16-03, 0.16-10과 섞여도 사라지지 않게 했습니다. 켤 때 알아보고 `diavo_lang\saves`로 옮긴 뒤 창으로 알립니다. 세이브를 바꾸지 못했을 때도 알려 줍니다. |
 | [2026.12.6](../../releases/tag/2026.12.6) | 0.16-12 「더 런」을 지원합니다. 게임 폴더나 zip을 끌어다 놓기만 하면 되는 `Diavolo-Starter.exe`를 더했습니다. 일본어 의견 양식을 만들고 라이선스를 바꾸었습니다. |
 | [2026.12.5](../../releases/tag/2026.12.5) | 게임 안에서 번역을 업데이트할 수 있습니다. 처음 켤 때 언어를 고르는 창이 뜹니다. 0.16-03과 0.16-10의 세이브를 서로 이어 할 수 있습니다. `versions` 폴더에 넣은 다른 버전을 골라 켤 수 있습니다. |
@@ -311,7 +311,7 @@ This is an unofficial fan project that lets you play the free game "Diavolo no D
 
 | Release | Main changes |
 |---|---|
-| [2026.12.8](../../releases/tag/2026.12.8) | The translation, the helper and the version window are ready for the coming 0.17 "Steel Ball Run". 14 Korean names were corrected, and names can be written with single Korean letters such as `ㅋㅋ`. The F9 language window is gone. |
+| [2026.12.9](../../releases/tag/2026.12.9) | The translation, the helper and the version window are ready for the coming 0.17 "Steel Ball Run". 14 Korean names were corrected, and names can be written with single Korean letters such as `ㅋㅋ`. The F9 language window is gone. 2026.12.8 was withdrawn because older versions could not update to it; this version fixes that. |
 | [2026.12.7](../../releases/tag/2026.12.7) | Saves of The Run are no longer lost when they get mixed with 0.16-03 or 0.16-10. They are recognised at the start, moved to `diavo_lang\saves`, and a window tells you. You are also told when a save could not be converted. |
 | [2026.12.6](../../releases/tag/2026.12.6) | Support for 0.16-12 "The Run". `Diavolo-Starter.exe` was added: just drop your game folder or zip onto it. There are Japanese feedback forms now, and the license has changed. |
 | [2026.12.5](../../releases/tag/2026.12.5) | The translation can be updated inside the game. A window asks for the language at the first start. Saves carry over between 0.16-03 and 0.16-10. Other versions in the `versions` folder can be chosen at the start. |

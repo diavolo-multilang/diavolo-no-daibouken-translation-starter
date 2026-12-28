@@ -10,6 +10,7 @@ from pathlib import Path
 import build
 import devenv
 import export
+import old_loader
 import sign
 import tsv
 from devenv import BUILD, ROOT
@@ -17,8 +18,9 @@ from devenv import BUILD, ROOT
 FILES = ('winmm.dll', 'diavo_lang/ko.txt', 'diavo_lang/en.txt', 'diavo_lang/ko.pic', 'diavo_lang/en.pic',
          'diavo_lang/hangul.otf', 'diavo_lang/NanumSquareB.ttf', 'diavo_lang/GmarketSansTTFMedium.ttf',
          'diavo_lang/README.txt', 'diavo_lang/README-en.txt', 'diavo_lang/LICENSE-font.txt', 'diavo_lang/LICENSE-MinHook.txt',
-         'diavo_lang/sbr/ko.txt', 'diavo_lang/sbr/en.txt')
-# 스틸 볼 런 모듈의 문장만 번역 묶음에 든다(build.SBR_TEXTS). 모듈 DLL·그림·곡은 0.17 묶음에서 온다. 빌드는 build/sbr 밑에 놓는다
+         'diavo_lang/sbr-ko.txt', 'diavo_lang/sbr-en.txt')
+# 스틸 볼 런 모듈의 문장만 번역 묶음에 든다(build.SBR_TEXTS). 모듈 DLL·그림·곡은 0.17 묶음에서 온다. 빌드는 build/sbr 밑에 놓는다.
+# 이름에 폴더를 두지 않는다: 2026.12.5~7의 로더는 diavo_lang/ 밑에 '/'가 더 있는 묶음을 통째로 거절한다
 SBR_TEXTS = build.SBR_TEXTS
 
 
@@ -78,18 +80,24 @@ def make(rows=None, scan=True, folder=BUILD, notes=NEWS):
     return out
 
 
-def announce(zip_path, secret, notes=NEWS):
-    """update.txt의 내용: 이 묶음을 게임 안에서 알리고 받게 한다. 로더는 secret으로 서명한 것만 믿는다"""
+def said(zip_path, secret, notes=NEWS):
+    """update.txt의 내용: 묶음의 버전·이름·크기·해시와 소식, 그리고 secret의 서명"""
     data = zip_path.read_bytes()
     with zipfile.ZipFile(zip_path) as z:
-        if sign.public(secret) not in z.read('winmm.dll'):
-            raise SystemExit('묶음의 winmm.dll에 이 비밀 열쇠의 공개 열쇠가 없다. 이대로 내면 깐 사람이 다음 업데이트를 받지 못한다. loader/src/source.c의 key를 볼 것')
         version = z.read('diavo_lang/version.txt').decode('ascii').split('\n')[0].removeprefix('version: ')
-    if len(data) > 32 << 20:
-        raise SystemExit('묶음이 32MB를 넘어 로더가 받지 않는다')
     lines = ['diavolo-multilang update 1', f'version: {version}', f'file: {zip_path.name}', f'size: {len(data)}', f'sha256: {hashlib.sha256(data).hexdigest()}']
     body = ''.join(line + '\n' for line in lines + news(version, notes)).encode('utf-8')
     return body + f'sign: {sign.sign(secret, body).hex()}\n'.encode('ascii')
+
+
+def announce(zip_path, secret, notes=NEWS):
+    """이 묶음을 게임 안에서 알리고 받게 하는 update.txt. 로더는 secret으로 서명한 것만 믿는다"""
+    with zipfile.ZipFile(zip_path) as z:
+        if sign.public(secret) not in z.read('winmm.dll'):
+            raise SystemExit('묶음의 winmm.dll에 이 비밀 열쇠의 공개 열쇠가 없다. 이대로 내면 깐 사람이 다음 업데이트를 받지 못한다. loader/src/source.c의 key를 볼 것')
+    if zip_path.stat().st_size > 32 << 20:
+        raise SystemExit('묶음이 32MB를 넘어 로더가 받지 않는다')
+    return said(zip_path, secret, notes)
 
 def write_update(zip_path, secret):
     """zip_path 옆에 update.txt를 만든다. 지난번 것은 먼저 지워, 다른 묶음을 가리키는 것이 남지 않게 한다"""
@@ -113,7 +121,9 @@ def main():
     build.generate(); build.build_dll()
     out = make()
     print('만듦:', out.relative_to(ROOT), f'({out.stat().st_size:,}바이트)')
-    write_update(out, sign.load())
+    secret = sign.load()
+    write_update(out, secret)
+    old_loader.guard(out, release=secret is not None)                         # 옛 판이 받지 못하면 여기서 멈춘다. 도우미도 만들지 않는다
     starter = make_starter(out)
     if starter:
         print('만듦:', starter.relative_to(ROOT), f'({starter.stat().st_size:,}바이트)')

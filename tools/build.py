@@ -28,7 +28,7 @@ STARTER_LINK = ['-static', '-Wl,--no-insert-timestamp', '-mwindows', '-luser32',
 STARTER_SHARED = ('zip.c', 'crypt.c', 'file.c', 'news.c', 'install.c', 'panel.c')
 SBR_GAME, SBR_SHARED = BUILD / 'sbr', ROOT / 'translations' / 'sbr-shared.txt'
 # 0.17 「스틸 볼 런」의 번역 문장(build/sbr 밑). 0.17 자체는 이 저장소에 없다
-SBR_TEXTS = ('diavo_lang/sbr/ko.txt', 'diavo_lang/sbr/en.txt')
+SBR_TEXTS = ('diavo_lang/sbr-ko.txt', 'diavo_lang/sbr-en.txt')
 
 
 def run(*command):
@@ -127,12 +127,12 @@ def sbr_rows():
 
 def build_sbr():
     """로더가 0.17에서 지금 언어에 더하는 문장"""
-    folder = SBR_GAME / 'diavo_lang' / 'sbr'
+    folder = SBR_GAME / 'diavo_lang'
     folder.mkdir(parents=True, exist_ok=True)
     rows = sbr_rows()
     for lang in tsv.LANGS:
-        text = export.build(rows, lang, f'# language: {lang}')
-        (folder / f'{lang}.txt').write_bytes(('\ufeff' + text.replace('\n', '\r\n')).encode('utf-8'))
+        text = export.build(rows, lang, f'# module: {lang}')       # language라고 적으면 옛 로더가 언어로 하나 더 읽는다
+        (folder / f'sbr-{lang}.txt').write_bytes(('\ufeff' + text.replace('\n', '\r\n')).encode('utf-8'))
     return folder
 
 
